@@ -44,12 +44,33 @@ function sb(env, caminho, op) {
   });
 }
 
+/* Diagnóstico: guarda o último evento de cada tipo (uma linha por tipo, em wa_mensagens com id "diag:…").
+   Lido em GET /api/whatsapp?diag=<WA_VERIFY_TOKEN>. Nunca derruba o robô. */
+function registrar(env, tipo, info) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return Promise.resolve();
+  return sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: [{ id: 'diag:' + tipo, telefone: String(info || '').slice(0, 600), criado_em: new Date().toISOString() }] }).catch(function () {});
+}
+
+/* No Brasil a Meta às vezes entrega o celular sem o 9 (55 61 8225-4407). Para responder, usamos com o 9. */
+export function numeroBR(n) {
+  const s = String(n || '').replace(/\D/g, '');
+  const m = s.match(/^55(\d{2})([6-9]\d{7})$/);
+  return m ? '55' + m[1] + '9' + m[2] : s;
+}
+
 /* ---------- envio pelo WhatsApp ---------- */
-function wa(env, para, mensagem) {
-  return fetch(GRAPH + (env.WA_GRAPH_VERSION || 'v25.0') + '/' + env.WA_PHONE_ID + '/messages', {
+async function wa(env, para, mensagem) {
+  const r = await fetch(GRAPH + (env.WA_GRAPH_VERSION || 'v25.0') + '/' + env.WA_PHONE_ID + '/messages', {
     method: 'POST', headers: { Authorization: 'Bearer ' + env.WA_TOKEN, 'Content-Type': 'application/json' },
-    body: JSON.stringify(Object.assign({ messaging_product: 'whatsapp', recipient_type: 'individual', to: para }, mensagem))
+    body: JSON.stringify(Object.assign({ messaging_product: 'whatsapp', recipient_type: 'individual', to: numeroBR(para) }, mensagem))
   });
+  if (!r.ok) {
+    const t = await r.text().catch(function () { return ''; });
+    console.log('erro envio', r.status, t.slice(0, 300));
+    await registrar(env, 'envio', r.status + ' ' + t.slice(0, 500));
+  } else await registrar(env, 'enviada', 'ok para ' + numeroBR(para).slice(0, 6) + '…');
+  return r;
 }
 const texto = function (env, para, corpo) { return wa(env, para, { type: 'text', text: { body: (String(corpo || '').trim() || 'Pronto.').slice(0, 4096), preview_url: false } }); };
 const botoes = function (env, para, corpo, lista) {
@@ -76,7 +97,7 @@ async function lancamentosDe(env, tel) {
 }
 
 export async function tratar(env, m, contato, agora) {
-  const tel = m.from, hoje = hojeSP(agora);
+  const tel = numeroBR(m.from), hoje = hojeSP(agora);
   // não processa a mesma mensagem duas vezes (a Meta pode reenviar)
   const novo = await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: [{ id: m.id, telefone: tel }] });
   if (Array.isArray(novo) && !novo.length) return 'repetida';
@@ -170,16 +191,40 @@ async function responderConsulta(env, tel, qual, hoje) {
 }
 
 /* ---------- rotas ---------- */
+async function diagnostico(env) {
+  const out = { quando: new Date().toISOString(),
+    variaveis: { WA_TOKEN: !!env.WA_TOKEN, WA_APP_SECRET: !!env.WA_APP_SECRET, WA_PHONE_ID: !!env.WA_PHONE_ID, WA_VERIFY_TOKEN: !!env.WA_VERIFY_TOKEN,
+      SUPABASE_URL: !!env.SUPABASE_URL, SUPABASE_SERVICE_KEY: !!env.SUPABASE_SERVICE_KEY, AI: !!env.AI } };
+  try {
+    const linhas = await sb(env, 'wa_mensagens?id=like.diag:*&select=id,telefone,criado_em&order=criado_em.desc');
+    out.banco = 'ok'; out.eventos = linhas;
+    out.mensagens_recebidas = ((await sb(env, 'wa_mensagens?id=not.like.diag:*&select=id')) || []).length;
+  } catch (e) { out.banco = String(e.message || e).slice(0, 300); }
+  try {
+    const r = await fetch(GRAPH + (env.WA_GRAPH_VERSION || 'v25.0') + '/' + env.WA_PHONE_ID + '?fields=display_phone_number,verified_name,quality_rating',
+      { headers: { Authorization: 'Bearer ' + env.WA_TOKEN } });
+    const j = await r.json().catch(function () { return null; });
+    out.token = r.ok ? { ok: true, numero: j && j.display_phone_number, nome: j && j.verified_name }
+      : { ok: false, erro: j && j.error ? (j.error.code + ' ' + j.error.message) : r.status };
+  } catch (e) { out.token = { ok: false, erro: String(e.message || e).slice(0, 200) }; }
+  return new Response(JSON.stringify(out, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
 export function onRequestGet({ request, env }) {
   const u = new URL(request.url);
   if (u.searchParams.get('hub.mode') === 'subscribe' && env.WA_VERIFY_TOKEN && u.searchParams.get('hub.verify_token') === env.WA_VERIFY_TOKEN)
     return new Response(u.searchParams.get('hub.challenge') || '', { status: 200 });
+  if (env.WA_VERIFY_TOKEN && u.searchParams.get('diag') === env.WA_VERIFY_TOKEN) return diagnostico(env);
   return new Response('ok', { status: env.WA_VERIFY_TOKEN ? 403 : 200 });
 }
 
 export async function onRequestPost({ request, env, waitUntil }) {
   const corpo = await request.text();
-  if (!(await assinaturaValida(env.WA_APP_SECRET, corpo, request.headers.get('x-hub-signature-256')))) return new Response('assinatura inválida', { status: 401 });
+  if (!(await assinaturaValida(env.WA_APP_SECRET, corpo, request.headers.get('x-hub-signature-256')))) {
+    const nota = registrar(env, 'assinatura', 'recusada; segredo cadastrado: ' + (env.WA_APP_SECRET ? 'sim' : 'não') + '; cabeçalho: ' + (request.headers.get('x-hub-signature-256') ? 'sim' : 'não'));
+    if (typeof waitUntil === 'function') waitUntil(nota); else await nota;
+    return new Response('assinatura inválida', { status: 401 });
+  }
   let dados; try { dados = JSON.parse(corpo); } catch (e) { return new Response('json', { status: 400 }); }
   const tarefas = [];
   (dados.entry || []).forEach(function (en) {
@@ -187,7 +232,9 @@ export async function onRequestPost({ request, env, waitUntil }) {
       const v = ch.value || {};
       (v.messages || []).forEach(function (m) {
         const contato = (v.contacts || []).find(function (c) { return c.wa_id === m.from; });
-        tarefas.push(tratar(env, m, contato).catch(function (e) { console.log('erro robo', e && e.message); }));
+        tarefas.push(registrar(env, 'recebida', 'de ' + String(m.from).slice(0, 6) + '… (' + String(m.from).length + ' dígitos), tipo ' + m.type)
+          .then(function () { return tratar(env, m, contato); })
+          .catch(function (e) { console.log('erro robo', e && e.message); return registrar(env, 'erro', String(e && e.message || e)); }));
       });
     });
   });
