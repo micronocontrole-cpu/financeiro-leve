@@ -54,3 +54,7 @@ create or replace function public.wa_limpar() returns void language sql security
   delete from public.wa_mensagens where criado_em < now() - interval '7 days';
 $$;
 revoke all on function public.wa_limpar() from public, anon, authenticated;
+
+-- Projetos novos do Supabase não dão acesso automático às tabelas criadas no SQL Editor:
+-- liberar só para o servidor (service_role). anon e authenticated continuam sem acesso.
+grant select, insert, update, delete on public.wa_clientes, public.wa_mensagens, public.wa_pendentes, public.wa_lancamentos to service_role;
