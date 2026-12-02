@@ -46,7 +46,7 @@ function sb(env, caminho, op) {
 
 /* ---------- envio pelo WhatsApp ---------- */
 function wa(env, para, mensagem) {
-  return fetch(GRAPH + (env.WA_GRAPH_VERSION || 'v23.0') + '/' + env.WA_PHONE_ID + '/messages', {
+  return fetch(GRAPH + (env.WA_GRAPH_VERSION || 'v25.0') + '/' + env.WA_PHONE_ID + '/messages', {
     method: 'POST', headers: { Authorization: 'Bearer ' + env.WA_TOKEN, 'Content-Type': 'application/json' },
     body: JSON.stringify(Object.assign({ messaging_product: 'whatsapp', recipient_type: 'individual', to: para }, mensagem))
   });
@@ -62,7 +62,7 @@ const listaOpcoes = function (env, para, corpo, botao, linhas) {
 };
 
 async function transcrever(env, mediaId) {
-  const v = env.WA_GRAPH_VERSION || 'v23.0';
+  const v = env.WA_GRAPH_VERSION || 'v25.0';
   const info = await fetch(GRAPH + v + '/' + mediaId, { headers: { Authorization: 'Bearer ' + env.WA_TOKEN } }).then(function (r) { return r.json(); });
   if (!info || !info.url) throw new Error('midia sem url');
   const audio = await fetch(info.url, { headers: { Authorization: 'Bearer ' + env.WA_TOKEN } }).then(function (r) { return r.arrayBuffer(); });

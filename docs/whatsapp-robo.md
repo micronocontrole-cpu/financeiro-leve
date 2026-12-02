@@ -29,6 +29,12 @@ Teste grátis: 30 lançamentos por número. Depois, pede para assinar.
 
 Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de ficar aberto.
 
+### Situação (01/12/2026)
+- App da Meta "Micro no Controle": ID 1173116241790703, portfólio 1425407549086552 (não verificado).
+- Número de teste +1 555 175-6947, Phone Number ID 1507068592485963, conta do WhatsApp 29497415943248097.
+- Cloudflare: binding `AI` (Workers AI), `WA_PHONE_ID` e `SUPABASE_URL` já cadastrados. Faltam os segredos (`WA_TOKEN`, `WA_APP_SECRET`, `WA_VERIFY_TOKEN`, `SUPABASE_SERVICE_KEY`), que o dono cola.
+- O Supabase grátis pausa depois de 7 dias parado (estava pausado em 01/12). `.github/workflows/manter-supabase.yml` faz uma consulta leve a cada 3 dias.
+
 ## Custos (dez/2026)
 - Responder quem chamou: as primeiras 1.000 respostas por mês e por número são grátis. A partir daí, a Meta cobra por mensagem.
 - Transcrição: grátis até cerca de 200 minutos por dia. Depois, US$ 0,0005 por minuto.
