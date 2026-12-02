@@ -1,0 +1,197 @@
+/* Micro no Controle — robô do WhatsApp (API oficial da Meta, sem intermediário).
+   Recebe mensagens no webhook, transcreve áudio na própria Cloudflare (Workers AI),
+   entende com regras fixas (lib/robo.js), pede confirmação com botões e guarda no Supabase.
+   Variáveis (Cloudflare Pages › Settings › Variables, como segredo):
+     WA_VERIFY_TOKEN, WA_APP_SECRET, WA_TOKEN, WA_PHONE_ID, SUPABASE_URL, SUPABASE_SERVICE_KEY
+   Ligação de IA (Pages › Settings › Bindings › Workers AI): AI */
+import { interpretar, resumoPendente, MENU, ehMenu, comando, textoContas, textoFiado, textoResumo, devedores, brl } from '../../lib/robo.js';
+
+const GRAPH = 'https://graph.facebook.com/';
+const LIMITE_TESTE = 30;
+const ASSINAR = 'https://micronocontrole.com/#planos';
+
+/* ---------- utilidades ---------- */
+export function hojeSP(agora) {
+  return (agora || new Date()).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+}
+function hex(buf) { return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
+export async function assinaturaValida(segredo, corpo, cabecalho) {
+  if (!segredo || !cabecalho || !cabecalho.startsWith('sha256=')) return false;
+  const chave = await crypto.subtle.importKey('raw', new TextEncoder().encode(segredo), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const esperado = hex(await crypto.subtle.sign('HMAC', chave, new TextEncoder().encode(corpo)));
+  const recebido = cabecalho.slice(7);
+  if (esperado.length !== recebido.length) return false;
+  let dif = 0; for (let i = 0; i < esperado.length; i++) dif |= esperado.charCodeAt(i) ^ recebido.charCodeAt(i);
+  return dif === 0;
+}
+function base64(buf) {
+  const b = new Uint8Array(buf); let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+/* ---------- Supabase (chave de serviço, só no servidor) ---------- */
+function sb(env, caminho, op) {
+  op = op || {};
+  return fetch(env.SUPABASE_URL + '/rest/v1/' + caminho, {
+    method: op.method || 'GET',
+    headers: Object.assign({ apikey: env.SUPABASE_SERVICE_KEY, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_KEY, 'Content-Type': 'application/json' }, op.headers || {}),
+    body: op.body ? JSON.stringify(op.body) : undefined
+  }).then(async function (r) {
+    const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { j = t; }
+    if (!r.ok) throw new Error('supabase ' + r.status + ' ' + t.slice(0, 200));
+    return j;
+  });
+}
+
+/* ---------- envio pelo WhatsApp ---------- */
+function wa(env, para, mensagem) {
+  return fetch(GRAPH + (env.WA_GRAPH_VERSION || 'v23.0') + '/' + env.WA_PHONE_ID + '/messages', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + env.WA_TOKEN, 'Content-Type': 'application/json' },
+    body: JSON.stringify(Object.assign({ messaging_product: 'whatsapp', recipient_type: 'individual', to: para }, mensagem))
+  });
+}
+const texto = function (env, para, corpo) { return wa(env, para, { type: 'text', text: { body: (String(corpo || '').trim() || 'Pronto.').slice(0, 4096), preview_url: false } }); };
+const botoes = function (env, para, corpo, lista) {
+  return wa(env, para, { type: 'interactive', interactive: { type: 'button', body: { text: corpo.slice(0, 1024) },
+    action: { buttons: lista.slice(0, 3).map(function (b) { return { type: 'reply', reply: { id: b.id, title: b.titulo.slice(0, 20) } }; }) } } });
+};
+const listaOpcoes = function (env, para, corpo, botao, linhas) {
+  return wa(env, para, { type: 'interactive', interactive: { type: 'list', body: { text: corpo.slice(0, 1024) },
+    action: { button: botao.slice(0, 20), sections: [{ title: 'Escolha', rows: linhas.slice(0, 10).map(function (l) { return { id: l.id.slice(0, 200), title: l.titulo.slice(0, 24), description: (l.desc || '').slice(0, 72) }; }) }] } } });
+};
+
+async function transcrever(env, mediaId) {
+  const v = env.WA_GRAPH_VERSION || 'v23.0';
+  const info = await fetch(GRAPH + v + '/' + mediaId, { headers: { Authorization: 'Bearer ' + env.WA_TOKEN } }).then(function (r) { return r.json(); });
+  if (!info || !info.url) throw new Error('midia sem url');
+  const audio = await fetch(info.url, { headers: { Authorization: 'Bearer ' + env.WA_TOKEN } }).then(function (r) { return r.arrayBuffer(); });
+  const r = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: base64(audio), language: 'pt' });
+  return String((r && r.text) || '').trim();
+}
+
+/* ---------- regras da conversa ---------- */
+async function lancamentosDe(env, tel) {
+  return sb(env, 'wa_lancamentos?telefone=eq.' + encodeURIComponent(tel) + '&order=criado_em.desc&limit=1000');
+}
+
+export async function tratar(env, m, contato, agora) {
+  const tel = m.from, hoje = hojeSP(agora);
+  // não processa a mesma mensagem duas vezes (a Meta pode reenviar)
+  const novo = await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: [{ id: m.id, telefone: tel }] });
+  if (Array.isArray(novo) && !novo.length) return 'repetida';
+  await sb(env, 'wa_clientes', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates' }, body: [{ telefone: tel, nome: (contato && contato.profile && contato.profile.name) || '' }] });
+  const cli = (await sb(env, 'wa_clientes?telefone=eq.' + encodeURIComponent(tel) + '&limit=1'))[0] || { plano: 'teste' };
+
+  // botões e listas
+  if (m.type === 'interactive') {
+    const id = (m.interactive.button_reply || m.interactive.list_reply || {}).id || '';
+    const [acao, ref] = id.split(':');
+    if (acao === 'contas' || acao === 'fiado' || acao === 'resumo') return responderConsulta(env, tel, acao, hoje);
+    if (acao === 'cobrar') {
+      const nome = decodeURIComponent(ref || ''); const d = devedores(await lancamentosDe(env, tel)).find(function (p) { return p.nome === nome; });
+      if (!d) return texto(env, tel, nome + ' não está devendo nada agora.');
+      return texto(env, tel, 'Copie e mande para ' + nome + ':\n\nOi, ' + nome + '! Tudo bem? Passando pra lembrar do fiado de ' + brl(d.deve) + '. Se puder acertar no Pix, me avisa que eu te mando a chave. Obrigado!');
+    }
+    const pend = ref ? (await sb(env, 'wa_pendentes?id=eq.' + ref + '&telefone=eq.' + encodeURIComponent(tel) + '&limit=1'))[0] : null;
+    if (!pend) return texto(env, tel, 'Esse pedido já foi resolvido. Se quiser anotar de novo, é só mandar.');
+    await sb(env, 'wa_pendentes?id=eq.' + ref, { method: 'DELETE' });
+    if (acao === 'corrigir') return texto(env, tel, 'Sem problema, não anotei nada. Manda de novo do seu jeito, com o valor. Ex.: "paguei 320 pro fornecedor de bebida".');
+    if (acao === 'ok' || acao === 'pago' || acao === 'apagar') {
+      const itens = pend.itens.filter(function (i) { return i.tipo && (i.valor || i.tipo === 'horario'); }).map(function (i) {
+        const pagoAgora = acao === 'pago' && i.tipo === 'conta' && i.semData;
+        return { telefone: tel, tipo: pagoAgora ? 'despesa' : i.tipo, valor: i.valor, nome: i.nome || null, descricao: i.desc || null,
+          data: (i.tipo === 'conta' && i.semData && !pagoAgora) ? null : i.data, hora: i.hora || null, forma: i.forma || null, categoria: i.cat || null,
+          sem_data: i.tipo === 'conta' && i.semData && !pagoAgora, pago: false, recorrencia: i.rec || 'nao', origem: pend.origem || 'texto', texto: i.texto };
+      });
+      if (itens.length) await sb(env, 'wa_lancamentos', { method: 'POST', body: itens });
+      let resp = '✅ Anotado!';
+      const todos = await lancamentosDe(env, tel), dev = devedores(todos);
+      itens.forEach(function (i) {
+        if ((i.tipo === 'receb' || (i.tipo === 'venda' && i.forma === 'fiado')) && i.nome) {
+          const d = dev.find(function (p) { return p.nome.toLowerCase() === i.nome.toLowerCase(); });
+          const teveFiado = todos.some(function (l) { return l.tipo === 'venda' && l.forma === 'fiado' && l.nome && l.nome.toLowerCase() === i.nome.toLowerCase(); });
+          if (d) resp += '\n' + i.nome + ' ainda deve ' + brl(d.deve) + '.';
+          else if (teveFiado) resp += '\n' + i.nome + ' está quite. 🙌';
+        }
+        if (i.sem_data) resp += '\nQuando vence a conta de ' + (i.descricao || 'fornecedor') + '? Me manda "vence dia 10" que eu ajusto.';
+      });
+      return texto(env, tel, resp);
+    }
+    return texto(env, tel, 'Não entendi esse botão. Manda "menu" para ver as opções.');
+  }
+
+  // ajuste rápido: "vence dia 10" corrige a última conta sem data
+  let fala = '', origem = 'texto';
+  if (m.type === 'text') fala = m.text.body;
+  else if (m.type === 'audio') {
+    if (!env.AI) return texto(env, tel, 'Ainda não consigo ouvir áudio por aqui. Me manda por escrito, por favor.');
+    try { fala = await transcrever(env, m.audio.id); origem = 'audio'; } catch (e) { return texto(env, tel, 'Não consegui ouvir esse áudio. Pode mandar de novo, ou escrever?'); }
+    if (!fala) return texto(env, tel, 'O áudio veio sem fala. Pode mandar de novo?');
+  } else if (m.type === 'image' || m.type === 'document') {
+    return texto(env, tel, 'Recebi! A leitura de boleto por foto está chegando. Por enquanto, me manda num áudio: de quem é, o valor e o dia que vence.');
+  } else return texto(env, tel, 'Por enquanto eu entendo texto e áudio. Manda "menu" para ver as opções.');
+
+  const vence = fala.match(/^\s*vence\s+(?:dia\s+)?(\d{1,2})(?:\/(\d{1,2}))?\s*$/i);
+  if (vence) {
+    const ult = (await sb(env, 'wa_lancamentos?telefone=eq.' + encodeURIComponent(tel) + '&sem_data=eq.true&order=criado_em.desc&limit=1'))[0];
+    if (!ult) return texto(env, tel, 'Não achei conta sem data para ajustar.');
+    const base = new Date(hoje + 'T12:00:00'); let d = new Date(base.getFullYear(), vence[2] ? +vence[2] - 1 : base.getMonth(), +vence[1], 12);
+    if (!vence[2] && d < base) d = new Date(base.getFullYear(), base.getMonth() + 1, +vence[1], 12);
+    const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    await sb(env, 'wa_lancamentos?id=eq.' + ult.id, { method: 'PATCH', body: { data: iso, sem_data: false } });
+    return texto(env, tel, '✅ Conta de ' + (ult.descricao || 'fornecedor') + ' (' + brl(ult.valor) + ') vence ' + iso.slice(8) + '/' + iso.slice(5, 7) + '. Eu te lembro.');
+  }
+  if (ehMenu(fala)) return botoes(env, tel, MENU.texto, MENU.botoes);
+  const cmd = comando(fala); if (cmd) return responderConsulta(env, tel, cmd, hoje);
+
+  if (cli.plano === 'teste') {
+    const n = await sb(env, 'wa_lancamentos?telefone=eq.' + encodeURIComponent(tel) + '&select=id&limit=' + (LIMITE_TESTE + 1));
+    if (n.length >= LIMITE_TESTE) return texto(env, tel, 'Você usou os ' + LIMITE_TESTE + ' lançamentos do teste grátis. 🎉 Para continuar anotando comigo, assine o Micro no Controle: ' + ASSINAR);
+  }
+  const nomes = Array.from(new Set((await lancamentosDe(env, tel)).map(function (l) { return l.nome; }).filter(Boolean)));
+  const itens = interpretar(fala, hoje, nomes);
+  const res = resumoPendente(itens, origem === 'audio' ? fala : '');
+  if (!res.podeConfirmar) return texto(env, tel, res.texto);
+  const pend = (await sb(env, 'wa_pendentes', { method: 'POST', headers: { Prefer: 'return=representation' }, body: [{ telefone: tel, itens: itens, origem: origem }] }))[0];
+  const lista = res.perguntaPago
+    ? [{ id: 'pago:' + pend.id, titulo: '✅ Já paguei' }, { id: 'apagar:' + pend.id, titulo: '📅 Vou pagar' }, { id: 'corrigir:' + pend.id, titulo: '✏️ Corrigir' }]
+    : [{ id: 'ok:' + pend.id, titulo: '✅ Está certo' }, { id: 'corrigir:' + pend.id, titulo: '✏️ Corrigir' }];
+  return botoes(env, tel, res.texto + (res.perguntaPago ? '\nA conta do fornecedor já foi paga?' : ''), lista);
+}
+
+async function responderConsulta(env, tel, qual, hoje) {
+  const lanc = await lancamentosDe(env, tel);
+  if (qual === 'contas') return texto(env, tel, textoContas(lanc, hoje));
+  if (qual === 'resumo') return texto(env, tel, textoResumo(lanc, hoje));
+  const d = devedores(lanc);
+  if (!d.length) return texto(env, tel, textoFiado(lanc));
+  return listaOpcoes(env, tel, textoFiado(lanc).split('\n\n')[0], 'Cobrar alguém', d.slice(0, 10).map(function (p) { return { id: 'cobrar:' + encodeURIComponent(p.nome), titulo: p.nome, desc: 'Deve ' + brl(p.deve) }; }));
+}
+
+/* ---------- rotas ---------- */
+export function onRequestGet({ request, env }) {
+  const u = new URL(request.url);
+  if (u.searchParams.get('hub.mode') === 'subscribe' && env.WA_VERIFY_TOKEN && u.searchParams.get('hub.verify_token') === env.WA_VERIFY_TOKEN)
+    return new Response(u.searchParams.get('hub.challenge') || '', { status: 200 });
+  return new Response('ok', { status: env.WA_VERIFY_TOKEN ? 403 : 200 });
+}
+
+export async function onRequestPost({ request, env, waitUntil }) {
+  const corpo = await request.text();
+  if (!(await assinaturaValida(env.WA_APP_SECRET, corpo, request.headers.get('x-hub-signature-256')))) return new Response('assinatura inválida', { status: 401 });
+  let dados; try { dados = JSON.parse(corpo); } catch (e) { return new Response('json', { status: 400 }); }
+  const tarefas = [];
+  (dados.entry || []).forEach(function (en) {
+    (en.changes || []).forEach(function (ch) {
+      const v = ch.value || {};
+      (v.messages || []).forEach(function (m) {
+        const contato = (v.contacts || []).find(function (c) { return c.wa_id === m.from; });
+        tarefas.push(tratar(env, m, contato).catch(function (e) { console.log('erro robo', e && e.message); }));
+      });
+    });
+  });
+  const tudo = Promise.all(tarefas);
+  if (typeof waitUntil === 'function') waitUntil(tudo); else await tudo;
+  return new Response('ok', { status: 200 });
+}

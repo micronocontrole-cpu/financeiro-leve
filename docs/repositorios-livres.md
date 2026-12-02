@@ -32,7 +32,9 @@ Nada de WhatsApp não oficial (Z-API, Evolution API, Baileys). Nomes e exemplos 
 | Chatwoot (MIT, núcleo) | Caixa única: WhatsApp oficial, Instagram, site | Quando houver atendentes |
 | Typebot | Fluxos de conversa com botões e IA | Licença com regras para revenda |
 | n8n | Automação (Hotmart → WhatsApp → plano liberado) | Licença "fair-code": uso interno ok |
-| WhatsApp Cloud API oficial (Meta) | Responder grátis quem chamou | Base do "Atendente no WhatsApp" |
+| WhatsApp Cloud API oficial (Meta) | Receber e responder com botões e listas | Base do robô (functions/api/whatsapp.js) |
+| Workers AI — Whisper large v3 turbo (Cloudflare) | Transcrever áudio em português | Grátis até ~200 min/dia; sem conta nova |
+| Twilio, MessageBird, Vonage | Intermediários pagos da API do WhatsApp | Não usar: cobram por cima da Meta |
 
 ## Documentos e artes
 | Repositório | Para quê | Onde entra |

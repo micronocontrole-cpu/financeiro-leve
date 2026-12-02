@@ -1,0 +1,42 @@
+# Robô do WhatsApp do Micro no Controle
+
+O dono manda áudio ou texto do jeito que fala. O robô entende, mostra o que entendeu com botões, e só anota depois do "Está certo".
+
+## Como funciona
+1. A Meta (API oficial, sem intermediário) entrega a mensagem em `https://micronocontrole.com/api/whatsapp`.
+2. Áudio é transcrito na própria Cloudflare (Workers AI, Whisper large v3 turbo). A cota grátis dá cerca de 200 minutos por dia.
+3. O texto passa pelo mesmo motor do "Falar" do app (`app/falar.js`) e pelos ajustes de `lib/robo.js`: separa vários lançamentos numa fala só, entende fornecedor que "deixou e foi 320", fiado pago, fiado levado, contas, horários.
+4. O robô responde com botões (Está certo / Corrigir; Já paguei / Vou pagar). Nada é salvo antes da confirmação.
+5. Os lançamentos ficam no Supabase (`supabase/005_whatsapp.sql`), só acessíveis pelo servidor.
+
+Comandos: "oi" ou "menu" (botões), "contas", "quem me deve" (lista para tocar e gerar a cobrança), "resumo", "vence dia 10" (ajusta a última conta sem data).
+Teste grátis: 30 lançamentos por número. Depois, pede para assinar.
+
+## O que não usamos, e por quê
+- Twilio, MessageBird, Vonage e outros intermediários: cobram por cima da Meta. A API oficial direta é mais barata.
+- Z-API, Evolution API, Baileys: não oficiais, risco de banimento do número.
+- Postar no Status por API: não existe na API oficial. O Status é postado à mão.
+- Inteligência artificial para entender: não, por enquanto. Regras fixas entendem os casos comuns e não inventam valor. IA entra só para o que as regras não pegarem, e depois de medir.
+
+## Para ligar (uma vez)
+1. Supabase › SQL Editor: rodar `supabase/005_whatsapp.sql`.
+2. Meta for Developers (conta do micronocontrole@gmail.com): criar app do tipo Business › produto WhatsApp. Usar o número de teste da Meta no piloto (manda para até 5 números cadastrados).
+3. Cloudflare Pages › micronocontrole › Settings:
+   - Variables (como segredo): `WA_VERIFY_TOKEN` (uma senha inventada), `WA_APP_SECRET` (App Settings › Basic), `WA_TOKEN` (token do usuário do sistema), `WA_PHONE_ID`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`.
+   - Bindings: Workers AI com o nome `AI`.
+4. Meta › WhatsApp › Configuration: Callback URL `https://micronocontrole.com/api/whatsapp`, Verify token = o mesmo `WA_VERIFY_TOKEN`, assinar o campo `messages`.
+5. Mandar "oi" do celular cadastrado.
+
+Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de ficar aberto.
+
+## Custos (dez/2026)
+- Responder quem chamou: as primeiras 1.000 respostas por mês e por número são grátis. A partir daí, a Meta cobra por mensagem.
+- Transcrição: grátis até cerca de 200 minutos por dia. Depois, US$ 0,0005 por minuto.
+- Supabase e Cloudflare: plano grátis.
+
+## Próximos passos
+- Foto de boleto → valor e vencimento (leitura da linha digitável primeiro, sem IA).
+- Lembrete de conta no dia anterior (exige modelo de mensagem aprovado pela Meta, e é cobrado).
+- Formulário dentro do WhatsApp (Flows) para pedir a conferência: maquininha, iFood, mês.
+- Resposta em áudio: quando houver voz em português boa e barata.
+- Juntar com o app quando o login estiver pronto.
