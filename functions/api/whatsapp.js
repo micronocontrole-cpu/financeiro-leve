@@ -201,10 +201,10 @@ async function diagnostico(env, assinar) {
     out.mensagens_recebidas = ((await sb(env, 'wa_mensagens?id=not.like.diag:*&select=id')) || []).length;
   } catch (e) { out.banco = String(e.message || e).slice(0, 300); }
   try {
-    const r = await fetch(GRAPH + (env.WA_GRAPH_VERSION || 'v25.0') + '/' + env.WA_PHONE_ID + '?fields=display_phone_number,verified_name,quality_rating',
+    const r = await fetch(GRAPH + (env.WA_GRAPH_VERSION || 'v25.0') + '/' + env.WA_PHONE_ID + '?fields=display_phone_number,verified_name,quality_rating,status,code_verification_status,platform_type,is_on_biz_app,name_status',
       { headers: { Authorization: 'Bearer ' + env.WA_TOKEN } });
     const j = await r.json().catch(function () { return null; });
-    out.token = r.ok ? { ok: true, numero: j && j.display_phone_number, nome: j && j.verified_name }
+    out.token = r.ok ? { ok: true, numero: j && j.display_phone_number, nome: j && j.verified_name, status: j && j.status, codigo: j && j.code_verification_status, plataforma: j && j.platform_type, no_app: j && j.is_on_biz_app, nome_status: j && j.name_status }
       : { ok: false, erro: j && j.error ? (j.error.code + ' ' + j.error.message) : r.status };
   } catch (e) { out.token = { ok: false, erro: String(e.message || e).slice(0, 200) }; }
   try {
@@ -216,7 +216,7 @@ async function diagnostico(env, assinar) {
       erro: d && d.error ? d.error.message : undefined };
   } catch (e) { out.permissoes = { erro: String(e.message || e).slice(0, 200) }; }
   // conta do WhatsApp (WABA): o token enxerga? o app está inscrito para receber as mensagens?
-  const waba = env.WA_WABA_ID || '29497415943248097', v = env.WA_GRAPH_VERSION || 'v25.0', auth = { Authorization: 'Bearer ' + env.WA_TOKEN };
+  const waba = env.WA_WABA_ID || '1328661309075035', v = env.WA_GRAPH_VERSION || 'v25.0', auth = { Authorization: 'Bearer ' + env.WA_TOKEN };
   const lerJ = function (r) { return r.json().catch(function () { return null; }); };
   const resumo = function (j) { return j && j.error ? { erro: j.error.code + ' ' + j.error.message } : j; };
   try {
@@ -228,10 +228,44 @@ async function diagnostico(env, assinar) {
   return new Response(JSON.stringify(out, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
+/* Ativação do número (uma vez): página protegida pelo WA_VERIFY_TOKEN.
+   O dono digita o código do SMS e escolhe o PIN; o servidor só repassa para a Meta. */
+async function ativacao(env, u) {
+  const v = env.WA_GRAPH_VERSION || 'v25.0', id = env.WA_PHONE_ID, auth = { Authorization: 'Bearer ' + env.WA_TOKEN, 'Content-Type': 'application/json' };
+  const acao = u.searchParams.get('acao') || '';
+  let msg = '';
+  const chamar = async function (caminho, corpo) {
+    const r = await fetch(GRAPH + v + '/' + id + caminho, { method: 'POST', headers: auth, body: corpo ? JSON.stringify(corpo) : undefined });
+    const j = await r.json().catch(function () { return {}; });
+    return j && j.error ? 'Erro da Meta: ' + j.error.code + ' – ' + (j.error.error_user_msg || j.error.message) : 'Pronto: ' + JSON.stringify(j);
+  };
+  if (acao === 'pedir') msg = await chamar('/request_code?code_method=' + (u.searchParams.get('via') === 'VOICE' ? 'VOICE' : 'SMS') + '&language=pt_BR');
+  if (acao === 'confirmar') msg = await chamar('/verify_code?code=' + encodeURIComponent((u.searchParams.get('codigo') || '').replace(/\D/g, '')));
+  if (acao === 'registrar') msg = await chamar('/register', { messaging_product: 'whatsapp', pin: (u.searchParams.get('pin') || '').replace(/\D/g, '').slice(0, 6) });
+  let info = '';
+  try {
+    const j = await fetch(GRAPH + v + '/' + id + '?fields=display_phone_number,verified_name,status,code_verification_status,platform_type', { headers: auth }).then(function (r) { return r.json(); });
+    info = j.error ? j.error.message : (j.display_phone_number + ' · ' + j.verified_name + ' · status ' + j.status + ' · código ' + j.code_verification_status + ' · ' + j.platform_type);
+  } catch (e) { info = String(e.message || e); }
+  const t = encodeURIComponent(u.searchParams.get('ativar'));
+  const esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">' +
+    '<title>Ativar número do robô</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:560px;margin:24px auto;padding:0 16px;color:#16241d}' +
+    'form{border:1px solid #cfd8d3;border-radius:10px;padding:14px;margin:14px 0}input{font:inherit;padding:8px;border:1px solid #9aa9a1;border-radius:6px;width:9em}' +
+    'button{font:inherit;padding:8px 14px;border:0;border-radius:6px;background:#0f6b4b;color:#fff;cursor:pointer}.m{background:#eef6f1;padding:10px;border-radius:8px;word-break:break-word}</style>' +
+    '<h1>Ativar número do robô</h1><p>Número: <b>' + esc(info) + '</b></p>' + (msg ? '<p class="m">' + esc(msg) + '</p>' : '') +
+    '<form><b>1. Pedir o código</b><p>Antes, apague a conta desse número no app WhatsApp Business do celular.</p><input type="hidden" name="ativar" value="' + esc(decodeURIComponent(t)) + '"><input type="hidden" name="acao" value="pedir">' +
+    '<label><input type="radio" name="via" value="SMS" checked style="width:auto"> SMS</label> <label><input type="radio" name="via" value="VOICE" style="width:auto"> Ligação</label> <button>Pedir código</button></form>' +
+    '<form><b>2. Digitar o código que chegou</b><br><input type="hidden" name="ativar" value="' + esc(decodeURIComponent(t)) + '"><input type="hidden" name="acao" value="confirmar"><input name="codigo" inputmode="numeric" autocomplete="one-time-code" placeholder="código"> <button>Confirmar</button></form>' +
+    '<form><b>3. Criar um PIN de 6 dígitos e ligar o número</b><p>Guarde esse PIN: a Meta pede se o número for registrado de novo.</p><input type="hidden" name="ativar" value="' + esc(decodeURIComponent(t)) + '"><input type="hidden" name="acao" value="registrar"><input name="pin" inputmode="numeric" maxlength="6" placeholder="PIN"> <button>Ligar número</button></form>';
+  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
+}
+
 export function onRequestGet({ request, env }) {
   const u = new URL(request.url);
   if (u.searchParams.get('hub.mode') === 'subscribe' && env.WA_VERIFY_TOKEN && u.searchParams.get('hub.verify_token') === env.WA_VERIFY_TOKEN)
     return new Response(u.searchParams.get('hub.challenge') || '', { status: 200 });
+  if (env.WA_VERIFY_TOKEN && u.searchParams.get('ativar') === env.WA_VERIFY_TOKEN) return ativacao(env, u);
   if (env.WA_VERIFY_TOKEN && u.searchParams.get('diag') === env.WA_VERIFY_TOKEN) return diagnostico(env, u.searchParams.get("inscrever") === "1");
   return new Response('ok', { status: env.WA_VERIFY_TOKEN ? 403 : 200 });
 }

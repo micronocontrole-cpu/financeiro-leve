@@ -37,6 +37,9 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - Supabase novo não dá acesso às tabelas criadas no SQL Editor: o `grant ... to service_role` no fim do 005 é obrigatório.
 - Celular brasileiro chega às vezes sem o 9; `numeroBR()` põe o 9 antes de responder.
 - Diagnóstico: `GET /api/whatsapp?diag=<WA_VERIFY_TOKEN>` mostra variáveis, banco, token, permissões e o último evento de cada tipo (recebida, enviada, envio com erro, assinatura recusada, erro).
+- Número de teste americano não fala com celular brasileiro (erro 130497, restrição de mensagens entre países). Decisão: o robô usa o número da empresa +55 61 8225-4407 (conta de mensagens "Micro No Controle" 1328661309075035, Phone Number ID 1092382313957818), que sai do app WhatsApp Business.
+- Ativação do número (código por SMS e PIN, digitados pelo dono): `GET /api/whatsapp?ativar=<WA_VERIFY_TOKEN>`.
+- Portfólio na Meta com razão social, endereço em Brasília e CNPJ (02/12).
 - O Supabase grátis pausa depois de 7 dias parado (estava pausado em 01/12). `.github/workflows/manter-supabase.yml` faz uma consulta leve a cada 3 dias.
 
 ## Custos (dez/2026)
