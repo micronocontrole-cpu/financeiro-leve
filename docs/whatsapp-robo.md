@@ -33,6 +33,10 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - App da Meta "Micro no Controle": ID 1173116241790703, portfólio 1425407549086552 (não verificado).
 - Número de teste +1 555 175-6947, Phone Number ID 1507068592485963, conta do WhatsApp 29497415943248097.
 - Cloudflare: binding `AI` (Workers AI), `WA_PHONE_ID` e `SUPABASE_URL` já cadastrados. Faltam os segredos (`WA_TOKEN`, `WA_APP_SECRET`, `WA_VERIFY_TOKEN`, `SUPABASE_SERVICE_KEY`), que o dono cola.
+- 02/12: token permanente do usuário do sistema "robo" (acesso total à conta do WhatsApp e ao app), app publicado (modo desenvolvimento não entrega mensagens reais), webhook verificado com o campo messages.
+- Supabase novo não dá acesso às tabelas criadas no SQL Editor: o `grant ... to service_role` no fim do 005 é obrigatório.
+- Celular brasileiro chega às vezes sem o 9; `numeroBR()` põe o 9 antes de responder.
+- Diagnóstico: `GET /api/whatsapp?diag=<WA_VERIFY_TOKEN>` mostra variáveis, banco, token, permissões e o último evento de cada tipo (recebida, enviada, envio com erro, assinatura recusada, erro).
 - O Supabase grátis pausa depois de 7 dias parado (estava pausado em 01/12). `.github/workflows/manter-supabase.yml` faz uma consulta leve a cada 3 dias.
 
 ## Custos (dez/2026)
