@@ -191,7 +191,7 @@ async function responderConsulta(env, tel, qual, hoje) {
 }
 
 /* ---------- rotas ---------- */
-async function diagnostico(env) {
+async function diagnostico(env, assinar) {
   const out = { quando: new Date().toISOString(),
     variaveis: { WA_TOKEN: !!env.WA_TOKEN, WA_APP_SECRET: !!env.WA_APP_SECRET, WA_PHONE_ID: !!env.WA_PHONE_ID, WA_VERIFY_TOKEN: !!env.WA_VERIFY_TOKEN,
       SUPABASE_URL: !!env.SUPABASE_URL, SUPABASE_SERVICE_KEY: !!env.SUPABASE_SERVICE_KEY, AI: !!env.AI } };
@@ -215,6 +215,16 @@ async function diagnostico(env) {
       escopos: x.scopes, alvos: (x.granular_scopes || []).map(function (g) { return g.scope + ': ' + (g.target_ids || ['todos']).join(','); }),
       erro: d && d.error ? d.error.message : undefined };
   } catch (e) { out.permissoes = { erro: String(e.message || e).slice(0, 200) }; }
+  // conta do WhatsApp (WABA): o token enxerga? o app está inscrito para receber as mensagens?
+  const waba = env.WA_WABA_ID || '29497415943248097', v = env.WA_GRAPH_VERSION || 'v25.0', auth = { Authorization: 'Bearer ' + env.WA_TOKEN };
+  const lerJ = function (r) { return r.json().catch(function () { return null; }); };
+  const resumo = function (j) { return j && j.error ? { erro: j.error.code + ' ' + j.error.message } : j; };
+  try {
+    if (assinar) out.inscrever = resumo(await fetch(GRAPH + v + '/' + waba + '/subscribed_apps', { method: 'POST', headers: auth }).then(lerJ));
+    out.conta = resumo(await fetch(GRAPH + v + '/' + waba + '?fields=id,name,currency,message_template_namespace', { headers: auth }).then(lerJ));
+    out.apps_inscritos = resumo(await fetch(GRAPH + v + '/' + waba + '/subscribed_apps', { headers: auth }).then(lerJ));
+    out.numeros = resumo(await fetch(GRAPH + v + '/' + waba + '/phone_numbers?fields=id,display_phone_number,status,code_verification_status,platform_type', { headers: auth }).then(lerJ));
+  } catch (e) { out.conta = { erro: String(e.message || e).slice(0, 200) }; }
   return new Response(JSON.stringify(out, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
@@ -222,7 +232,7 @@ export function onRequestGet({ request, env }) {
   const u = new URL(request.url);
   if (u.searchParams.get('hub.mode') === 'subscribe' && env.WA_VERIFY_TOKEN && u.searchParams.get('hub.verify_token') === env.WA_VERIFY_TOKEN)
     return new Response(u.searchParams.get('hub.challenge') || '', { status: 200 });
-  if (env.WA_VERIFY_TOKEN && u.searchParams.get('diag') === env.WA_VERIFY_TOKEN) return diagnostico(env);
+  if (env.WA_VERIFY_TOKEN && u.searchParams.get('diag') === env.WA_VERIFY_TOKEN) return diagnostico(env, u.searchParams.get("inscrever") === "1");
   return new Response('ok', { status: env.WA_VERIFY_TOKEN ? 403 : 200 });
 }
 
