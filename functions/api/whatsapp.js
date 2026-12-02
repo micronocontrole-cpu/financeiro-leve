@@ -248,6 +248,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   (dados.entry || []).forEach(function (en) {
     (en.changes || []).forEach(function (ch) {
       const v = ch.value || {};
+      (v.statuses || []).forEach(function (st) {
+        const err = (st.errors || []).map(function (e) { return e.code + ' ' + (e.title || '') + ' ' + ((e.error_data && e.error_data.details) || ''); }).join('; ');
+        tarefas.push(registrar(env, 'status', st.status + ' para ' + String(st.recipient_id || '').slice(0, 6) + '…' + (err ? ' | ' + err : '')));
+      });
       (v.messages || []).forEach(function (m) {
         const contato = (v.contacts || []).find(function (c) { return c.wa_id === m.from; });
         tarefas.push(registrar(env, 'recebida', 'de ' + String(m.from).slice(0, 6) + '… (' + String(m.from).length + ' dígitos), tipo ' + m.type)
