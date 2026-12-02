@@ -207,6 +207,14 @@ async function diagnostico(env) {
     out.token = r.ok ? { ok: true, numero: j && j.display_phone_number, nome: j && j.verified_name }
       : { ok: false, erro: j && j.error ? (j.error.code + ' ' + j.error.message) : r.status };
   } catch (e) { out.token = { ok: false, erro: String(e.message || e).slice(0, 200) }; }
+  try {
+    const d = await fetch(GRAPH + (env.WA_GRAPH_VERSION || 'v25.0') + '/debug_token?input_token=' + encodeURIComponent(env.WA_TOKEN || '') + '&access_token=' + encodeURIComponent(env.WA_TOKEN || ''))
+      .then(function (r) { return r.json(); });
+    const x = (d && d.data) || {};
+    out.permissoes = { tipo: x.type, app: x.app_id, valido: x.is_valid, vence: x.expires_at === 0 ? 'nunca' : x.expires_at,
+      escopos: x.scopes, alvos: (x.granular_scopes || []).map(function (g) { return g.scope + ': ' + (g.target_ids || ['todos']).join(','); }),
+      erro: d && d.error ? d.error.message : undefined };
+  } catch (e) { out.permissoes = { erro: String(e.message || e).slice(0, 200) }; }
   return new Response(JSON.stringify(out, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
