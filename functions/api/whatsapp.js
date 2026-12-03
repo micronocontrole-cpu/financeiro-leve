@@ -198,7 +198,7 @@ async function diagnostico(env, assinar) {
   try {
     const linhas = await sb(env, 'wa_mensagens?id=like.diag:*&select=id,telefone,criado_em&order=criado_em.desc');
     out.banco = 'ok'; out.eventos = linhas;
-    out.mensagens_recebidas = ((await sb(env, 'wa_mensagens?id=not.like.diag:*&select=id')) || []).length;
+    out.mensagens_recebidas = ((await sb(env, 'wa_mensagens?id=not.like.diag:*&id=not.like.config:*&select=id')) || []).length;
   } catch (e) { out.banco = String(e.message || e).slice(0, 300); }
   try {
     const r = await fetch(GRAPH + (env.WA_GRAPH_VERSION || 'v25.0') + '/' + env.WA_PHONE_ID + '?fields=display_phone_number,verified_name,quality_rating,status,code_verification_status,platform_type,is_on_biz_app,name_status',
@@ -228,45 +228,83 @@ async function diagnostico(env, assinar) {
   return new Response(JSON.stringify(out, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
+/* Configuração guardada no banco (sobrepõe as variáveis do Cloudflare): número e conta ativos do robô.
+   Fica em wa_mensagens com id "config:…" e data no futuro, para a limpeza automática não apagar. */
+async function comConfig(env) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return env;
+  try {
+    const linhas = await sb(env, 'wa_mensagens?id=in.(config:phone_id,config:waba_id)&select=id,telefone');
+    const c = {}; (linhas || []).forEach(function (l) { c[l.id] = l.telefone; });
+    return Object.assign({}, env, { WA_PHONE_ID: c['config:phone_id'] || env.WA_PHONE_ID, WA_WABA_ID: c['config:waba_id'] || env.WA_WABA_ID });
+  } catch (e) { return env; }
+}
+function salvarConfig(env, chave, valor) {
+  return sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: [{ id: 'config:' + chave, telefone: String(valor), criado_em: '2099-01-01T00:00:00Z' }] });
+}
+
 /* Ativação do número (uma vez): página protegida pelo WA_VERIFY_TOKEN.
    O dono digita o código do SMS e escolhe o PIN; o servidor só repassa para a Meta. */
 async function ativacao(env, u) {
-  const v = env.WA_GRAPH_VERSION || 'v25.0', id = env.WA_PHONE_ID, auth = { Authorization: 'Bearer ' + env.WA_TOKEN, 'Content-Type': 'application/json' };
+  const v = env.WA_GRAPH_VERSION || 'v25.0', auth = { Authorization: 'Bearer ' + env.WA_TOKEN, 'Content-Type': 'application/json' };
+  const waba = env.WA_WABA_ID || '1328661309075035';
+  let id = env.WA_PHONE_ID;
   const acao = u.searchParams.get('acao') || '';
   let msg = '';
+  const erroMeta = function (j) { return 'Erro da Meta: ' + j.error.code + ' – ' + (j.error.error_user_msg || j.error.message); };
   const chamar = async function (caminho, corpo) {
     const r = await fetch(GRAPH + v + '/' + id + caminho, { method: 'POST', headers: auth, body: corpo ? JSON.stringify(corpo) : undefined });
     const j = await r.json().catch(function () { return {}; });
-    return j && j.error ? 'Erro da Meta: ' + j.error.code + ' – ' + (j.error.error_user_msg || j.error.message) : 'Pronto: ' + JSON.stringify(j);
+    return j && j.error ? erroMeta(j) : 'Pronto: ' + JSON.stringify(j);
   };
+  if (acao === 'cadastrar') {
+    const tel = (u.searchParams.get('telefone') || '').replace(/\D/g, '').replace(/^55/, '');
+    const nome = (u.searchParams.get('nome') || 'Micro No Controle').slice(0, 60);
+    const r = await fetch(GRAPH + v + '/' + waba + '/phone_numbers?cc=55&phone_number=' + encodeURIComponent(tel) + '&verified_name=' + encodeURIComponent(nome), { method: 'POST', headers: auth });
+    const j = await r.json().catch(function () { return {}; });
+    if (j && j.id) { id = j.id; await salvarConfig(env, 'phone_id', id); msg = 'Número cadastrado na conta (ID ' + id + '). Agora peça o código.'; }
+    else msg = j && j.error ? erroMeta(j) : 'Resposta inesperada: ' + JSON.stringify(j);
+  }
+  if (acao === 'usar') { const novo = (u.searchParams.get('id') || '').replace(/\D/g, ''); if (novo) { id = novo; await salvarConfig(env, 'phone_id', id); msg = 'O robô agora usa o número de ID ' + id + '.'; } }
   if (acao === 'pedir') msg = await chamar('/request_code?code_method=' + (u.searchParams.get('via') === 'VOICE' ? 'VOICE' : 'SMS') + '&language=pt_BR');
   if (acao === 'confirmar') msg = await chamar('/verify_code?code=' + encodeURIComponent((u.searchParams.get('codigo') || '').replace(/\D/g, '')));
   if (acao === 'registrar') msg = await chamar('/register', { messaging_product: 'whatsapp', pin: (u.searchParams.get('pin') || '').replace(/\D/g, '').slice(0, 6) });
-  let info = '';
+  let info = '', lista = [], erroLista = '';
   try {
     const j = await fetch(GRAPH + v + '/' + id + '?fields=display_phone_number,verified_name,status,code_verification_status,platform_type', { headers: auth }).then(function (r) { return r.json(); });
-    info = j.error ? j.error.message : (j.display_phone_number + ' · ' + j.verified_name + ' · status ' + j.status + ' · código ' + j.code_verification_status + ' · ' + j.platform_type);
+    info = j.error ? 'nenhum número ativo (cadastre no passo 0)' : (j.display_phone_number + ' · ' + j.verified_name + ' · status ' + j.status + ' · código ' + j.code_verification_status + ' · ' + j.platform_type);
   } catch (e) { info = String(e.message || e); }
-  const t = encodeURIComponent(u.searchParams.get('ativar'));
+  try {
+    const j = await fetch(GRAPH + v + '/' + waba + '/phone_numbers?fields=id,display_phone_number,status,code_verification_status', { headers: auth }).then(function (r) { return r.json(); });
+    if (j.error) erroLista = erroMeta(j); else lista = j.data || [];
+  } catch (e) { erroLista = String(e.message || e); }
   const esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  const tk = '<input type="hidden" name="ativar" value="' + esc(u.searchParams.get('ativar')) + '">';
+  const numeros = erroLista ? '<p class="m">Conta ' + esc(waba) + ': ' + esc(erroLista) + '</p>'
+    : (lista.length ? '<ul>' + lista.map(function (n) {
+      return '<li>' + esc(n.display_phone_number) + ' · ' + esc(n.status) + ' · ' + esc(n.code_verification_status) + (n.id === id ? ' <b>(em uso)</b>' : ' <a href="?ativar=' + encodeURIComponent(u.searchParams.get('ativar')) + '&acao=usar&id=' + esc(n.id) + '">usar este</a>') + '</li>';
+    }).join('') + '</ul>' : '<p>Nenhum número na conta ainda.</p>');
   const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">' +
     '<title>Ativar número do robô</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:560px;margin:24px auto;padding:0 16px;color:#16241d}' +
-    'form{border:1px solid #cfd8d3;border-radius:10px;padding:14px;margin:14px 0}input{font:inherit;padding:8px;border:1px solid #9aa9a1;border-radius:6px;width:9em}' +
+    'form{border:1px solid #cfd8d3;border-radius:10px;padding:14px;margin:14px 0}input{font:inherit;padding:8px;border:1px solid #9aa9a1;border-radius:6px;width:10em}' +
     'button{font:inherit;padding:8px 14px;border:0;border-radius:6px;background:#0f6b4b;color:#fff;cursor:pointer}.m{background:#eef6f1;padding:10px;border-radius:8px;word-break:break-word}</style>' +
-    '<h1>Ativar número do robô</h1><p>Número: <b>' + esc(info) + '</b></p>' + (msg ? '<p class="m">' + esc(msg) + '</p>' : '') +
-    '<form><b>1. Pedir o código</b><p>Antes, apague a conta desse número no app WhatsApp Business do celular.</p><input type="hidden" name="ativar" value="' + esc(decodeURIComponent(t)) + '"><input type="hidden" name="acao" value="pedir">' +
+    '<h1>Ativar número do robô</h1><p>Em uso: <b>' + esc(info) + '</b></p>' + (msg ? '<p class="m">' + esc(msg) + '</p>' : '') +
+    '<p>Números na conta do WhatsApp:</p>' + numeros +
+    '<form><b>0. Cadastrar o número na conta</b><p>Só se ele não aparecer na lista acima. Precisa estar fora do app WhatsApp do celular.</p>' + tk + '<input type="hidden" name="acao" value="cadastrar">' +
+    '<input name="telefone" value="61 98225-4407" inputmode="tel"> <input name="nome" value="Micro No Controle"> <button>Cadastrar</button></form>' +
+    '<form><b>1. Pedir o código</b><br>' + tk + '<input type="hidden" name="acao" value="pedir">' +
     '<label><input type="radio" name="via" value="SMS" checked style="width:auto"> SMS</label> <label><input type="radio" name="via" value="VOICE" style="width:auto"> Ligação</label> <button>Pedir código</button></form>' +
-    '<form><b>2. Digitar o código que chegou</b><br><input type="hidden" name="ativar" value="' + esc(decodeURIComponent(t)) + '"><input type="hidden" name="acao" value="confirmar"><input name="codigo" inputmode="numeric" autocomplete="one-time-code" placeholder="código"> <button>Confirmar</button></form>' +
-    '<form><b>3. Criar um PIN de 6 dígitos e ligar o número</b><p>Guarde esse PIN: a Meta pede se o número for registrado de novo.</p><input type="hidden" name="ativar" value="' + esc(decodeURIComponent(t)) + '"><input type="hidden" name="acao" value="registrar"><input name="pin" inputmode="numeric" maxlength="6" placeholder="PIN"> <button>Ligar número</button></form>';
+    '<form><b>2. Digitar o código que chegou</b><br>' + tk + '<input type="hidden" name="acao" value="confirmar"><input name="codigo" inputmode="numeric" autocomplete="one-time-code" placeholder="código"> <button>Confirmar</button></form>' +
+    '<form><b>3. Criar um PIN de 6 dígitos e ligar o número</b><p>Guarde esse PIN: a Meta pede se o número for registrado de novo.</p>' + tk + '<input type="hidden" name="acao" value="registrar"><input name="pin" inputmode="numeric" maxlength="6" placeholder="PIN"> <button>Ligar número</button></form>';
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
 }
 
-export function onRequestGet({ request, env }) {
+export async function onRequestGet({ request, env }) {
   const u = new URL(request.url);
   if (u.searchParams.get('hub.mode') === 'subscribe' && env.WA_VERIFY_TOKEN && u.searchParams.get('hub.verify_token') === env.WA_VERIFY_TOKEN)
     return new Response(u.searchParams.get('hub.challenge') || '', { status: 200 });
-  if (env.WA_VERIFY_TOKEN && u.searchParams.get('ativar') === env.WA_VERIFY_TOKEN) return ativacao(env, u);
-  if (env.WA_VERIFY_TOKEN && u.searchParams.get('diag') === env.WA_VERIFY_TOKEN) return diagnostico(env, u.searchParams.get("inscrever") === "1");
+  if (env.WA_VERIFY_TOKEN && u.searchParams.get('ativar') === env.WA_VERIFY_TOKEN) return ativacao(await comConfig(env), u);
+  if (env.WA_VERIFY_TOKEN && u.searchParams.get('diag') === env.WA_VERIFY_TOKEN) return diagnostico(await comConfig(env), u.searchParams.get("inscrever") === "1");
   return new Response('ok', { status: env.WA_VERIFY_TOKEN ? 403 : 200 });
 }
 
@@ -278,6 +316,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     return new Response('assinatura inválida', { status: 401 });
   }
   let dados; try { dados = JSON.parse(corpo); } catch (e) { return new Response('json', { status: 400 }); }
+  env = await comConfig(env);
   const tarefas = [];
   (dados.entry || []).forEach(function (en) {
     (en.changes || []).forEach(function (ch) {
