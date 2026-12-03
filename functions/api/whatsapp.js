@@ -265,6 +265,7 @@ async function ativacao(env, u) {
     if (j && j.id) { id = j.id; await salvarConfig(env, 'phone_id', id); msg = 'Número cadastrado na conta (ID ' + id + '). Agora peça o código.'; }
     else msg = j && j.error ? erroMeta(j) : 'Resposta inesperada: ' + JSON.stringify(j);
   }
+  if (acao === 'conta') { const nova = (u.searchParams.get('id') || '').replace(/\D/g, ''); if (nova) { await salvarConfig(env, 'waba_id', nova); msg = 'Conta do WhatsApp trocada para ' + nova + '. Recarregue a página.'; } }
   if (acao === 'usar') { const novo = (u.searchParams.get('id') || '').replace(/\D/g, ''); if (novo) { id = novo; await salvarConfig(env, 'phone_id', id); msg = 'O robô agora usa o número de ID ' + id + '.'; } }
   if (acao === 'pedir') msg = await chamar('/request_code?code_method=' + (u.searchParams.get('via') === 'VOICE' ? 'VOICE' : 'SMS') + '&language=pt_BR');
   if (acao === 'confirmar') msg = await chamar('/verify_code?code=' + encodeURIComponent((u.searchParams.get('codigo') || '').replace(/\D/g, '')));
