@@ -54,8 +54,12 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - Robô: foto/PDF vira conta a pagar (ou despesa, se for nota) e pede "Está certo?". Foto ruim ou "boleto" → ensina o "Digitalizar documento" do WhatsApp.
 - Teste: `GET /api/whatsapp?diag=<WA_VERIFY_TOKEN>&ler=/assets/teste/boleto-exemplo.jpg` (também `boleto-escaneado.pdf` e `boleto-texto.pdf`, boletos fictícios do banco 999).
 
+## Escanear conta (04/12)
+- "oi"/menu, "boleto" e foto ilegível mandam o botão "📄 Escanear conta" (mensagem cta_url) com link pessoal assinado (`lib/link.js`, vale 2 dias).
+- `/escanear/`: câmera do celular, recorte pela claridade + contraste (efeito scanner) e leitura do código de barras pelo próprio celular (BarcodeDetector, ITF) quando houver. Envia para `/api/escanear`, que lê (código exato ou imagem) e manda o "Está certo?" no WhatsApp.
+
 ## Próximos passos
-- Botão "📄 Escanear conta" abrindo página com scanner (Scanic/jscanify) e imagem-guia dos 3 passos.
+- Recorte com correção de perspectiva (Scanic/jscanify) no /escanear/, imagem-guia dos 3 passos e leitura de planilha.
 - Lembrete de conta no dia anterior (exige modelo de mensagem aprovado pela Meta, e é cobrado).
 - Formulário dentro do WhatsApp (Flows) para pedir a conferência: maquininha, iFood, mês.
 - Resposta em áudio: quando houver voz em português boa e barata.

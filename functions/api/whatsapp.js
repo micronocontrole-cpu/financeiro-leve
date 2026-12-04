@@ -5,6 +5,7 @@
      WA_VERIFY_TOKEN, WA_APP_SECRET, WA_TOKEN, WA_PHONE_ID, SUPABASE_URL, SUPABASE_SERVICE_KEY
    Ligação de IA (Pages › Settings › Bindings › Workers AI): AI */
 import { lerDocumento } from '../../lib/documento.js';
+import { assinarLink } from '../../lib/link.js';
 import { interpretar, resumoPendente, MENU, ehMenu, comando, textoContas, textoFiado, textoResumo, devedores, brl } from '../../lib/robo.js';
 
 const GRAPH = 'https://graph.facebook.com/';
@@ -32,7 +33,7 @@ function base64(buf) {
 }
 
 /* ---------- Supabase (chave de serviço, só no servidor) ---------- */
-function sb(env, caminho, op) {
+export function sb(env, caminho, op) {
   op = op || {};
   return fetch(env.SUPABASE_URL + '/rest/v1/' + caminho, {
     method: op.method || 'GET',
@@ -47,7 +48,7 @@ function sb(env, caminho, op) {
 
 /* Diagnóstico: guarda o último evento de cada tipo (uma linha por tipo, em wa_mensagens com id "diag:…").
    Lido em GET /api/whatsapp?diag=<WA_VERIFY_TOKEN>. Nunca derruba o robô. */
-function registrar(env, tipo, info) {
+export function registrar(env, tipo, info) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return Promise.resolve();
   return sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
     body: [{ id: 'diag:' + tipo, telefone: String(info || '').slice(0, 600), criado_em: new Date().toISOString() }] }).catch(function () {});
@@ -73,7 +74,7 @@ async function wa(env, para, mensagem) {
   } else await registrar(env, 'enviada', 'ok para ' + numeroBR(para).slice(0, 6) + '…');
   return r;
 }
-const texto = function (env, para, corpo) { return wa(env, para, { type: 'text', text: { body: (String(corpo || '').trim() || 'Pronto.').slice(0, 4096), preview_url: false } }); };
+export const texto = function (env, para, corpo) { return wa(env, para, { type: 'text', text: { body: (String(corpo || '').trim() || 'Pronto.').slice(0, 4096), preview_url: false } }); };
 const botoes = function (env, para, corpo, lista) {
   return wa(env, para, { type: 'interactive', interactive: { type: 'button', body: { text: corpo.slice(0, 1024) },
     action: { buttons: lista.slice(0, 3).map(function (b) { return { type: 'reply', reply: { id: b.id, title: b.titulo.slice(0, 20) } }; }) } } });
@@ -82,6 +83,15 @@ const listaOpcoes = function (env, para, corpo, botao, linhas) {
   return wa(env, para, { type: 'interactive', interactive: { type: 'list', body: { text: corpo.slice(0, 1024) },
     action: { button: botao.slice(0, 20), sections: [{ title: 'Escolha', rows: linhas.slice(0, 10).map(function (l) { return { id: l.id.slice(0, 200), title: l.titulo.slice(0, 24), description: (l.desc || '').slice(0, 72) }; }) }] } } });
 };
+
+/* Botão com link (abre a página de escanear já com o número do cliente) */
+export async function botaoEscanear(env, para, corpo) {
+  if (!env.WA_APP_SECRET) return null;
+  const t = await assinarLink(env.WA_APP_SECRET, numeroBR(para), 'escanear', 2);
+  return wa(env, para, { type: 'interactive', interactive: { type: 'cta_url', body: { text: corpo.slice(0, 1024) },
+    action: { name: 'cta_url', parameters: { display_text: '📄 Escanear conta', url: SITE + '/escanear/#t=' + t } } } });
+}
+const SITE = 'https://micronocontrole.com';
 
 async function baixarMidia(env, mediaId) {
   const v = env.WA_GRAPH_VERSION || 'v25.0';
@@ -171,7 +181,7 @@ export async function tratar(env, m, contato, agora) {
     catch (e) { await registrar(env, 'leitura', 'falhou: ' + String(e && e.message || e)); return texto(env, tel, 'Não consegui abrir esse arquivo. ' + GUIA_SCANNER); }
     await registrar(env, 'leitura', (lido.itens.length ? 'ok ' + lido.itens[0].tipo + ' ' + lido.itens[0].valor + (lido.conferido ? ' conferido' : ' a conferir') : 'nada') + (lido.erros.length ? ' | ' + lido.erros.join(' | ') : '') + ' | ' + lido.lido.replace(/\s+/g, ' ').slice(0, 300));
     if (lido.aviso === 'grande') return texto(env, tel, 'Esse arquivo é grande demais para mim. ' + GUIA_SCANNER);
-    if (!lido.itens.length) return texto(env, tel, 'Não consegui ler o valor desse papel. ' + GUIA_SCANNER);
+    if (!lido.itens.length) { await texto(env, tel, 'Não consegui ler o valor desse papel. ' + GUIA_SCANNER); return botaoEscanear(env, tel, 'Ou toque abaixo para escanear pelo nosso leitor.'); }
     const extra = lido.aviso === 'conferir' ? '\n⚠️ Li pela imagem: confira o valor e a data antes de confirmar.' : (lido.conferido ? '\n🔎 Conferi pelos números do boleto.' : '');
     return pedirConfirmacao(env, tel, lido.itens, /pdf/i.test(mime) ? 'pdf' : 'foto', '', extra);
   } else return texto(env, tel, 'Por enquanto eu entendo texto e áudio. Manda "menu" para ver as opções.');
@@ -186,17 +196,17 @@ export async function tratar(env, m, contato, agora) {
     await sb(env, 'wa_lancamentos?id=eq.' + ult.id, { method: 'PATCH', body: { data: iso, sem_data: false } });
     return texto(env, tel, '✅ Conta de ' + (ult.descricao || 'fornecedor') + ' (' + brl(ult.valor) + ') vence ' + iso.slice(8) + '/' + iso.slice(5, 7) + '. Eu te lembro.');
   }
-  if (ehMenu(fala)) return botoes(env, tel, MENU.texto, MENU.botoes);
+  if (ehMenu(fala)) { await botoes(env, tel, MENU.texto, MENU.botoes); return botaoEscanear(env, tel, '📄 Tem boleto, nota ou comprovante? Toque abaixo, aponte a câmera e eu leio pra você.'); }
   const cmd = comando(fala); if (cmd) return responderConsulta(env, tel, cmd, hoje);
 
-  if (/^\s*(boleto|escanear|scanner|digitalizar|como (mando|envio) (o )?boleto)\b/i.test(fala)) return texto(env, tel, GUIA_SCANNER);
+  if (/^\s*(boleto|escanear|scanner|digitalizar|como (mando|envio) (o )?boleto)\b/i.test(fala)) { await texto(env, tel, GUIA_SCANNER); return botaoEscanear(env, tel, 'Ou, mais fácil: toque abaixo e aponte a câmera para o papel.'); }
   const bloqueio = await limiteTeste(env, tel, cli); if (bloqueio) return texto(env, tel, bloqueio);
   const nomes = Array.from(new Set((await lancamentosDe(env, tel)).map(function (l) { return l.nome; }).filter(Boolean)));
   const itens = interpretar(fala, hoje, nomes);
   return pedirConfirmacao(env, tel, itens, origem, origem === 'audio' ? fala : '', '');
 }
 
-async function limiteTeste(env, tel, cli) {
+export async function limiteTeste(env, tel, cli) {
   if (cli.plano !== 'teste') return '';
   const n = await sb(env, 'wa_lancamentos?telefone=eq.' + encodeURIComponent(tel) + '&select=id&limit=' + (LIMITE_TESTE + 1));
   return n.length >= LIMITE_TESTE ? 'Você usou os ' + LIMITE_TESTE + ' lançamentos do teste grátis. 🎉 Para continuar anotando comigo, assine o Micro no Controle: ' + ASSINAR : '';
@@ -262,7 +272,7 @@ async function diagnostico(env, assinar) {
 
 /* Configuração guardada no banco (sobrepõe as variáveis do Cloudflare): número e conta ativos do robô.
    Fica em wa_mensagens com id "config:…" e data no futuro, para a limpeza automática não apagar. */
-async function comConfig(env) {
+export async function comConfig(env) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return env;
   try {
     const linhas = await sb(env, 'wa_mensagens?id=in.(config:phone_id,config:waba_id)&select=id,telefone');

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escanear conta — Micro no Controle</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0E3B3C">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fontes.css">
+<style>
+:root{--deep:#0E3B3C;--mint:#22C3A6;--mint-ink:#0A6B5E;--mint-soft:#DDF5EF;--sol:#FFCF3A;--tomate:#E5482F;--tomate-soft:#FDE6E1;
+--bg:#F2F7F6;--paper:#fff;--ink:#152224;--muted:#4D6063;--line:#D3DFDD;--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+.bar{background:var(--deep);color:#fff;padding:14px 16px;font-family:var(--display);font-weight:800;font-size:18px}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font-family:var(--display);font-weight:800;font-size:28px;line-height:1.1;letter-spacing:-.02em;margin-bottom:8px}
+p.sub{color:var(--muted);margin-bottom:18px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;border:0;border-radius:14px;font:inherit;font-weight:700;font-size:19px;cursor:pointer;text-decoration:none}
+.btn.p{background:var(--mint);color:#06302A}
+.btn.s{background:var(--paper);color:var(--ink);border:2px solid var(--line);min-height:52px;font-size:17px;margin-top:10px}
+.btn:disabled{opacity:.6}
+:focus-visible{outline:3px solid var(--sol);outline-offset:3px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.dicas{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:18px}
+.dicas b{display:block;margin-bottom:6px}
+.dicas li{margin-left:20px;color:var(--muted)}
+#previa{display:none;margin-top:4px}
+#previa img{width:100%;border-radius:12px;border:1px solid var(--line);background:#fff}
+#previa .meta{font-size:15px;color:var(--muted);margin:8px 0 2px}
+.aviso{border-radius:12px;padding:14px 16px;margin-top:16px;font-weight:600;display:none}
+.aviso.ok{background:var(--mint-soft);color:var(--mint-ink)}
+.aviso.erro{background:var(--tomate-soft);color:#8A2414}
+.girando{width:22px;height:22px;border-radius:50%;border:3px solid rgba(6,48,42,.25);border-top-color:#06302A;animation:g 0.8s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.girando{animation:none}}
+</style>
+</head>
+<body>
+<div class="bar">Micro no Controle</div>
+<main>
+  <h1>Escanear conta</h1>
+  <p class="sub">Boleto, nota ou comprovante. Eu leio o valor e o vencimento e mando no seu WhatsApp para você confirmar.</p>
+
+  <div id="inicio">
+    <label class="btn p" for="camera">📷 Fotografar o papel</label>
+    <input id="camera" type="file" accept="image/*" capture="environment">
+    <label class="btn s" for="arquivo">Escolher foto ou PDF do celular</label>
+    <input id="arquivo" type="file" accept="image/*,application/pdf">
+    <div class="dicas">
+      <b>Para sair como scanner:</b>
+      <ul>
+        <li>Papel inteiro na tela, sobre uma mesa</li>
+        <li>Lugar claro, sem sombra da mão</li>
+        <li>Celular paralelo ao papel, sem inclinar</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="previa">
+    <img id="img" alt="Prévia do papel escaneado">
+    <p class="meta" id="meta"></p>
+    <button class="btn p" id="enviar" type="button">Enviar para o robô</button>
+    <button class="btn s" id="outra" type="button">Tirar outra</button>
+  </div>
+
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+  <a class="btn s" id="voltar" href="https://wa.me/5561982254407" style="display:none">Voltar ao WhatsApp</a>
+</main>
+<script src="/escanear/escanear.js"></script>
+</body>
+</html>
