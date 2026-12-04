@@ -1,7 +1,7 @@
 /* Micro no Controle — recebe o papel escaneado na página /escanear/ e responde no WhatsApp do cliente.
    O link da página é pessoal e assinado (lib/link.js): sem login, vale 2 dias. */
 import { validarLink } from '../../lib/link.js';
-import { lerBoleto, nomeDoBoleto } from '../../lib/boleto.js';
+import { lerBoletoTolerante, nomeDoBoleto } from '../../lib/boleto.js';
 import { lerDocumento } from '../../lib/documento.js';
 import { comConfig, sb, texto, registrar, limiteTeste, pedirConfirmacao, hojeSP, GUIA_SCANNER } from './whatsapp.js';
 
@@ -29,7 +29,7 @@ export async function onRequestPost({ request, env }) {
 
   let itens = [], extra = '';
   // 1) código de barras lido pelo próprio celular: exato, sem IA
-  const b = dados.codigo ? lerBoleto(dados.codigo, hoje) : null;
+  const b = dados.codigo ? lerBoletoTolerante(dados.codigo, hoje) : null;
   if (b && b.valor) {
     itens = [{ tipo: 'conta', valor: b.valor, nome: '', desc: nomeDoBoleto(b, ''), data: b.vencimento, hora: '', forma: '', cat: 'boleto', semData: !b.vencimento, rec: 'nao', texto: 'boleto ' + (b.linha || b.barras) }];
     extra = '\n🔎 Conferi pelo código de barras.';
