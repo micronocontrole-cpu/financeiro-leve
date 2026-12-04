@@ -48,8 +48,14 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - Transcrição: grátis até cerca de 200 minutos por dia. Depois, US$ 0,0005 por minuto.
 - Supabase e Cloudflare: plano grátis.
 
+## Foto e PDF (04/12)
+- `lib/boleto.js`: lê linha digitável/código de barras (bancário 47/44, convênio 48), confere dígitos verificadores, valor, vencimento pelo fator (com o recomeço de 22/02/2025) e banco.
+- `lib/documento.js`: PDF com texto → Markdown Conversion da Cloudflare; foto ou PDF escaneado → modelo de visão (Llama 4 Scout, reserva Gemma 4). Valor só sai sem aviso se a linha fechar os dígitos.
+- Robô: foto/PDF vira conta a pagar (ou despesa, se for nota) e pede "Está certo?". Foto ruim ou "boleto" → ensina o "Digitalizar documento" do WhatsApp.
+- Teste: `GET /api/whatsapp?diag=<WA_VERIFY_TOKEN>&ler=/assets/teste/boleto-exemplo.jpg` (também `boleto-escaneado.pdf` e `boleto-texto.pdf`, boletos fictícios do banco 999).
+
 ## Próximos passos
-- Foto de boleto → valor e vencimento (leitura da linha digitável primeiro, sem IA).
+- Botão "📄 Escanear conta" abrindo página com scanner (Scanic/jscanify) e imagem-guia dos 3 passos.
 - Lembrete de conta no dia anterior (exige modelo de mensagem aprovado pela Meta, e é cobrado).
 - Formulário dentro do WhatsApp (Flows) para pedir a conferência: maquininha, iFood, mês.
 - Resposta em áudio: quando houver voz em português boa e barata.

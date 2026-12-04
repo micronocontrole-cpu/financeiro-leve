@@ -4,6 +4,7 @@
    Variáveis (Cloudflare Pages › Settings › Variables, como segredo):
      WA_VERIFY_TOKEN, WA_APP_SECRET, WA_TOKEN, WA_PHONE_ID, SUPABASE_URL, SUPABASE_SERVICE_KEY
    Ligação de IA (Pages › Settings › Bindings › Workers AI): AI */
+import { lerDocumento } from '../../lib/documento.js';
 import { interpretar, resumoPendente, MENU, ehMenu, comando, textoContas, textoFiado, textoResumo, devedores, brl } from '../../lib/robo.js';
 
 const GRAPH = 'https://graph.facebook.com/';
@@ -82,14 +83,23 @@ const listaOpcoes = function (env, para, corpo, botao, linhas) {
     action: { button: botao.slice(0, 20), sections: [{ title: 'Escolha', rows: linhas.slice(0, 10).map(function (l) { return { id: l.id.slice(0, 200), title: l.titulo.slice(0, 24), description: (l.desc || '').slice(0, 72) }; }) }] } } });
 };
 
-async function transcrever(env, mediaId) {
+async function baixarMidia(env, mediaId) {
   const v = env.WA_GRAPH_VERSION || 'v25.0';
   const info = await fetch(GRAPH + v + '/' + mediaId, { headers: { Authorization: 'Bearer ' + env.WA_TOKEN } }).then(function (r) { return r.json(); });
   if (!info || !info.url) throw new Error('midia sem url');
-  const audio = await fetch(info.url, { headers: { Authorization: 'Bearer ' + env.WA_TOKEN } }).then(function (r) { return r.arrayBuffer(); });
+  const bytes = await fetch(info.url, { headers: { Authorization: 'Bearer ' + env.WA_TOKEN } }).then(function (r) { return r.arrayBuffer(); });
+  return { bytes: bytes, mime: info.mime_type || '' };
+}
+
+async function transcrever(env, mediaId) {
+  const audio = (await baixarMidia(env, mediaId)).bytes;
   const r = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: base64(audio), language: 'pt' });
   return String((r && r.text) || '').trim();
 }
+
+export const GUIA_SCANNER = '📄 Para o papel sair nítido, manda pelo scanner do próprio WhatsApp:\n' +
+  '1. Toque no clipe 📎 (no iPhone, no +)\n2. Escolha *Documento*\n3. Toque em *Digitalizar documento* e aponte a câmera para o boleto\n4. Ajuste as bordas e envie\n\n' +
+  'Ou me manda um áudio com o valor e o vencimento, que eu anoto.';
 
 /* ---------- regras da conversa ---------- */
 async function lancamentosDe(env, tel) {
@@ -150,7 +160,20 @@ export async function tratar(env, m, contato, agora) {
     try { fala = await transcrever(env, m.audio.id); origem = 'audio'; } catch (e) { return texto(env, tel, 'Não consegui ouvir esse áudio. Pode mandar de novo, ou escrever?'); }
     if (!fala) return texto(env, tel, 'O áudio veio sem fala. Pode mandar de novo?');
   } else if (m.type === 'image' || m.type === 'document') {
-    return texto(env, tel, 'Recebi! A leitura de boleto por foto está chegando. Por enquanto, me manda num áudio: de quem é, o valor e o dia que vence.');
+    const midia = m.image || m.document || {}, nome = (m.document && m.document.filename) || '', mime = midia.mime_type || '';
+    if (/sheet|excel|csv|officedocument\.spreadsheet/i.test(mime) || /\.(xlsx?|csv)$/i.test(nome))
+      return texto(env, tel, 'Recebi a planilha! A leitura de planilha ainda está chegando. Por enquanto eu leio boleto, nota e comprovante (foto ou PDF).');
+    if (!/image|pdf/i.test(mime) && !/\.pdf$/i.test(nome)) return texto(env, tel, 'Esse tipo de arquivo eu ainda não leio. Manda foto ou PDF do boleto, ou um áudio.');
+    if (!env.AI) return texto(env, tel, 'Ainda não consigo ler arquivos por aqui. Me manda num áudio o valor e o vencimento.');
+    const bloqueio = await limiteTeste(env, tel, cli); if (bloqueio) return texto(env, tel, bloqueio);
+    let lido;
+    try { const arq = await baixarMidia(env, midia.id); lido = await lerDocumento(env, arq.bytes, mime || arq.mime, nome, hoje); }
+    catch (e) { await registrar(env, 'leitura', 'falhou: ' + String(e && e.message || e)); return texto(env, tel, 'Não consegui abrir esse arquivo. ' + GUIA_SCANNER); }
+    await registrar(env, 'leitura', (lido.itens.length ? 'ok ' + lido.itens[0].tipo + ' ' + lido.itens[0].valor + (lido.conferido ? ' conferido' : ' a conferir') : 'nada') + (lido.erros.length ? ' | ' + lido.erros.join(' | ') : '') + ' | ' + lido.lido.replace(/\s+/g, ' ').slice(0, 300));
+    if (lido.aviso === 'grande') return texto(env, tel, 'Esse arquivo é grande demais para mim. ' + GUIA_SCANNER);
+    if (!lido.itens.length) return texto(env, tel, 'Não consegui ler o valor desse papel. ' + GUIA_SCANNER);
+    const extra = lido.aviso === 'conferir' ? '\n⚠️ Li pela imagem: confira o valor e a data antes de confirmar.' : (lido.conferido ? '\n🔎 Conferi pelos números do boleto.' : '');
+    return pedirConfirmacao(env, tel, lido.itens, /pdf/i.test(mime) ? 'pdf' : 'foto', '', extra);
   } else return texto(env, tel, 'Por enquanto eu entendo texto e áudio. Manda "menu" para ver as opções.');
 
   const vence = fala.match(/^\s*vence\s+(?:dia\s+)?(\d{1,2})(?:\/(\d{1,2}))?\s*$/i);
@@ -166,19 +189,28 @@ export async function tratar(env, m, contato, agora) {
   if (ehMenu(fala)) return botoes(env, tel, MENU.texto, MENU.botoes);
   const cmd = comando(fala); if (cmd) return responderConsulta(env, tel, cmd, hoje);
 
-  if (cli.plano === 'teste') {
-    const n = await sb(env, 'wa_lancamentos?telefone=eq.' + encodeURIComponent(tel) + '&select=id&limit=' + (LIMITE_TESTE + 1));
-    if (n.length >= LIMITE_TESTE) return texto(env, tel, 'Você usou os ' + LIMITE_TESTE + ' lançamentos do teste grátis. 🎉 Para continuar anotando comigo, assine o Micro no Controle: ' + ASSINAR);
-  }
+  if (/^\s*(boleto|escanear|scanner|digitalizar|como (mando|envio) (o )?boleto)\b/i.test(fala)) return texto(env, tel, GUIA_SCANNER);
+  const bloqueio = await limiteTeste(env, tel, cli); if (bloqueio) return texto(env, tel, bloqueio);
   const nomes = Array.from(new Set((await lancamentosDe(env, tel)).map(function (l) { return l.nome; }).filter(Boolean)));
   const itens = interpretar(fala, hoje, nomes);
-  const res = resumoPendente(itens, origem === 'audio' ? fala : '');
+  return pedirConfirmacao(env, tel, itens, origem, origem === 'audio' ? fala : '', '');
+}
+
+async function limiteTeste(env, tel, cli) {
+  if (cli.plano !== 'teste') return '';
+  const n = await sb(env, 'wa_lancamentos?telefone=eq.' + encodeURIComponent(tel) + '&select=id&limit=' + (LIMITE_TESTE + 1));
+  return n.length >= LIMITE_TESTE ? 'Você usou os ' + LIMITE_TESTE + ' lançamentos do teste grátis. 🎉 Para continuar anotando comigo, assine o Micro no Controle: ' + ASSINAR : '';
+}
+
+export async function pedirConfirmacao(env, tel, itens, origem, ouvido, extra) {
+  const res = resumoPendente(itens, ouvido);
   if (!res.podeConfirmar) return texto(env, tel, res.texto);
   const pend = (await sb(env, 'wa_pendentes', { method: 'POST', headers: { Prefer: 'return=representation' }, body: [{ telefone: tel, itens: itens, origem: origem }] }))[0];
   const lista = res.perguntaPago
     ? [{ id: 'pago:' + pend.id, titulo: '✅ Já paguei' }, { id: 'apagar:' + pend.id, titulo: '📅 Vou pagar' }, { id: 'corrigir:' + pend.id, titulo: '✏️ Corrigir' }]
     : [{ id: 'ok:' + pend.id, titulo: '✅ Está certo' }, { id: 'corrigir:' + pend.id, titulo: '✏️ Corrigir' }];
-  return botoes(env, tel, res.texto + (res.perguntaPago ? '\nA conta do fornecedor já foi paga?' : ''), lista);
+  const corpo = extra ? res.texto.replace(/\n\nEstá certo\?$/, extra + '\n\nEstá certo?') : res.texto;
+  return botoes(env, tel, corpo + (res.perguntaPago ? '\nEssa conta já foi paga?' : ''), lista);
 }
 
 async function responderConsulta(env, tel, qual, hoje) {
@@ -300,11 +332,24 @@ async function ativacao(env, u) {
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
 }
 
+/* Teste da leitura de documento com um arquivo do próprio site (ex.: ?diag=…&ler=/assets/teste/boleto-exemplo.jpg) */
+async function testeLeitura(env, u) {
+  const alvo = new URL(u.searchParams.get('ler'), u.origin);
+  if (alvo.origin !== u.origin) return new Response('só arquivos do próprio site', { status: 400 });
+  const r = await fetch(alvo.toString());
+  const bytes = await r.arrayBuffer(), mime = r.headers.get('content-type') || '';
+  const t0 = Date.now();
+  const lido = await lerDocumento(env, bytes, mime, alvo.pathname.split('/').pop(), hojeSP());
+  return new Response(JSON.stringify({ arquivo: alvo.pathname, mime: mime, bytes: bytes.byteLength, ms: Date.now() - t0, itens: lido.itens, aviso: lido.aviso, conferido: lido.conferido, erros: lido.erros, lido: lido.lido }, null, 2),
+    { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
 export async function onRequestGet({ request, env }) {
   const u = new URL(request.url);
   if (u.searchParams.get('hub.mode') === 'subscribe' && env.WA_VERIFY_TOKEN && u.searchParams.get('hub.verify_token') === env.WA_VERIFY_TOKEN)
     return new Response(u.searchParams.get('hub.challenge') || '', { status: 200 });
   if (env.WA_VERIFY_TOKEN && u.searchParams.get('ativar') === env.WA_VERIFY_TOKEN) return ativacao(await comConfig(env), u);
+  if (env.WA_VERIFY_TOKEN && u.searchParams.get('diag') === env.WA_VERIFY_TOKEN && u.searchParams.get('ler')) return testeLeitura(env, u);
   if (env.WA_VERIFY_TOKEN && u.searchParams.get('diag') === env.WA_VERIFY_TOKEN) return diagnostico(await comConfig(env), u.searchParams.get("inscrever") === "1");
   return new Response('ok', { status: env.WA_VERIFY_TOKEN ? 403 : 200 });
 }
