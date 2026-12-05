@@ -53,3 +53,9 @@ empregador: só vocabulário comum de MEI.
 - Calculadora RTC do Simples (Receita, MIT, Java): fica para quando houver servidor; hoje o site não roda Java.
 - Emissor NFS-e nacional: testar em homologação quando o primeiro cliente de serviço pedir. Não entra antes da validação.
 - Custo do WhatsApp (confirmado na documentação oficial da Meta): desde 01/10/2026, 1.000 respostas de atendimento grátis por mês por número; da 1.001ª em diante, paga. Respostas de utilidade dentro da janela também passaram a ser cobradas. Pagamento em reais disponível desde julho/2026. Para menos de 30 clientes, não muda a conta.
+
+## corvo-technology/corvo-nfse (visto em 04/12/2026)
+- API REST + servidor MCP para emitir NFS-e (padrão nacional, em produção), NF-e e NFC-e (só homologação por enquanto), focada em MEI e Simples. Calcula tributos antes (ISS, retenções, IBS/CBS), guarda certificado A1, PDF/XML, webhooks, importação por planilha, conectores de venda (Hotmart, Kiwify, Stripe…). Ativo (commit 03/12/2026). Licença AGPL-3.0.
+- Decisão: **usar depois**, quando houver clientes pagando, como recurso "📄 emitir nota pelo WhatsApp" ("emite nota de 50 do corte do João" → robô chama a API do Corvo).
+- Condições: precisa de servidor próprio (Docker com PostgreSQL, Redis, S3 e worker; não roda na Cloudflare grátis) ou do plano na nuvem deles; cada cliente precisa de certificado A1 e o município precisa estar no padrão nacional. AGPL: usar sem modificar como serviço separado; se modificar, publicar as mudanças.
+- Uso próprio: o conector Hotmart pode emitir a NFS-e de cada assinatura do Micro no Controle sozinho (CNPJ Gonçalves IA, depois da inscrição no DF).
