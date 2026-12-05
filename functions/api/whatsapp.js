@@ -174,7 +174,13 @@ async function comandoConfig(env, tel, cli, fala) {
       ((await lerPerfil(env, tel)).negocio ? '' : '\n\nMe diga também o nome do negócio: "meu negócio é Barbearia do Zé".'));
   }
   m = fala.match(/^\s*(?:o\s+)?(?:meu\s+neg[oó]cio|nome\s+do\s+neg[oó]cio|minha\s+empresa|minha\s+loja)\s*(?:é|e|eh|se chama|:)\s*(.{2,40})$/i);
-  if (m) { await salvarPerfil(env, tel, { negocio: m[1].trim() }); return texto(env, tel, '✅ Anotei: ' + m[1].trim() + '. Vou usar esse nome nas cobranças e nos pedidos de avaliação.'); }
+  if (m) {
+    let nome = m[1].trim();
+    if (nome === nome.toLowerCase()) nome = nome.replace(/(^|\s)([a-zà-ú])/g, function (x, e, l) { return e + l.toUpperCase(); }).replace(/\s(D[aoe]s?|E)\s/g, function (x) { return x.toLowerCase(); });
+    await salvarPerfil(env, tel, { negocio: nome });
+    await sb(env, 'negocios?robo_tel=eq.' + encodeURIComponent(tel), { method: 'PATCH', body: { nome: nome.slice(0, 80) } }).catch(function () {});
+    return texto(env, tel, '✅ Anotei: ' + nome + '. Vou usar esse nome nas cobranças, nos pedidos de avaliação e na sua agenda online.');
+  }
   m = fala.match(/(https?:\/\/(?:g\.page|maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.)?google\.[a-z.]+|search\.google\.com|g\.co)\/\S+)/i);
   if (m && /google|avalia/i.test(fala + m[1])) {
     await salvarPerfil(env, tel, { google: m[1] });
