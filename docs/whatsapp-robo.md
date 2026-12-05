@@ -110,3 +110,9 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - Modelos: GET /api/whatsapp?diag=…&modelos=criar (cria novo_pedido_horario e resumo_contas) ou modelos=ver.
 - Tabela de preços por foto: foto com legenda "tabela/preços/serviços/cardápio" (ou que a leitura classifica como tabela_precos) → lerTabelaPrecos (visão + Muse de reforço) → lista com tempo estimado por tipo de serviço (tempoPadrao) → botão "Salvar na agenda" (tabok) cria a agenda se precisar e grava os serviços.
 - Link curto da agenda: /agendar/<slug> (functions/agendar/[slug].js serve a mesma página; ?n= continua valendo).
+
+## Cardápio digital (05/12/2026, lib/cardapio.js) — o "Anota Aí" do MEI
+- Comandos: "cardápio" (mostra/ensina), "cardápio:" + linhas "X-burguer 25" (linha terminando com ":" vira categoria), foto com legenda "cardápio" (ou a tabela lida por foto → botão 🍔 Cardápio), "fechar cardápio", "abrir cardápio".
+- Guardado em wa_mensagens: cardapio:<slug> (JSON com nome, tel, itens, fechado) e cardslug:<tel>. Página /cardapio/<slug> (functions/cardapio/[slug].js), API /api/cardapio (GET dados, POST pedido).
+- Pedido: o servidor recalcula o total pelos preços guardados, grava pedido:<uuid> (some em 7 dias), devolve link wa.me para o WhatsApp do dono com o pedido pronto e, se pagamento Pix e o dono tem chave, o Pix copia e cola do total. Se o dono falou com o robô nas últimas 24 h, recebe "🛒 Pedido #XXXX" com botão "Anotar venda" (pedok) → venda no caixa.
+- Modelos da Meta (novo_pedido_horario, resumo_contas) são criados sozinhos na primeira mensagem recebida depois do deploy (config:modelos); resultado em diag:modelos.

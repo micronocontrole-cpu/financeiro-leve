@@ -7,6 +7,7 @@
 import { lerDocumento, lerTabelaPrecos } from '../../lib/documento.js';
 import { assinarLink } from '../../lib/link.js';
 import { chavePix, pixCopiaECola } from '../../lib/pix.js';
+import { lerProdutos, salvarCardapio, mostrarCardapio, abrirFecharCardapio, anotarPedido } from '../../lib/cardapio.js';
 import { negocioDe, ativarAgenda, salvarServicos, salvarExpediente, agendaDoDia, responderPedido, lerServicos, lerExpediente } from '../../lib/agenda.js';
 import { guardarTemporario, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
 import { museLigado, museConfig, entenderFrase, lerExtratoMuse } from '../../lib/muse.js';
@@ -147,6 +148,10 @@ function semAcento(s) { return String(s || '').toLowerCase().normalize('NFD').re
 async function comandoConfig(env, tel, cli, fala) {
   const t = semAcento(fala).replace(/[?!.]+$/, '');
   if (/^((ativar|criar|quero|fazer|montar|configurar)( a| minha| uma)? agenda( online)?|agenda online|(meu )?link (de|da) agenda(mento)?|minha agenda online)$/.test(t)) return ativarAgenda(env, ctxRobo, tel, cli);
+  if (/^(?:meu |o |link (?:do|de) )?(?:cardapio|catalogo)(?: digital| online)?$|^(?:ativar|criar|montar|fazer|quero) (?:o |meu |um )?(?:cardapio|catalogo)(?: digital| online)?$/.test(t)) return mostrarCardapio(env, ctxRobo, tel);
+  if (/^(?:cardapio|catalogo|produtos)\s*[:\n-]/.test(t)) return salvarCardapio(env, ctxRobo, tel, cli, lerProdutos(fala));
+  if (/^(fechar|pausar) (o )?cardapio$/.test(t)) return abrirFecharCardapio(env, ctxRobo, tel, false);
+  if (/^(abrir|reabrir) (o )?cardapio$/.test(t)) return abrirFecharCardapio(env, ctxRobo, tel, true);
   if (/^servi[c]?os?\s*[:\n-]/.test(t) || /^servicos\s*$/.test(t)) return salvarServicos(env, ctxRobo, tel, lerServicos(fala));
   if (/^(horario de funcionamento|funcionamento|expediente|atendo|abro)\b/.test(t)) return salvarExpediente(env, ctxRobo, tel, lerExpediente(fala));
   let mAg = t.match(/^(?:minha |a )?agenda(?: de| da| pra| para)?(?: (hoje|amanha|depois de amanha))?$|^(?:meus )?horarios(?: de)?(?: (hoje|amanha))?$|^(?:quem|o que) (?:tem|vem) (hoje|amanha)$/);
@@ -315,6 +320,7 @@ export async function tratar(env, m, contato, agora) {
     }
     if (acao === 'quitar') return quitarConta(env, tel, ref, hoje);
     if (acao === 'hok' || acao === 'hno') return responderPedido(env, ctxRobo, tel, ref, acao === 'hok');
+    if (acao === 'pedok') return anotarPedido(env, ctxRobo, tel, ref, hoje);
     if (acao === 'avaliar') return pedirAvaliacao(env, tel, cli, decodeURIComponent(ref || ''));
     if (acao === 'apagartudo') return apagarTudo(env, tel);
     if (acao === 'naoapagar') return texto(env, tel, 'Tudo certo, não apaguei nada. 👍');
@@ -327,6 +333,7 @@ export async function tratar(env, m, contato, agora) {
       if (pend.origem === 'tabela') return texto(env, tel, 'Tudo bem, não salvei. Você pode mandar a lista digitada, um serviço por linha:\n\nserviços:\ncorte 40 30min\nbarba 30 20min');
       return texto(env, tel, 'Sem problema, não anotei nada. Manda de novo do seu jeito, com o valor. Ex.: "paguei 320 pro fornecedor de bebida".');
     }
+    if (acao === 'cardok') return salvarCardapio(env, ctxRobo, tel, cli, ((pend.itens && pend.itens.servicos) || []).map(function (i) { return { nome: i.nome, preco: i.preco, cat: '' }; }));
     if (acao === 'tabok') {
       const lista = (pend.itens && pend.itens.servicos) || [];
       if (!(await negocioDe(env, ctxRobo, tel))) await ativarAgenda(env, ctxRobo, tel, cli, { semPedirServicos: true });
@@ -393,13 +400,13 @@ export async function tratar(env, m, contato, agora) {
     if (!env.AI) return texto(env, tel, 'Ainda não consigo ler arquivos por aqui. Me manda num áudio o valor e o vencimento.');
     const legendaFoto = String(midia.caption || '');
     if (/image/i.test(mime) && /(tabela|pre[cç]os?|servi[cç]os|card[aá]pio|\bmenu\b)/i.test(legendaFoto)) {
-      try { return tabelaDePrecos(env, tel, await baixarMidia(env, midia.id)); }
+      try { return tabelaDePrecos(env, tel, await baixarMidia(env, midia.id), legendaFoto); }
       catch (e) { await registrar(env, 'tabela', 'falhou: ' + String(e && e.message || e)); return texto(env, tel, 'Não consegui abrir essa foto. Tenta mandar de novo.'); }
     }
     let lido, arq;
     try { arq = await baixarMidia(env, midia.id); lido = await lerDocumento(env, arq.bytes, mime || arq.mime, nome, hoje, { muse: function () { return reservarMuse(env); } }); }
     catch (e) { await registrar(env, 'leitura', 'falhou: ' + String(e && e.message || e)); return texto(env, tel, 'Não consegui abrir esse arquivo. ' + GUIA_SCANNER); }
-    if (lido.tabela && /image/i.test(mime || arq.mime)) return tabelaDePrecos(env, tel, arq);
+    if (lido.tabela && /image/i.test(mime || arq.mime)) return tabelaDePrecos(env, tel, arq, legendaFoto);
     // extrato do banco em PDF
     if (lido.textoPdf && pareceExtrato(lido.textoPdf) && !(lido.itens[0] && lido.itens[0].cat === 'boleto')) {
       let movs = lerExtratoTexto(lido.textoPdf, hoje);
@@ -489,7 +496,7 @@ async function responderConsulta(env, tel, qual, hoje) {
 }
 
 /* ---------- tabela de preços por foto → serviços da agenda ---------- */
-async function tabelaDePrecos(env, tel, arq) {
+async function tabelaDePrecos(env, tel, arq, legenda) {
   const r = await lerTabelaPrecos(env, arq.bytes, arq.mime, { muse: function () { return reservarMuse(env); } });
   await registrar(env, 'tabela', r.itens.length + ' itens' + (r.porMuse ? ' (IA de reforço)' : '') + (r.erros.length ? ' | ' + r.erros.join('; ') : ''));
   if (!r.itens.length) return texto(env, tel, 'Não consegui ler os preços dessa foto. Tente uma foto mais de perto e reta, ou mande digitado:\n\nserviços:\ncorte 40 30min\nbarba 30 20min');
@@ -497,9 +504,11 @@ async function tabelaDePrecos(env, tel, arq) {
   const estimou = r.itens.some(function (i) { return i.tempoEstimado; });
   let corpo = '📋 Li sua tabela (' + r.itens.length + (r.itens.length === 1 ? ' item' : ' itens') + '):\n' + r.itens.slice(0, 25).map(function (i) { return '• ' + i.nome + ' — ' + brl(i.preco) + ' (' + i.minutos + ' min' + (i.tempoEstimado ? '*' : '') + ')'; }).join('\n') +
     (r.itens.length > 25 ? '\n• … e mais ' + (r.itens.length - 25) : '') + (estimou ? '\n\n* tempo que eu estimei. Depois você ajusta mandando "serviços:" com o tempo certo.' : '') + (r.porMuse ? '\n🤖 Li com a ajuda da IA.' : '');
-  const pergunta = '\n\nSalvo esses serviços na sua agenda online?';
+  const ehCardapio = /card[aá]pio|menu|produto|cat[aá]logo|lanche|pedido/i.test(legenda || '');
+  const pergunta = '\n\nOnde eu salvo? *Agenda* = serviços com horário marcado. *Cardápio* = produtos para o cliente pedir pelo link.';
   if (corpo.length + pergunta.length > 1024) corpo = corpo.slice(0, 1000 - pergunta.length).replace(/\n[^\n]*$/, '\n• …');
-  return botoes(env, tel, corpo + pergunta, [{ id: 'tabok:' + pend.id, titulo: '✅ Salvar na agenda' }, { id: 'corrigir:' + pend.id, titulo: '✏️ Corrigir' }]);
+  const agenda = { id: 'tabok:' + pend.id, titulo: '📅 Agenda' }, card = { id: 'cardok:' + pend.id, titulo: '🍔 Cardápio' };
+  return botoes(env, tel, corpo + pergunta, (ehCardapio ? [card, agenda] : [agenda, card]).concat([{ id: 'corrigir:' + pend.id, titulo: '✏️ Corrigir' }]));
 }
 
 /* ---------- contas pagas, comprovantes e extrato ---------- */
@@ -651,9 +660,10 @@ export async function reservarMuse(env) {
 export async function comConfig(env) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return env;
   try {
-    const linhas = await sb(env, 'wa_mensagens?id=in.(config:phone_id,config:waba_id)&select=id,telefone');
+    const linhas = await sb(env, 'wa_mensagens?id=in.(config:phone_id,config:waba_id,config:modelos)&select=id,telefone');
     const c = {}; (linhas || []).forEach(function (l) { c[l.id] = l.telefone; });
-    return Object.assign({}, env, { WA_PHONE_ID: c['config:phone_id'] || env.WA_PHONE_ID, WA_WABA_ID: c['config:waba_id'] || env.WA_WABA_ID });
+    return Object.assign({}, env, { WA_PHONE_ID: c['config:phone_id'] || env.WA_PHONE_ID, WA_WABA_ID: c['config:waba_id'] || env.WA_WABA_ID,
+      WA_MODELO_HORARIO: env.WA_MODELO_HORARIO || 'novo_pedido_horario', _modelosCriados: !!c['config:modelos'] });
   } catch (e) { return env; }
 }
 function salvarConfig(env, chave, valor) {
@@ -726,6 +736,14 @@ const MODELOS = [
   { name: 'resumo_contas', language: 'pt_BR', category: 'UTILITY', components: [
     { type: 'BODY', text: 'Bom dia! Lembrete das suas contas: {{1}}. Total: {{2}}. Responda "contas" para ver a lista e marcar as que já pagou.', example: { body_text: [['Luz vence hoje, Aluguel vence em 3 dias', 'R$ 1.380,00']] } }] }
 ];
+async function criarModelosUmaVez(env) {
+  try {
+    await salvarConfig(env, 'modelos', 'pedido ' + new Date().toISOString());
+    const r = await modelosMeta(env, true);
+    const j = await r.json().catch(function () { return {}; });
+    await registrar(env, 'modelos', (j.criados || []).map(function (c) { return c.nome + ' ' + c.status + ' ' + String(c.resposta || '').slice(0, 120); }).join(' | '));
+  } catch (e) { await registrar(env, 'modelos', 'falhou: ' + String(e && e.message || e).slice(0, 200)); }
+}
 async function modelosMeta(env, criar) {
   const waba = env.WA_WABA_ID, base = GRAPH + (env.WA_GRAPH_VERSION || 'v25.0') + '/' + waba + '/message_templates', out = { waba: waba, criados: [] };
   if (criar) for (const m of MODELOS) {
@@ -794,6 +812,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       });
     });
   });
+  if (!env._modelosCriados && env.WA_TOKEN && env.WA_WABA_ID && tarefas.length) tarefas.push(criarModelosUmaVez(env));
   const tudo = Promise.all(tarefas);
   if (typeof waitUntil === 'function') waitUntil(tudo); else await tudo;
   return new Response('ok', { status: 200 });
