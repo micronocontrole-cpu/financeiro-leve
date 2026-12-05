@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var N = window.MNCNuvem, app = document.getElementById('app');
-  var slug = (new URLSearchParams(location.search).get('n') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  var slug = (new URLSearchParams(location.search).get('n') || decodeURIComponent(location.pathname.split('/')[2] || '')).toLowerCase().replace(/[^a-z0-9-]/g, '');
   var S = { pag: null, serv: null, dia: null, hora: null, livres: [] }, sb = null;
   var DS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

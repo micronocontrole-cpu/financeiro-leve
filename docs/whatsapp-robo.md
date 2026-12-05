@@ -108,3 +108,5 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - Pedido pelo link: /agendar/ chama POST /api/agenda {id}; o servidor confere no banco (veio do link, < 20 min, avisa uma vez) e manda ao dono os botões Confirmar/Recusar (hok/hno). Fora da janela de 24 h usa o modelo WA_MODELO_HORARIO (novo_pedido_horario).
 - Confirmar → status confirmado + lançamento tipo horario (base do agente de retorno) + link wa.me com a mensagem pronta para o cliente. Recusar → libera o horário + link com mensagem e link da agenda.
 - Modelos: GET /api/whatsapp?diag=…&modelos=criar (cria novo_pedido_horario e resumo_contas) ou modelos=ver.
+- Tabela de preços por foto: foto com legenda "tabela/preços/serviços/cardápio" (ou que a leitura classifica como tabela_precos) → lerTabelaPrecos (visão + Muse de reforço) → lista com tempo estimado por tipo de serviço (tempoPadrao) → botão "Salvar na agenda" (tabok) cria a agenda se precisar e grava os serviços.
+- Link curto da agenda: /agendar/<slug> (functions/agendar/[slug].js serve a mesma página; ?n= continua valendo).

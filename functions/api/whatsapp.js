@@ -4,10 +4,10 @@
    Variáveis (Cloudflare Pages › Settings › Variables, como segredo):
      WA_VERIFY_TOKEN, WA_APP_SECRET, WA_TOKEN, WA_PHONE_ID, SUPABASE_URL, SUPABASE_SERVICE_KEY
    Ligação de IA (Pages › Settings › Bindings › Workers AI): AI */
-import { lerDocumento } from '../../lib/documento.js';
+import { lerDocumento, lerTabelaPrecos } from '../../lib/documento.js';
 import { assinarLink } from '../../lib/link.js';
 import { chavePix, pixCopiaECola } from '../../lib/pix.js';
-import { ativarAgenda, salvarServicos, salvarExpediente, agendaDoDia, responderPedido, lerServicos, lerExpediente } from '../../lib/agenda.js';
+import { negocioDe, ativarAgenda, salvarServicos, salvarExpediente, agendaDoDia, responderPedido, lerServicos, lerExpediente } from '../../lib/agenda.js';
 import { guardarTemporario, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
 import { museLigado, museConfig, entenderFrase, lerExtratoMuse } from '../../lib/muse.js';
 import { lerExtratoArquivo, lerExtratoTexto, pareceExtrato, conciliar, textoConciliacao, limparDesc } from '../../lib/extrato.js';
@@ -324,7 +324,13 @@ export async function tratar(env, m, contato, agora) {
     if (acao === 'corrigir') {
       if (Array.isArray(pend.itens)) await apagarArquivos(env, pend.itens.map(function (i) { return i.arq; })).catch(function () {});
       if (pend.origem === 'extrato') return texto(env, tel, 'Tudo bem, não mexi em nada. Quando quiser, é só mandar o extrato de novo.');
+      if (pend.origem === 'tabela') return texto(env, tel, 'Tudo bem, não salvei. Você pode mandar a lista digitada, um serviço por linha:\n\nserviços:\ncorte 40 30min\nbarba 30 20min');
       return texto(env, tel, 'Sem problema, não anotei nada. Manda de novo do seu jeito, com o valor. Ex.: "paguei 320 pro fornecedor de bebida".');
+    }
+    if (acao === 'tabok') {
+      const lista = (pend.itens && pend.itens.servicos) || [];
+      if (!(await negocioDe(env, ctxRobo, tel))) await ativarAgenda(env, ctxRobo, tel, cli, { semPedirServicos: true });
+      return salvarServicos(env, ctxRobo, tel, lista);
     }
     if (acao === 'extok' || acao === 'extpagas') return aplicarExtrato(env, tel, cli, pend.itens || {}, acao === 'extok');
     if (acao === 'ok' || acao === 'pago' || acao === 'apagar') {
@@ -385,9 +391,15 @@ export async function tratar(env, m, contato, agora) {
       return texto(env, tel, 'Esse tipo de arquivo eu ainda não leio. Manda foto ou PDF do boleto, o extrato do banco (OFX, Excel ou PDF), ou um áudio.');
     }
     if (!env.AI) return texto(env, tel, 'Ainda não consigo ler arquivos por aqui. Me manda num áudio o valor e o vencimento.');
+    const legendaFoto = String(midia.caption || '');
+    if (/image/i.test(mime) && /(tabela|pre[cç]os?|servi[cç]os|card[aá]pio|\bmenu\b)/i.test(legendaFoto)) {
+      try { return tabelaDePrecos(env, tel, await baixarMidia(env, midia.id)); }
+      catch (e) { await registrar(env, 'tabela', 'falhou: ' + String(e && e.message || e)); return texto(env, tel, 'Não consegui abrir essa foto. Tenta mandar de novo.'); }
+    }
     let lido, arq;
     try { arq = await baixarMidia(env, midia.id); lido = await lerDocumento(env, arq.bytes, mime || arq.mime, nome, hoje, { muse: function () { return reservarMuse(env); } }); }
     catch (e) { await registrar(env, 'leitura', 'falhou: ' + String(e && e.message || e)); return texto(env, tel, 'Não consegui abrir esse arquivo. ' + GUIA_SCANNER); }
+    if (lido.tabela && /image/i.test(mime || arq.mime)) return tabelaDePrecos(env, tel, arq);
     // extrato do banco em PDF
     if (lido.textoPdf && pareceExtrato(lido.textoPdf) && !(lido.itens[0] && lido.itens[0].cat === 'boleto')) {
       let movs = lerExtratoTexto(lido.textoPdf, hoje);
@@ -474,6 +486,20 @@ async function responderConsulta(env, tel, qual, hoje) {
   const d = devedores(lanc);
   if (!d.length) return texto(env, tel, textoFiado(lanc));
   return listaOpcoes(env, tel, textoFiado(lanc).split('\n\n')[0], 'Cobrar alguém', d.slice(0, 10).map(function (p) { return { id: 'cobrar:' + encodeURIComponent(p.nome), titulo: p.nome, desc: 'Deve ' + brl(p.deve) }; }));
+}
+
+/* ---------- tabela de preços por foto → serviços da agenda ---------- */
+async function tabelaDePrecos(env, tel, arq) {
+  const r = await lerTabelaPrecos(env, arq.bytes, arq.mime, { muse: function () { return reservarMuse(env); } });
+  await registrar(env, 'tabela', r.itens.length + ' itens' + (r.porMuse ? ' (IA de reforço)' : '') + (r.erros.length ? ' | ' + r.erros.join('; ') : ''));
+  if (!r.itens.length) return texto(env, tel, 'Não consegui ler os preços dessa foto. Tente uma foto mais de perto e reta, ou mande digitado:\n\nserviços:\ncorte 40 30min\nbarba 30 20min');
+  const pend = (await sb(env, 'wa_pendentes', { method: 'POST', headers: { Prefer: 'return=representation' }, body: [{ telefone: tel, itens: { servicos: r.itens }, origem: 'tabela' }] }))[0];
+  const estimou = r.itens.some(function (i) { return i.tempoEstimado; });
+  let corpo = '📋 Li sua tabela (' + r.itens.length + (r.itens.length === 1 ? ' item' : ' itens') + '):\n' + r.itens.slice(0, 25).map(function (i) { return '• ' + i.nome + ' — ' + brl(i.preco) + ' (' + i.minutos + ' min' + (i.tempoEstimado ? '*' : '') + ')'; }).join('\n') +
+    (r.itens.length > 25 ? '\n• … e mais ' + (r.itens.length - 25) : '') + (estimou ? '\n\n* tempo que eu estimei. Depois você ajusta mandando "serviços:" com o tempo certo.' : '') + (r.porMuse ? '\n🤖 Li com a ajuda da IA.' : '');
+  const pergunta = '\n\nSalvo esses serviços na sua agenda online?';
+  if (corpo.length + pergunta.length > 1024) corpo = corpo.slice(0, 1000 - pergunta.length).replace(/\n[^\n]*$/, '\n• …');
+  return botoes(env, tel, corpo + pergunta, [{ id: 'tabok:' + pend.id, titulo: '✅ Salvar na agenda' }, { id: 'corrigir:' + pend.id, titulo: '✏️ Corrigir' }]);
 }
 
 /* ---------- contas pagas, comprovantes e extrato ---------- */
