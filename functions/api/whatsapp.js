@@ -8,7 +8,7 @@ import { lerDocumento, lerTabelaPrecos } from '../../lib/documento.js';
 import { assinarLink } from '../../lib/link.js';
 import { chavePix, pixCopiaECola } from '../../lib/pix.js';
 import { resumoDoDia, mensagemDeVolta } from '../../lib/agentes.js';
-import { lerProdutos, salvarCardapio, mostrarCardapio, abrirFecharCardapio, anotarPedido } from '../../lib/cardapio.js';
+import { lerProdutos, salvarCardapio, mostrarCardapio, abrirFecharCardapio, anotarPedido, mudarPedido, qrMesas } from '../../lib/cardapio.js';
 import { negocioDe, linkAgenda, ativarAgenda, salvarServicos, salvarExpediente, agendaDoDia, responderPedido, lerServicos, lerExpediente } from '../../lib/agenda.js';
 import { guardarTemporario, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
 import { museLigado, museConfig, entenderFrase, lerExtratoMuse } from '../../lib/muse.js';
@@ -151,6 +151,13 @@ async function comandoConfig(env, tel, cli, fala) {
   if (/^((ativar|criar|quero|fazer|montar|configurar)( a| minha| uma)? agenda( online)?|agenda online|(meu )?link (de|da) agenda(mento)?|minha agenda online)$/.test(t)) return ativarAgenda(env, ctxRobo, tel, cli);
   if (/^(?:meu |o |link (?:do|de) )?(?:cardapio|catalogo)(?: digital| online)?$|^(?:ativar|criar|montar|fazer|quero) (?:o |meu |um )?(?:cardapio|catalogo)(?: digital| online)?$/.test(t)) return mostrarCardapio(env, ctxRobo, tel);
   if (/^(?:cardapio|catalogo|produtos)\s*[:\n-]/.test(t)) return salvarCardapio(env, ctxRobo, tel, cli, lerProdutos(fala));
+  let mQr = t.match(/^(?:gerar |quero |meu |os |o )?(?:qr ?codes?|qrcodes?|qr)(?: (?:das|para as|pras|de) mesas| mesas?)?\s*(\d{1,2})?(?: mesas)?$/);
+  if (mQr) return qrMesas(env, ctxRobo, tel, mQr[1] ? +mQr[1] : 10);
+  if (/^(painel (de|dos) pedidos|meus pedidos|pedidos|tela da cozinha|cozinha)$/.test(t)) {
+    const tk = await assinarLink(env.WA_APP_SECRET, numeroBR(tel), 'pedidos', 30);
+    return wa(env, tel, { type: 'interactive', interactive: { type: 'cta_url', body: { text: '📟 Painel de pedidos: deixe aberto no celular ou tablet da cozinha. Cada pedido novo toca um aviso, com a mesa e as observações. O link é só seu e vale 30 dias.' },
+      action: { name: 'cta_url', parameters: { display_text: '📟 Abrir painel', url: SITE + '/pedidos/#t=' + tk } } } });
+  }
   if (/^(fechar|pausar) (o )?cardapio$/.test(t)) return abrirFecharCardapio(env, ctxRobo, tel, false);
   if (/^(abrir|reabrir) (o )?cardapio$/.test(t)) return abrirFecharCardapio(env, ctxRobo, tel, true);
   if (/^servi[c]?os?\s*[:\n-]/.test(t) || /^servicos\s*$/.test(t)) return salvarServicos(env, ctxRobo, tel, lerServicos(fala));
@@ -346,6 +353,11 @@ export async function tratar(env, m, contato, agora) {
     if (acao === 'quitar') return quitarConta(env, tel, ref, hoje);
     if (acao === 'hok' || acao === 'hno') return responderPedido(env, ctxRobo, tel, ref, acao === 'hok');
     if (acao === 'pedok') return anotarPedido(env, ctxRobo, tel, ref, hoje);
+    if (acao === 'pedrec' || acao === 'pedpro') {
+      const p = await mudarPedido(env, ctxRobo, tel, ref, { status: acao === 'pedrec' ? 'recebido' : 'pronto' });
+      if (!p) return texto(env, tel, 'Não achei esse pedido.');
+      return texto(env, tel, (acao === 'pedrec' ? '👍 Recebido: ' : '🍽️ Pronto: ') + (p.mesa ? 'mesa ' + p.mesa : p.nome) + ', pedido #' + p.cod + '.');
+    }
     if (acao === 'volta') {
       const nome = decodeURIComponent(ref || ''), perfil = await lerPerfil(env, tel), n = await negocioDe(env, ctxRobo, tel);
       await texto(env, tel, 'Encaminhe a próxima mensagem para ' + nome + ' 👇');

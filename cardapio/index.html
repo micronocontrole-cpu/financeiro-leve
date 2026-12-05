@@ -54,12 +54,12 @@ input,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padd
     <div class="card">
       <div class="resumo" id="resumo"></div>
       <div class="total"><span>Total</span><span id="total"></span></div>
-      <label for="fNome">Seu nome</label><input id="fNome" autocomplete="name" maxlength="60">
-      <label>Como vai receber?</label>
+      <label for="fNome" id="lNome">Seu nome</label><input id="fNome" autocomplete="name" maxlength="60">
+      <div id="boxReceber"><label>Como vai receber?</label>
       <div class="chips" id="entrega"><button data-v="retirada" aria-pressed="true">🏪 Vou retirar</button><button data-v="entrega" aria-pressed="false">🛵 Entrega</button></div>
-      <div id="boxEnd" hidden><label for="fEnd">Endereço de entrega</label><input id="fEnd" autocomplete="street-address" maxlength="200" placeholder="Rua, número, bairro, referência"></div>
+      <div id="boxEnd" hidden><label for="fEnd">Endereço de entrega</label><input id="fEnd" autocomplete="street-address" maxlength="200" placeholder="Rua, número, bairro, referência"></div></div>
       <label>Pagamento</label>
-      <div class="chips" id="pag"><button data-v="Pix" aria-pressed="true">Pix</button><button data-v="Dinheiro" aria-pressed="false">Dinheiro</button><button data-v="Cartão de crédito" aria-pressed="false">Crédito</button><button data-v="Cartão de débito" aria-pressed="false">Débito</button></div>
+      <div class="chips" id="pag"><button data-v="Pix" aria-pressed="true">Pix</button><button data-v="Dinheiro" aria-pressed="false">Dinheiro</button><button data-v="Cartão de crédito" aria-pressed="false">Crédito</button><button data-v="Cartão de débito" aria-pressed="false">Débito</button><button data-v="Pagar no caixa" aria-pressed="false" id="pagCaixa" hidden>No caixa</button></div>
       <label for="fObs">Observação (opcional)</label><textarea id="fObs" rows="2" maxlength="200" placeholder="Sem cebola, troco para 50…"></textarea>
       <div id="msg"></div>
       <button class="btn p" id="enviar" style="margin-top:14px">Enviar pedido pelo WhatsApp</button>

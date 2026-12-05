@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR codes das mesas</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fontes.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Figtree',system-ui,sans-serif;color:#1A2628;background:#F3F7F6}
+.topo{max-width:900px;margin:0 auto;padding:18px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.topo h1{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:24px}
+.topo p{color:#5A6A6D;font-size:15px}
+.topo button{background:#0F3D3E;color:#fff;border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}
+.grade{max-width:900px;margin:0 auto;padding:0 16px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.qr{background:#fff;border:2px dashed #C9D6D4;border-radius:16px;padding:18px;text-align:center;break-inside:avoid}
+.qr .n{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:30px}
+.qr .neg{font-weight:700;font-size:16px;margin-top:2px}
+.qr svg{width:190px;height:190px;margin:10px auto;display:block}
+.qr .t{font-size:15px;color:#5A6A6D}
+@media print{body{background:#fff}.topo{display:none}.grade{grid-template-columns:repeat(2,1fr);padding:0}.qr{border:1.5px dashed #999;page-break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="topo"><div><h1 id="titulo">QR codes das mesas</h1><p>Imprima, recorte e cole um em cada mesa.</p></div><button onclick="window.print()">🖨️ Imprimir</button></div>
+<div class="grade" id="grade"></div>
+<script src="/assets/vendor/qrcode.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), slug = (q.get('n') || '').toLowerCase().replace(/[^a-z0-9-]/g, ''), mesas = Math.max(0, Math.min(60, parseInt(q.get('mesas') || '10', 10) || 0));
+  var grade = document.getElementById('grade');
+  if (!slug) { grade.textContent = 'Link incompleto.'; return; }
+  function svg(url) { var c = qrcode(0, 'M'); c.addData(url); c.make(); return c.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
+  function cartao(rotulo, mesa, nome) {
+    var url = location.origin + '/cardapio/' + slug + '?mesa=' + encodeURIComponent(mesa);
+    return '<div class="qr"><div class="n">' + rotulo + '</div><div class="neg">' + nome + '</div>' + svg(url) + '<div class="t">Aponte a câmera e faça seu pedido</div></div>';
+  }
+  fetch('/api/cardapio?n=' + slug).then(function (r) { return r.json(); }).then(function (j) {
+    var nome = (j && j.nome) ? j.nome.replace(/</g, '&lt;') : '';
+    document.getElementById('titulo').textContent = 'QR codes — ' + (j && j.nome || 'mesas');
+    var h = ''; for (var i = 1; i <= mesas; i++) h += cartao('Mesa ' + i, String(i), nome);
+    h += cartao('Balcão', 'balcao', nome);
+    grade.innerHTML = h;
+  });
+})();
+</script>
+</body>
+</html>

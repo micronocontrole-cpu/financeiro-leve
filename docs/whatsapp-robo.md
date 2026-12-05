@@ -122,3 +122,8 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - Botões: contas, volta:<nome> (mensagem pronta para chamar de volta, com o link da agenda), cobrar:<nome> (cobrança com Pix).
 - Sinal: "sinal 15" ou "sinal 30%" ou "sem sinal" (perfil.sinal). Ao confirmar horário, a mensagem para o cliente leva o Pix copia e cola do sinal.
 - Pendente: lembrete agendado fora da janela (modelo resumo_contas) só quando a conta da Meta tiver forma de pagamento.
+- Pedido na mesa (05/12): QR por mesa → /cardapio/<slug>?mesa=5 (ou mesa=balcao). Sem entrega/endereço, nome opcional, pagamento padrão "no caixa", botão "Enviar pedido para a cozinha". O pedido não abre WhatsApp do cliente: vai para o painel de pedidos e, se a janela de 24 h do dono estiver aberta, para o robô com os botões Recebido (pedrec), Pronto (pedpro), Anotar venda (pedok).
+- "qr mesas 10" → /cardapio/qr/?n=<slug>&mesas=10 (página para imprimir; gerador MIT assets/vendor/qrcode.js, Kazuhiko Arase).
+- "painel de pedidos" → /pedidos/#t=<link assinado 'pedidos', 30 dias>; API /api/pedidos (GET últimas 24 h; POST recebido|pronto|entregue|anotar). Atualiza a cada 8 s, toca aviso (após "Ativar som"), mantém a tela acesa quando o navegador deixa.
+- Pedidos agora ficam em wa_mensagens pedido:<tel>:<uuid> (status novo|recebido|pronto|entregue, anotado), somem em 7 dias.
+- Custo: nenhum uso de IA por pedido; avisos no robô grátis dentro da janela (o dono manda "abrir cardápio" de manhã; cada toque em botão renova).

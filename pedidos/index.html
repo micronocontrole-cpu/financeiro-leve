@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pedidos — Micro no Controle</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0F3D3E">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fontes.css">
+<style>
+:root{--deep:#0F3D3E;--mint:#2EC4B6;--mint-soft:#E3F6F3;--bg:#F3F7F6;--paper:#fff;--ink:#1A2628;--muted:#5A6A6D;--line:#D9E3E2;--sol:#FFCF3A;--sol-soft:#FFF4DC;--tom:#C8443A;
+--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.4;-webkit-font-smoothing:antialiased;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0}
+.bar{background:var(--deep);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:2}
+.bar h1{font-family:var(--display);font-weight:800;font-size:21px}
+.bar small{display:block;font-size:13px;opacity:.8}
+#som{background:var(--sol);color:#3A2E00;border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px}
+#som.on{background:rgba(255,255,255,.15);color:#fff}
+main{padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;align-items:start}
+.ped{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:14px;padding:14px}
+.ped.novo{border-left-color:var(--tom);box-shadow:0 0 0 2px rgba(200,68,58,.15)}
+.ped.recebido{border-left-color:var(--sol)}.ped.pronto{border-left-color:var(--mint)}.ped.entregue{opacity:.55}
+.topo{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.onde{font-family:var(--display);font-weight:800;font-size:24px}
+.hora{color:var(--muted);font-size:14px;white-space:nowrap}
+.st{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:4px}
+.st.novo{background:#FCE9E7;color:#8A2414}.st.recebido{background:var(--sol-soft);color:#6B5200}.st.pronto{background:var(--mint-soft);color:#0A6B5E}.st.entregue{background:#eee;color:#555}
+ul{list-style:none;margin:10px 0}li{padding:3px 0;font-size:18px}li b{font-size:19px}
+.obs{background:var(--sol-soft);border-radius:10px;padding:8px 10px;font-weight:600;margin:6px 0}
+.info{color:var(--muted);font-size:14.5px}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acoes button{flex:1;min-height:46px;border-radius:12px;background:var(--mint-soft);color:var(--deep);font-weight:700}
+.acoes button.p{background:var(--deep);color:#fff}
+.vazio{grid-column:1/-1;text-align:center;color:var(--muted);padding:50px 10px}
+.erro{grid-column:1/-1;background:#FCE9E7;color:#8A2414;border-radius:14px;padding:16px;font-weight:600}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="bar"><div><h1 id="nome">Pedidos</h1><small id="estado">Atualiza sozinho a cada 8 segundos</small></div><button id="som">🔔 Ativar som</button></header>
+<main id="lista"><p class="vazio">Carregando…</p></main>
+<script src="/pedidos/pedidos.js"></script>
+</body>
+</html>
