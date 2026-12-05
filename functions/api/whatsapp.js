@@ -6,6 +6,8 @@
    Ligação de IA (Pages › Settings › Bindings › Workers AI): AI */
 import { lerDocumento } from '../../lib/documento.js';
 import { assinarLink } from '../../lib/link.js';
+import { guardarTemporario, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
+import { lerExtratoArquivo, lerExtratoTexto, pareceExtrato, conciliar, textoConciliacao, limparDesc } from '../../lib/extrato.js';
 import { contaVencida, interpretar, resumoPendente, MENU, ehMenu, comando, textoContas, textoFiado, textoResumo, devedores, brl } from '../../lib/robo.js';
 
 const GRAPH = 'https://graph.facebook.com/';
@@ -134,19 +136,33 @@ export async function tratar(env, m, contato, agora) {
       if (!d) return texto(env, tel, nome + ' não está devendo nada agora.');
       return texto(env, tel, 'Copie e mande para ' + nome + ':\n\nOi, ' + nome + '! Tudo bem? Passando pra lembrar do fiado de ' + brl(d.deve) + '. Se puder acertar no Pix, me avisa que eu te mando a chave. Obrigado!');
     }
+    if (acao === 'quitar') return quitarConta(env, tel, ref, hoje);
     const pend = ref ? (await sb(env, 'wa_pendentes?id=eq.' + ref + '&telefone=eq.' + encodeURIComponent(tel) + '&limit=1'))[0] : null;
     if (!pend) return texto(env, tel, 'Esse pedido já foi resolvido. Se quiser anotar de novo, é só mandar.');
     await sb(env, 'wa_pendentes?id=eq.' + ref, { method: 'DELETE' });
-    if (acao === 'corrigir') return texto(env, tel, 'Sem problema, não anotei nada. Manda de novo do seu jeito, com o valor. Ex.: "paguei 320 pro fornecedor de bebida".');
+    if (acao === 'corrigir') {
+      if (Array.isArray(pend.itens)) await apagarArquivos(env, pend.itens.map(function (i) { return i.arq; })).catch(function () {});
+      if (pend.origem === 'extrato') return texto(env, tel, 'Tudo bem, não mexi em nada. Quando quiser, é só mandar o extrato de novo.');
+      return texto(env, tel, 'Sem problema, não anotei nada. Manda de novo do seu jeito, com o valor. Ex.: "paguei 320 pro fornecedor de bebida".');
+    }
+    if (acao === 'extok' || acao === 'extpagas') return aplicarExtrato(env, tel, cli, pend.itens || {}, acao === 'extok');
     if (acao === 'ok' || acao === 'pago' || acao === 'apagar') {
-      const itens = pend.itens.filter(function (i) { return i.tipo && (i.valor || i.tipo === 'horario'); }).map(function (i) {
+      const validos = (Array.isArray(pend.itens) ? pend.itens : []).filter(function (i) { return i.tipo && (i.valor || i.tipo === 'horario'); });
+      const itens = validos.map(function (i) {
         const pagoAgora = acao === 'pago' && i.tipo === 'conta' && (i.semData || contaVencida(i));
-        return { telefone: tel, tipo: pagoAgora ? 'despesa' : i.tipo, valor: i.valor, nome: i.nome || null, descricao: i.desc || null,
+        return { id: crypto.randomUUID(), telefone: tel, tipo: i.tipo, valor: i.valor, nome: i.nome || null, descricao: i.desc || null,
           data: pagoAgora ? hoje : ((i.tipo === 'conta' && i.semData) ? null : i.data), hora: i.hora || null, forma: i.forma || null, categoria: i.cat || null,
-          sem_data: i.tipo === 'conta' && i.semData && !pagoAgora, pago: false, recorrencia: i.rec || 'nao', origem: pend.origem || 'texto', texto: i.texto };
+          sem_data: i.tipo === 'conta' && i.semData && !pagoAgora, pago: pagoAgora, recorrencia: i.rec || 'nao', origem: pend.origem || 'texto', texto: i.texto };
       });
       if (itens.length) await sb(env, 'wa_lancamentos', { method: 'POST', body: itens });
-      let resp = '✅ Anotado!';
+      let guardou = false;
+      for (let k = 0; k < validos.length; k++) {
+        const a = validos[k].arq; if (!a) continue;
+        const ext = (a.match(/\.(\w+)$/) || [])[1] || 'jpg';
+        if (await moverArquivo(env, a, tel + '/' + itens[k].id + '.' + ext).catch(function () { return false; })) guardou = true;
+        else await registrar(env, 'arquivo', 'não moveu ' + a);
+      }
+      let resp = '✅ Anotado!' + (guardou ? ' 📁 Guardei o arquivo: quando precisar, me pede "manda o comprovante de ' + (itens[0].descricao || 'tal conta').toLowerCase() + '".' : '');
       const todos = await lancamentosDe(env, tel), dev = devedores(todos);
       itens.forEach(function (i) {
         if ((i.tipo === 'receb' || (i.tipo === 'venda' && i.forma === 'fiado')) && i.nome) {
@@ -171,18 +187,35 @@ export async function tratar(env, m, contato, agora) {
     if (!fala) return texto(env, tel, 'O áudio veio sem fala. Pode mandar de novo?');
   } else if (m.type === 'image' || m.type === 'document') {
     const midia = m.image || m.document || {}, nome = (m.document && m.document.filename) || '', mime = midia.mime_type || '';
-    if (/sheet|excel|csv|officedocument\.spreadsheet/i.test(mime) || /\.(xlsx?|csv)$/i.test(nome))
-      return texto(env, tel, 'Recebi a planilha! A leitura de planilha ainda está chegando. Por enquanto eu leio boleto, nota e comprovante (foto ou PDF).');
-    if (!/image|pdf/i.test(mime) && !/\.pdf$/i.test(nome)) return texto(env, tel, 'Esse tipo de arquivo eu ainda não leio. Manda foto ou PDF do boleto, ou um áudio.');
+    if (!/image|pdf/i.test(mime) && !/\.pdf$/i.test(nome)) {
+      // extrato do banco: OFX, CSV, Excel ou texto
+      let movs = [];
+      try { const arq = await baixarMidia(env, midia.id); movs = await lerExtratoArquivo(env, arq.bytes, mime || arq.mime, nome, hoje); }
+      catch (e) { await registrar(env, 'extrato', 'falhou: ' + String(e && e.message || e)); }
+      await registrar(env, 'extrato', (nome || mime) + ': ' + movs.length + ' movimentos');
+      if (movs.length >= 2) return responderExtrato(env, tel, movs);
+      if (/\.(xlsx?|csv|ods|ofx|txt)$/i.test(nome) || /sheet|excel|csv|ofx/i.test(mime))
+        return texto(env, tel, 'Recebi o arquivo, mas não achei os movimentos de um extrato (data e valor). ' + COMO_EXTRATO);
+      return texto(env, tel, 'Esse tipo de arquivo eu ainda não leio. Manda foto ou PDF do boleto, o extrato do banco (OFX, Excel ou PDF), ou um áudio.');
+    }
     if (!env.AI) return texto(env, tel, 'Ainda não consigo ler arquivos por aqui. Me manda num áudio o valor e o vencimento.');
-    const bloqueio = await limiteTeste(env, tel, cli); if (bloqueio) return texto(env, tel, bloqueio);
-    let lido;
-    try { const arq = await baixarMidia(env, midia.id); lido = await lerDocumento(env, arq.bytes, mime || arq.mime, nome, hoje); }
+    let lido, arq;
+    try { arq = await baixarMidia(env, midia.id); lido = await lerDocumento(env, arq.bytes, mime || arq.mime, nome, hoje); }
     catch (e) { await registrar(env, 'leitura', 'falhou: ' + String(e && e.message || e)); return texto(env, tel, 'Não consegui abrir esse arquivo. ' + GUIA_SCANNER); }
+    // extrato do banco em PDF
+    if (lido.textoPdf && pareceExtrato(lido.textoPdf) && !(lido.itens[0] && lido.itens[0].cat === 'boleto')) {
+      const movs = lerExtratoTexto(lido.textoPdf, hoje);
+      await registrar(env, 'extrato', 'pdf ' + (nome || '') + ': ' + movs.length + ' movimentos');
+      if (movs.length >= 3) return responderExtrato(env, tel, movs);
+      return texto(env, tel, 'Parece um extrato do banco, mas não consegui separar os movimentos desse PDF. ' + COMO_EXTRATO);
+    }
+    const bloqueio = await limiteTeste(env, tel, cli); if (bloqueio) return texto(env, tel, bloqueio);
     await registrar(env, 'leitura', (lido.itens.length ? 'ok ' + lido.itens[0].tipo + ' ' + lido.itens[0].valor + (lido.conferido ? ' conferido' : ' a conferir') : 'nada') + (lido.erros.length ? ' | ' + lido.erros.join(' | ') : '') + ' | ' + lido.lido.replace(/\s+/g, ' ').slice(0, 300));
     if (lido.aviso === 'grande') return texto(env, tel, 'Esse arquivo é grande demais para mim. ' + GUIA_SCANNER);
     if (!lido.itens.length) { await texto(env, tel, 'Não consegui ler o valor desse papel. ' + GUIA_SCANNER); return botaoEscanear(env, tel, 'Ou toque abaixo para escanear pelo nosso leitor.'); }
     const extra = lido.aviso === 'conferir' ? '\n⚠️ Li pela imagem: confira o valor e a data antes de confirmar.' : (lido.conferido ? '\n🔎 Conferi pelos números do boleto.' : '');
+    try { const c = await guardarTemporario(env, tel, arq.bytes, mime || arq.mime, nome); if (c) lido.itens[0].arq = c; }
+    catch (e) { await registrar(env, 'arquivo', 'não guardou: ' + String(e && e.message || e)); }
     return pedirConfirmacao(env, tel, lido.itens, /pdf/i.test(mime) ? 'pdf' : 'foto', '', extra);
   } else return texto(env, tel, 'Por enquanto eu entendo texto e áudio. Manda "menu" para ver as opções.');
 
@@ -197,6 +230,7 @@ export async function tratar(env, m, contato, agora) {
     return texto(env, tel, '✅ Conta de ' + (ult.descricao || 'fornecedor') + ' (' + brl(ult.valor) + ') vence ' + iso.slice(8) + '/' + iso.slice(5, 7) + '. Eu te lembro.');
   }
   if (ehMenu(fala)) { await botoes(env, tel, MENU.texto, MENU.botoes); return botaoEscanear(env, tel, '📄 Tem boleto, nota ou comprovante? Toque abaixo, aponte a câmera e eu leio pra você.'); }
+  const pedido = pedidoDeArquivo(fala, hoje); if (pedido) return enviarArquivos(env, tel, pedido);
   const cmd = comando(fala); if (cmd) return responderConsulta(env, tel, cmd, hoje);
 
   if (/^\s*(boleto|escanear|scanner|digitalizar|como (mando|envio) (o )?boleto)\b/i.test(fala)) { await texto(env, tel, GUIA_SCANNER); return botaoEscanear(env, tel, 'Ou, mais fácil: toque abaixo e aponte a câmera para o papel.'); }
@@ -225,11 +259,112 @@ export async function pedirConfirmacao(env, tel, itens, origem, ouvido, extra) {
 
 async function responderConsulta(env, tel, qual, hoje) {
   const lanc = await lancamentosDe(env, tel);
-  if (qual === 'contas') return texto(env, tel, textoContas(lanc, hoje));
+  if (qual === 'contas') {
+    await texto(env, tel, textoContas(lanc, hoje));
+    const abertas = lanc.filter(function (l) { return l.tipo === 'conta' && !l.pago; })
+      .sort(function (a, b) { return (a.data || '9999') < (b.data || '9999') ? -1 : 1; });
+    if (!abertas.length) return null;
+    return listaOpcoes(env, tel, 'Já pagou alguma? Toque abaixo e escolha a conta que eu marco como paga hoje.', '✅ Marcar paga', abertas.slice(0, 10).map(function (l) {
+      return { id: 'quitar:' + l.id, titulo: l.descricao || 'Conta', desc: brl(l.valor) + (l.data && !l.sem_data ? ' · vence ' + l.data.slice(8) + '/' + l.data.slice(5, 7) : ' · sem data') };
+    }));
+  }
   if (qual === 'resumo') return texto(env, tel, textoResumo(lanc, hoje));
   const d = devedores(lanc);
   if (!d.length) return texto(env, tel, textoFiado(lanc));
   return listaOpcoes(env, tel, textoFiado(lanc).split('\n\n')[0], 'Cobrar alguém', d.slice(0, 10).map(function (p) { return { id: 'cobrar:' + encodeURIComponent(p.nome), titulo: p.nome, desc: 'Deve ' + brl(p.deve) }; }));
+}
+
+/* ---------- contas pagas, comprovantes e extrato ---------- */
+const COMO_EXTRATO = 'No app do banco, abra o *Extrato*, toque em *Exportar* (ou Compartilhar) e escolha *OFX* — é o formato que eu leio melhor. Excel, CSV e PDF também servem.';
+function ddmm(iso) { return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : ''; }
+
+async function quitarConta(env, tel, id, hoje) {
+  const l = (await sb(env, 'wa_lancamentos?id=eq.' + encodeURIComponent(id || '') + '&telefone=eq.' + encodeURIComponent(tel) + '&limit=1'))[0];
+  if (!l) return texto(env, tel, 'Não achei essa conta. Toque em *📅 Contas da semana* para ver a lista de novo.');
+  if (l.pago) return texto(env, tel, 'Essa conta já estava marcada como paga. 👍');
+  await sb(env, 'wa_lancamentos?id=eq.' + l.id + '&telefone=eq.' + encodeURIComponent(tel), { method: 'PATCH', body: { pago: true, data: hoje, sem_data: false } });
+  return texto(env, tel, '✅ ' + (l.descricao || 'Conta') + ' de ' + brl(l.valor) + ' marcada como paga hoje (' + ddmm(hoje) + ').');
+}
+
+function legenda(l) {
+  const quando = l.tipo === 'conta' ? (l.pago ? ' · paga ' + ddmm(l.data) : (l.data && !l.sem_data ? ' · vence ' + ddmm(l.data) : ' · sem data')) : (l.data ? ' · ' + ddmm(l.data) : '');
+  return (l.descricao || l.nome || 'Comprovante') + ' · ' + brl(l.valor) + quando;
+}
+
+async function enviarArquivos(env, tel, pedido) {
+  const r = await Promise.all([lancamentosDe(env, tel), arquivosDe(env, tel).catch(function () { return {}; })]);
+  const achados = escolherLancamentos(r[0], r[1], pedido, function (d) { return hojeSP(d); });
+  const comArq = achados.filter(function (a) { return a.arq; });
+  const filtro = (pedido.termo ? ' de "' + pedido.termo + '"' : '') + (pedido.data ? ' do dia ' + ddmm(pedido.data) : '') + (pedido.mes ? ' de ' + pedido.mes.slice(5) + '/' + pedido.mes.slice(0, 4) : '');
+  if (!comArq.length) {
+    const anotados = (pedido.data || pedido.mes || pedido.termo) ? achados.slice(0, 8) : [];
+    if (anotados.length) return texto(env, tel, 'Não tenho o arquivo' + filtro + ', só o que ficou anotado:\n' + anotados.map(function (a) { return '• ' + legenda(a.l); }).join('\n') +
+      '\n\nDaqui pra frente eu guardo toda foto e PDF que você me manda.');
+    if (!pedido.data && !pedido.mes && !pedido.termo) return texto(env, tel, 'Ainda não tenho comprovante seu guardado. Me manda a foto ou o PDF do boleto ou do recibo que eu leio, anoto e guardo pra você. 📁');
+    return texto(env, tel, 'Não achei comprovante' + filtro + '. Tenta com outra data ("comprovantes de 05/12") ou com o nome ("boleto da luz").\n\nSe era para anotar um boleto novo, é só me mandar a foto ou o PDF.');
+  }
+  const max = (pedido.data || pedido.mes || pedido.termo) ? 5 : 3, lista = comArq.slice(0, max);
+  await texto(env, tel, '📁 Achei ' + comArq.length + (comArq.length === 1 ? ' comprovante' : ' comprovantes') + filtro +
+    (comArq.length > lista.length ? '. Mando os ' + lista.length + ' mais recentes:' : ':'));
+  for (const a of lista) {
+    const url = await linkAssinado(env, a.arq.caminho, 3600).catch(function () { return ''; });
+    if (!url) { await registrar(env, 'arquivo', 'sem link ' + a.arq.caminho); continue; }
+    const leg = legenda(a.l);
+    if (a.arq.ext === 'pdf') await wa(env, tel, { type: 'document', document: { link: url, filename: leg.split(' · ')[0].replace(/[^\wÀ-ú -]/g, '').slice(0, 40) + '.pdf', caption: leg } });
+    else await wa(env, tel, { type: 'image', image: { link: url, caption: leg } });
+  }
+  return null;
+}
+
+async function responderExtrato(env, tel, movs) {
+  const lanc = await lancamentosDe(env, tel);
+  const r = conciliar(movs, lanc);
+  if (!r) return texto(env, tel, 'Não achei movimentos nesse extrato. ' + COMO_EXTRATO);
+  const corpo = textoConciliacao(r);
+  if (!r.pagas.length && !r.naoAnotadas.length) return texto(env, tel, corpo + '\n\nEstá tudo batendo com o que você me contou. 🙌');
+  const itens = {
+    quitar: r.pagas.slice(0, 20).map(function (p) { return { id: p.lanc.id, data: p.data }; }),
+    novas: r.naoAnotadas.slice(0, 40).map(function (s) { return { tipo: 'despesa', valor: s.v, desc: limparDesc(s.desc), data: s.data, cat: /tarifa|cesta|pacote de servi/i.test(s.desc) ? 'tarifa do banco' : 'extrato', texto: s.desc }; })
+  };
+  const pend = (await sb(env, 'wa_pendentes', { method: 'POST', headers: { Prefer: 'return=representation' }, body: [{ telefone: tel, itens: itens, origem: 'extrato' }] }))[0];
+  const lista = [];
+  let pergunta;
+  if (itens.quitar.length && itens.novas.length) {
+    pergunta = '\n\nMarco as contas como pagas e anoto as saídas como gastos?';
+    lista.push({ id: 'extok:' + pend.id, titulo: '✅ Sim, tudo' }, { id: 'extpagas:' + pend.id, titulo: '📅 Só as contas' });
+  } else if (itens.quitar.length) {
+    pergunta = '\n\nMarco essas contas como pagas?';
+    lista.push({ id: 'extpagas:' + pend.id, titulo: '✅ Marcar pagas' });
+  } else {
+    pergunta = '\n\nAnoto essas saídas como gastos?' + (r.naoAnotadas.length > 40 ? ' (as 40 primeiras)' : '');
+    lista.push({ id: 'extok:' + pend.id, titulo: '✅ Anotar gastos' });
+  }
+  lista.push({ id: 'corrigir:' + pend.id, titulo: '✖️ Não mexer' });
+  let msg = corpo + pergunta;
+  if (msg.length > 1024) msg = msg.slice(0, 1000 - pergunta.length).replace(/\n[^\n]*$/, '\n• …') + pergunta;
+  return botoes(env, tel, msg, lista);
+}
+
+async function aplicarExtrato(env, tel, cli, x, anotar) {
+  const quitar = x.quitar || [], novas = anotar ? (x.novas || []) : [];
+  for (const q of quitar) await sb(env, 'wa_lancamentos?id=eq.' + encodeURIComponent(q.id) + '&telefone=eq.' + encodeURIComponent(tel) + '&pago=eq.false', { method: 'PATCH', body: { pago: true, data: q.data, sem_data: false } });
+  let resp = quitar.length ? '✅ ' + quitar.length + (quitar.length === 1 ? ' conta marcada como paga.' : ' contas marcadas como pagas.') : '';
+  if (novas.length) {
+    let cabe = novas.length;
+    if (cli.plano === 'teste') {
+      const usados = (await sb(env, 'wa_lancamentos?telefone=eq.' + encodeURIComponent(tel) + '&select=id&limit=' + (LIMITE_TESTE + 1))).length;
+      cabe = Math.max(0, Math.min(novas.length, LIMITE_TESTE - usados));
+    }
+    if (cabe) {
+      await sb(env, 'wa_lancamentos', { method: 'POST', body: novas.slice(0, cabe).map(function (i) {
+        return { id: crypto.randomUUID(), telefone: tel, tipo: 'despesa', valor: i.valor, nome: null, descricao: i.desc, data: i.data, hora: null, forma: 'banco', categoria: i.cat,
+          sem_data: false, pago: false, recorrencia: 'nao', origem: 'extrato', texto: String(i.texto || '').slice(0, 300) };
+      }) });
+      resp += (resp ? '\n' : '') + '📝 ' + cabe + (cabe === 1 ? ' gasto anotado' : ' gastos anotados') + ' a partir do extrato.';
+    }
+    if (cabe < novas.length) resp += '\n\nO teste grátis vai até ' + LIMITE_TESTE + ' lançamentos, então anotei só ' + cabe + '. Para anotar tudo, assine: ' + ASSINAR;
+  }
+  return texto(env, tel, (resp || 'Pronto.') + '\n\nToque em *📊 Resumo do mês* para ver como ficou.');
 }
 
 /* ---------- rotas ---------- */

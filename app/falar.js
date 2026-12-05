@@ -103,7 +103,7 @@
     if (qp && +qp[1] > 1 && +qp[1] <= 50 && !/^(reai|rea|dia|hora|vez|parcela)$/.test(qp[2])) { r.valor = Math.round(+qp[1] * num(qp[3]) * 100) / 100; r._item = qp[1] + ' ' + qp[2] + 's de ' + qp[3]; }
     var cent = tv.match(/(?:reais|real)\s+e\s+(\d{1,2})\s+centavos?/); if (cent && r.valor) r.valor = Math.round((Math.floor(r.valor) + (+cent[1]) / 100) * 100) / 100;
     // --- datas que dependem do tipo ---
-    var futuro = r.tipo === 'conta' || r.tipo === 'horario';
+    var futuro = (r.tipo === 'conta' && !/\b(venceu|vencid[ao]s?|atrasad[ao]s?|em atraso)\b/.test(tv)) || r.tipo === 'horario';
     if (r._diaFixo) {
       var f = r._diaFixo, dt = new Date(f.ano, f.mes, f.d, 12);
       if (!f.mesDito && futuro && iso(dt) < hojeIso) dt = new Date(f.ano, f.mes + 1, f.d, 12);

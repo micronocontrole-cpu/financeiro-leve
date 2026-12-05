@@ -64,3 +64,20 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - Formulário dentro do WhatsApp (Flows) para pedir a conferência: maquininha, iFood, mês.
 - Resposta em áudio: quando houver voz em português boa e barata.
 - Juntar com o app quando o login estiver pronto.
+
+## Arquivo de comprovantes (04/12/2026)
+- Toda foto/PDF lida com sucesso (WhatsApp ou /escanear/) vai para o Supabase Storage, balde privado `documentos` (criado sozinho pelo código na primeira gravação, 1 GB grátis ≈ 5.000 boletos).
+- Antes da confirmação: `<telefone>/tmp/<uuid>.<ext>` (o caminho vai no item do pendente, campo `arq`). "Corrigir" apaga. "Está certo" move para `<telefone>/<id do lançamento>.<ext>` — o id do lançamento agora é gerado no código (crypto.randomUUID), então não precisou de coluna nova.
+- Pedido na conversa (lib/arquivos.js → pedidoDeArquivo): "me manda o boleto da luz", "comprovantes de ontem", "contas que paguei dia 03/12", "comprovantes de novembro". Filtra por data do lançamento ou dia em que foi mandado, por mês e por palavras (descrição, nome, categoria, forma, texto). Manda até 5 arquivos por link assinado de 1 hora (imagem ou documento com legenda).
+- Pendência: arquivos `tmp/` de pendentes nunca respondidos ficam órfãos (limpeza futura).
+
+## Marcar conta como paga
+- O botão *Contas* agora manda, depois do texto, uma lista "✅ Marcar paga" com até 10 contas em aberto (id `quitar:<id>`). Marca `pago=true` e `data=hoje`.
+- "Já paguei" numa conta vencida/sem data agora grava `tipo=conta, pago=true, data=hoje` (antes virava `despesa`). O resumo do mês conta como gasto do mesmo jeito.
+- Corrigido: "conta de luz 180 dia 10" (exemplo do próprio menu) caía na consulta de contas. Consulta agora só com a frase sozinha, sem número.
+- Corrigido: "internet 99,90 venceu dia 2" ia para o mês seguinte; com "venceu/vencida/atrasada" fica no passado.
+
+## Extrato do banco no robô (lib/extrato.js)
+- Lê OFX (melhor), CSV, Excel (via env.AI.toMarkdown → tabela markdown) e PDF (tabelas ou texto corrido com sinal -, D/C ou palavras como "enviado/recebido").
+- Confere com os lançamentos: conta em aberto + saída do mesmo valor entre 15 dias antes e 20 depois do vencimento → paga; saída igual a gasto já anotado (até 3 dias) → ignora; resto → oferece anotar como gasto (categoria "extrato" ou "tarifa do banco").
+- Pendente com `origem=extrato` e `itens={quitar:[{id,data}], novas:[...]}`. Botões: `extok` (tudo), `extpagas` (só contas), `corrigir` (não mexer). No plano teste, anota só até o limite de 30 lançamentos.

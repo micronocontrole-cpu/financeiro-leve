@@ -3,6 +3,7 @@
 import { validarLink } from '../../lib/link.js';
 import { lerBoletoTolerante, nomeDoBoleto } from '../../lib/boleto.js';
 import { lerDocumento } from '../../lib/documento.js';
+import { guardarTemporario } from '../../lib/arquivos.js';
 import { comConfig, sb, texto, registrar, limiteTeste, pedirConfirmacao, hojeSP, GUIA_SCANNER } from './whatsapp.js';
 
 const LIMITE = 6 * 1024 * 1024;
@@ -54,6 +55,10 @@ export async function onRequestPost({ request, env }) {
   if (!itens.length) {
     await texto(env, tel, 'Recebi o papel do scanner, mas não consegui ler o valor. Tenta de novo com mais luz e o papel inteiro na tela. ' + GUIA_SCANNER);
     return json({ ok: false, msg: 'Não consegui ler o valor. Tente de novo com mais luz e o papel inteiro na tela.' });
+  }
+  if (arq) {
+    try { const c = await guardarTemporario(env, tel, arq.bytes, arq.mime, dados.nome || ''); if (c) itens[0].arq = c; }
+    catch (e) { await registrar(env, 'arquivo', 'scanner não guardou: ' + String(e && e.message || e)); }
   }
   await pedirConfirmacao(env, tel, itens, 'scanner', '', extra);
   return json({ ok: true, msg: 'Pronto! Mandei no seu WhatsApp o que eu li. É só confirmar por lá.' });
