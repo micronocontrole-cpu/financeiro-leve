@@ -101,3 +101,10 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - Avaliação no Google: "meu link do google é <link>" salva perfil.google. Depois de anotar venda/horário com nome, o robô oferece "⭐ Pedir avaliação" (mensagem pronta para encaminhar, igual para todos, sem brinde — regra do Google). Também "pedir avaliação para Maria".
 - Atendimento: "falar com atendente" grava wa_mensagens `suporte:<tel>` e avisa o número ADMIN_WHATSAPP. Do número admin: "suporte" (lista), "responder <tel> texto", "fechar <tel>". (O admin precisa ter falado com o robô nas últimas 24 h para receber o aviso.)
 - LGPD: "apagar meus dados" → confirmação → apaga lançamentos, pendentes, perfil, comprovantes; mantém só número e plano.
+
+## Agenda pelo robô (05/12/2026, lib/agenda.js)
+- SQL: supabase/006_agenda_robo.sql (dono pode ser nulo, coluna robo_tel, grants para service_role).
+- Comandos: "ativar agenda" (cria negócio com o nome do perfil, slug único, expediente seg–sáb 9–18), "serviços:" + linhas "corte 40 30min", "funcionamento seg a sex 9h às 19h, sáb 8h às 13h", "agenda de hoje/amanhã", "link da agenda".
+- Pedido pelo link: /agendar/ chama POST /api/agenda {id}; o servidor confere no banco (veio do link, < 20 min, avisa uma vez) e manda ao dono os botões Confirmar/Recusar (hok/hno). Fora da janela de 24 h usa o modelo WA_MODELO_HORARIO (novo_pedido_horario).
+- Confirmar → status confirmado + lançamento tipo horario (base do agente de retorno) + link wa.me com a mensagem pronta para o cliente. Recusar → libera o horário + link com mensagem e link da agenda.
+- Modelos: GET /api/whatsapp?diag=…&modelos=criar (cria novo_pedido_horario e resumo_contas) ou modelos=ver.

@@ -70,6 +70,7 @@
       b.disabled = false; b.textContent = S.pag.aceitar_auto ? 'Marcar horário' : 'Pedir horário';
       if (r.ok) {
         var l = guardados(); l.push({ id: r.id, token: r.token, slug: slug, nome: nome, fone: fone }); guardar(l);
+        try { fetch('/api/agenda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: r.id }), keepalive: true }); } catch (e) { /* o aviso é extra */ }
         S.hora = null; S.dia = null; S.chave = null; if (S.pag.servicos.length !== 1) S.serv = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
       }
       if (r.motivo === 'ocupado') {

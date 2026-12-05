@@ -7,6 +7,7 @@
 import { lerDocumento } from '../../lib/documento.js';
 import { assinarLink } from '../../lib/link.js';
 import { chavePix, pixCopiaECola } from '../../lib/pix.js';
+import { ativarAgenda, salvarServicos, salvarExpediente, agendaDoDia, responderPedido, lerServicos, lerExpediente } from '../../lib/agenda.js';
 import { guardarTemporario, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
 import { museLigado, museConfig, entenderFrase, lerExtratoMuse } from '../../lib/muse.js';
 import { lerExtratoArquivo, lerExtratoTexto, pareceExtrato, conciliar, textoConciliacao, limparDesc } from '../../lib/extrato.js';
@@ -107,7 +108,7 @@ async function wa(env, para, mensagem) {
   return r;
 }
 export const texto = function (env, para, corpo) { return wa(env, para, { type: 'text', text: { body: (String(corpo || '').trim() || 'Pronto.').slice(0, 4096), preview_url: false } }); };
-const botoes = function (env, para, corpo, lista) {
+export const botoes = function (env, para, corpo, lista) {
   return wa(env, para, { type: 'interactive', interactive: { type: 'button', body: { text: corpo.slice(0, 1024) },
     action: { buttons: lista.slice(0, 3).map(function (b) { return { type: 'reply', reply: { id: b.id, title: b.titulo.slice(0, 20) } }; }) } } });
 };
@@ -117,6 +118,23 @@ const listaOpcoes = function (env, para, corpo, botao, linhas) {
 };
 
 /* Botão com link (abre a página de escanear já com o número do cliente) */
+/* Mensagem de modelo aprovado (fora da janela de 24 h). params = textos {{1}}…; payloads = um por botão de resposta rápida */
+export function modelo(env, para, nome, params, payloads) {
+  const comp = [{ type: 'body', parameters: (params || []).map(function (p) { return { type: 'text', text: String(p).slice(0, 200) }; }) }];
+  (payloads || []).forEach(function (p, i) { comp.push({ type: 'button', sub_type: 'quick_reply', index: String(i), parameters: [{ type: 'payload', payload: p }] }); });
+  return wa(env, para, { type: 'template', template: { name: nome, language: { code: 'pt_BR' }, components: comp } });
+}
+/* O cliente falou com o robô nas últimas ~23 h? (só aí dá para mandar mensagem livre de graça) */
+export async function janelaAberta(env, tel) {
+  try {
+    const l = ((await sb(env, 'wa_mensagens?telefone=eq.' + encodeURIComponent(tel) + '&id=like.wamid*&order=criado_em.desc&limit=1&select=criado_em')) || [])[0];
+    return !!l && Date.now() - new Date(l.criado_em).getTime() < 23 * 3600e3;
+  } catch (e) { return true; }
+}
+export const ctxRobo = { sb: sb, texto: function (e, p, c) { return texto(e, p, c); }, botoes: function (e, p, c, l) { return botoes(e, p, c, l); },
+  modelo: function (e, p, n, a, b) { return modelo(e, p, n, a, b); }, janelaAberta: function (e, t) { return janelaAberta(e, t); },
+  lerPerfil: function (e, t) { return lerPerfil(e, t); }, salvarPerfil: function (e, t, n) { return salvarPerfil(e, t, n); } };
+
 export async function botaoPainel(env, para, corpo) {
   if (!env.WA_APP_SECRET) return texto(env, para, 'O painel ainda não está disponível.');
   const t = await assinarLink(env.WA_APP_SECRET, numeroBR(para), 'painel', 30);
@@ -128,6 +146,15 @@ export async function botaoPainel(env, para, corpo) {
 function semAcento(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
 async function comandoConfig(env, tel, cli, fala) {
   const t = semAcento(fala).replace(/[?!.]+$/, '');
+  if (/^((ativar|criar|quero|fazer|montar|configurar)( a| minha| uma)? agenda( online)?|agenda online|(meu )?link (de|da) agenda(mento)?|minha agenda online)$/.test(t)) return ativarAgenda(env, ctxRobo, tel, cli);
+  if (/^servi[c]?os?\s*[:\n-]/.test(t) || /^servicos\s*$/.test(t)) return salvarServicos(env, ctxRobo, tel, lerServicos(fala));
+  if (/^(horario de funcionamento|funcionamento|expediente|atendo|abro)\b/.test(t)) return salvarExpediente(env, ctxRobo, tel, lerExpediente(fala));
+  let mAg = t.match(/^(?:minha |a )?agenda(?: de| da| pra| para)?(?: (hoje|amanha|depois de amanha))?$|^(?:meus )?horarios(?: de)?(?: (hoje|amanha))?$|^(?:quem|o que) (?:tem|vem) (hoje|amanha)$/);
+  if (mAg) {
+    const qual = mAg[1] || mAg[2] || mAg[3] || 'hoje', base = new Date(hojeSP() + 'T12:00:00Z');
+    base.setUTCDate(base.getUTCDate() + (qual === 'amanha' ? 1 : qual === 'depois de amanha' ? 2 : 0));
+    return agendaDoDia(env, ctxRobo, tel, base.toISOString().slice(0, 10));
+  }
   if (/^(meu |o )?(relatorio|relatorios|painel|planilha|minha planilha|ver tudo|dashboard|extrato do mes|meus numeros)$/.test(t))
     return botaoPainel(env, tel, '📊 Seu painel: resumo do mês, contas, fiado, comprovantes e planilha para baixar. O link é só seu, vale 30 dias, e não precisa de senha.');
   if (/^(minha assinatura|meu plano|assinatura|plano|assinar|quero assinar|pagar assinatura|como assino|quanto custa|preco|valor)$/.test(t)) {
@@ -261,6 +288,8 @@ export async function tratar(env, m, contato, agora) {
   const cli = (await sb(env, 'wa_clientes?telefone=eq.' + encodeURIComponent(tel) + '&limit=1'))[0] || { plano: 'teste' };
 
   // botões e listas
+  // resposta a botão de modelo (mensagem fora da janela) vira o mesmo caminho dos botões normais
+  if (m.type === 'button' && m.button) m = Object.assign({}, m, { type: 'interactive', interactive: { button_reply: { id: m.button.payload || '' } } });
   if (m.type === 'interactive') {
     const id = (m.interactive.button_reply || m.interactive.list_reply || {}).id || '';
     const [acao, ref] = id.split(':');
@@ -279,6 +308,7 @@ export async function tratar(env, m, contato, agora) {
       return texto(env, tel, codigo);
     }
     if (acao === 'quitar') return quitarConta(env, tel, ref, hoje);
+    if (acao === 'hok' || acao === 'hno') return responderPedido(env, ctxRobo, tel, ref, acao === 'hok');
     if (acao === 'avaliar') return pedirAvaliacao(env, tel, cli, decodeURIComponent(ref || ''));
     if (acao === 'apagartudo') return apagarTudo(env, tel);
     if (acao === 'naoapagar') return texto(env, tel, 'Tudo certo, não apaguei nada. 👍');
@@ -656,6 +686,25 @@ async function ativacao(env, u) {
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
 }
 
+/* Modelos de mensagem (fora da janela de 24 h). ?diag=…&modelos=ver | criar. A Meta aprova em minutos ou horas. */
+const MODELOS = [
+  { name: 'novo_pedido_horario', language: 'pt_BR', category: 'UTILITY', components: [
+    { type: 'BODY', text: 'Novo pedido de horário pelo seu link de agendamento: {{1}} quer {{2}} em {{3}}. Toque abaixo para confirmar ou recusar.', example: { body_text: [['Pedro', 'Corte', 'sábado 06/12 às 15:00']] } },
+    { type: 'BUTTONS', buttons: [{ type: 'QUICK_REPLY', text: 'Confirmar' }, { type: 'QUICK_REPLY', text: 'Recusar' }] }] },
+  { name: 'resumo_contas', language: 'pt_BR', category: 'UTILITY', components: [
+    { type: 'BODY', text: 'Bom dia! Lembrete das suas contas: {{1}}. Total: {{2}}. Responda "contas" para ver a lista e marcar as que já pagou.', example: { body_text: [['Luz vence hoje, Aluguel vence em 3 dias', 'R$ 1.380,00']] } }] }
+];
+async function modelosMeta(env, criar) {
+  const waba = env.WA_WABA_ID, base = GRAPH + (env.WA_GRAPH_VERSION || 'v25.0') + '/' + waba + '/message_templates', out = { waba: waba, criados: [] };
+  if (criar) for (const m of MODELOS) {
+    const r = await fetch(base, { method: 'POST', headers: { Authorization: 'Bearer ' + env.WA_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(m) });
+    out.criados.push({ nome: m.name, status: r.status, resposta: (await r.text()).slice(0, 300) });
+  }
+  const r = await fetch(base + '?fields=name,status,category,language&limit=50', { headers: { Authorization: 'Bearer ' + env.WA_TOKEN } });
+  out.modelos = await r.json().catch(function () { return null; });
+  return new Response(JSON.stringify(out, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+}
+
 /* Teste da leitura de documento com um arquivo do próprio site (ex.: ?diag=…&ler=/assets/teste/boleto-exemplo.jpg) */
 async function testeLeitura(env, u) {
   const alvo = new URL(u.searchParams.get('ler'), u.origin);
@@ -674,6 +723,7 @@ export async function onRequestGet({ request, env }) {
     return new Response(u.searchParams.get('hub.challenge') || '', { status: 200 });
   if (env.WA_VERIFY_TOKEN && u.searchParams.get('ativar') === env.WA_VERIFY_TOKEN) return ativacao(await comConfig(env), u);
   if (env.WA_VERIFY_TOKEN && u.searchParams.get('diag') === env.WA_VERIFY_TOKEN && u.searchParams.get('ler')) return testeLeitura(env, u);
+  if (env.WA_VERIFY_TOKEN && u.searchParams.get('diag') === env.WA_VERIFY_TOKEN && u.searchParams.get('modelos')) return modelosMeta(await comConfig(env), u.searchParams.get('modelos') === 'criar');
   if (env.WA_VERIFY_TOKEN && u.searchParams.get('diag') === env.WA_VERIFY_TOKEN && u.searchParams.get('muse')) {
     // teste da IA de reforço: ?diag=…&muse=vendi trinta conto no pix pro zé
     const inicio = Date.now(); let out;
