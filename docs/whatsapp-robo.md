@@ -142,3 +142,10 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - **"planilha de contas"**: manda um Excel de verdade (.xlsx) pelo WhatsApp, com as contas por semana e o total de cada semana. O arquivo sai de `/api/planilha` com um link de 1 dia.
 - **Conferência do banco:** cada extrato conferido fica guardado para sempre (`conciliacao:<tel>:<início>_<fim>`), com todos os movimentos e a situação de cada um (conta paga, já anotada, não anotada, entrada). **"conferência de novembro"** devolve o resumo e a planilha do mês.
 - **Painel:** contas agrupadas por semana com botão "Baixar contas por semana (Excel)" e a seção "Conferências do banco" com a planilha de cada mês.
+
+## Custo por mensagem e robô que fala menos (05/12/2026)
+- **Desde 01/10/2026 a Meta cobra as respostas** dentro das 24 h: 1.000 grátis por número por mês; depois, a tarifa de utilidade do Brasil (≈ R$ 0,035). **Sem forma de pagamento na Meta, o robô pode parar** depois das 1.000.
+- **Contador:** `uso:<tel>:<AAAA-MM>` e `uso:total:<AAAA-MM>` (gravados no fim de cada mensagem recebida). O admin manda **"uso"** (ou "uso 11/2026") e vê total, custo estimado e quem mais usa. O diagnóstico mostra `mensagens_enviadas_no_mes` e `custo_estimado_meta`.
+- **Anotar direto:** frase clara entendida pelas regras (texto ou áudio) e boleto conferido pelo código de barras são anotados na hora, com o botão **↩️ Desfazer** (e **⭐ Pedir avaliação** na mesma mensagem). Continua perguntando quando a IA ajudou, quando a leitura da foto precisa de conferência e quando a conta está vencida ("já pagou?").
+- **Uma mensagem só:** menu, guia do boleto, contas da semana + marcar paga, planilha (resumo na legenda), conferência do mês, cobrar fiado e pedir avaliação.
+- "a Maria pagou 10" vira pagamento do fiado quando a Maria está devendo.

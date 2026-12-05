@@ -3,7 +3,7 @@
 import { lerBoletoTolerante, nomeDoBoleto } from '../../lib/boleto.js';
 import { lerDocumento } from '../../lib/documento.js';
 import { guardarTemporario } from '../../lib/arquivos.js';
-import { comConfig, sb, texto, registrar, limiteTeste, pedirConfirmacao, hojeSP, GUIA_SCANNER, reservarMuse, linkDoCliente } from './whatsapp.js';
+import { comConfig, sb, texto, registrar, limiteTeste, pedirConfirmacao, hojeSP, GUIA_SCANNER, reservarMuse, linkDoCliente, comUso, gravarUso } from './whatsapp.js';
 
 const LIMITE = 6 * 1024 * 1024;
 const json = function (o, status) { return new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } }); };
@@ -21,7 +21,7 @@ export async function onRequestPost({ request, env }) {
   let dados; try { dados = await request.json(); } catch (e) { return json({ ok: false, msg: 'Envio inválido.' }, 400); }
   const tel = await linkDoCliente(env, dados.t, 'escanear');
   if (!tel) return json({ ok: false, msg: 'Esse link venceu. Peça outro ao robô mandando "boleto" no WhatsApp.' }, 401);
-  env = await comConfig(env);
+  env = comUso(await comConfig(env));
   const hoje = hojeSP();
   const cli = (await sb(env, 'wa_clientes?telefone=eq.' + encodeURIComponent(tel) + '&limit=1'))[0] || { plano: 'teste' };
   const bloqueio = await limiteTeste(env, tel, cli);
@@ -60,6 +60,7 @@ export async function onRequestPost({ request, env }) {
     catch (e) { await registrar(env, 'arquivo', 'scanner não guardou: ' + String(e && e.message || e)); }
   }
   await pedirConfirmacao(env, tel, itens, 'scanner', '', extra);
+  await gravarUso(env);
   return json({ ok: true, msg: 'Pronto! Mandei no seu WhatsApp o que eu li. É só confirmar por lá.' });
 }
 

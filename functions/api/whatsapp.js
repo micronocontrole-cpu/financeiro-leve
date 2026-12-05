@@ -16,7 +16,7 @@ import { negocioDe, linkAgenda, ativarAgenda, salvarServicos, salvarExpediente, 
 import { guardarTemporario, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
 import { museLigado, museConfig, entenderFrase, lerExtratoMuse } from '../../lib/muse.js';
 import { lerExtratoArquivo, lerExtratoTexto, pareceExtrato, conciliar, textoConciliacao, limparDesc } from '../../lib/extrato.js';
-import { contaVencida, interpretar, resumoPendente, MENU, ehMenu, comando, textoContas, textoFiado, textoResumo, devedores, brl } from '../../lib/robo.js';
+import { contaVencida, interpretar, resumoPendente, faltaAlgo, MENU, ehMenu, comando, textoFiado, textoResumo, devedores, brl } from '../../lib/robo.js';
 
 const GRAPH = 'https://graph.facebook.com/';
 const LIMITE_TESTE = 30; // (antigo) só para referência em textos
@@ -99,12 +99,42 @@ export function numeroBR(n) {
   return m ? '55' + m[1] + '9' + m[2] : s;
 }
 
+/* ---------- quantas mensagens o robô manda (desde 01/10/2026 a Meta cobra a partir de 1.000 por mês) ----------
+   uso:<tel>:<AAAA-MM> = mensagens enviadas a esse cliente no mês; uso:total:<AAAA-MM> = todas. */
+export const PRECO_MSG = 0.035; // R$ por mensagem depois das 1.000 grátis (tarifa de utilidade no Brasil, out/2026)
+export function comUso(env) { return Object.assign({}, env, { _uso: {} }); }
+export async function gravarUso(env) {
+  const uso = env && env._uso; if (!uso) return;
+  const tels = Object.keys(uso); if (!tels.length) return;
+  const mes = hojeSP().slice(0, 7), total = tels.reduce(function (a, t) { return a + uso[t]; }, 0);
+  const ids = tels.map(function (t) { return 'uso:' + t + ':' + mes; }).concat(['uso:total:' + mes]);
+  try {
+    const atuais = (await sb(env, 'wa_mensagens?id=in.(' + encodeURIComponent(ids.map(function (i) { return '"' + i + '"'; }).join(',')) + ')&select=id,telefone')) || [];
+    const ja = {}; atuais.forEach(function (r) { ja[r.id] = parseInt(r.telefone, 10) || 0; });
+    await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: tels.map(function (t) { const id = 'uso:' + t + ':' + mes; return { id: id, telefone: String((ja[id] || 0) + uso[t]), criado_em: '2099-01-01T00:00:00Z' }; })
+        .concat([{ id: 'uso:total:' + mes, telefone: String((ja['uso:total:' + mes] || 0) + total), criado_em: '2099-01-01T00:00:00Z' }]) });
+  } catch (e) { /* contar não pode derrubar o robô */ }
+  env._uso = {};
+}
+export async function textoUso(env, mes) {
+  const l = (await sb(env, 'wa_mensagens?id=like.' + encodeURIComponent('uso:') + '*' + encodeURIComponent(':' + mes) + '&select=id,telefone')) || [];
+  let total = 0; const por = [];
+  l.forEach(function (r) { const n = parseInt(r.telefone, 10) || 0, t = r.id.split(':')[1]; if (t === 'total') total = n; else por.push({ tel: t, n: n }); });
+  por.sort(function (a, b) { return b.n - a.n; });
+  const pagas = Math.max(0, total - 1000), media = por.length ? total / por.length : 0;
+  return '📊 Mensagens do robô em ' + mes.slice(5) + '/' + mes.slice(0, 4) + ': ' + total + ' (1.000 grátis)\n💰 Custo estimado na Meta: ' + brl(pagas * PRECO_MSG) +
+    '\n👥 ' + por.length + ' clientes · média ' + media.toFixed(0) + ' por cliente (≈ ' + brl(media * PRECO_MSG) + ' cada, sem contar as grátis)' +
+    (por.length ? '\n\nQuem mais usa:\n' + por.slice(0, 10).map(function (x) { return '• ' + x.tel + ': ' + x.n; }).join('\n') : '');
+}
+
 /* ---------- envio pelo WhatsApp ---------- */
 async function wa(env, para, mensagem) {
   const r = await fetch(GRAPH + (env.WA_GRAPH_VERSION || 'v25.0') + '/' + env.WA_PHONE_ID + '/messages', {
     method: 'POST', headers: { Authorization: 'Bearer ' + env.WA_TOKEN, 'Content-Type': 'application/json' },
     body: JSON.stringify(Object.assign({ messaging_product: 'whatsapp', recipient_type: 'individual', to: numeroBR(para) }, mensagem))
   });
+  if (r.ok && env._uso) { const k = numeroBR(para); env._uso[k] = (env._uso[k] || 0) + 1; }
   if (!r.ok) {
     const t = await r.text().catch(function () { return ''; });
     console.log('erro envio', r.status, t.slice(0, 300));
@@ -225,7 +255,7 @@ async function comandoConfig(env, tel, cli, fala) {
   m = fala.match(/(https?:\/\/(?:g\.page|maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.)?google\.[a-z.]+|search\.google\.com|g\.co)\/\S+)/i);
   if (m && /google|avalia/i.test(fala + m[1])) {
     await salvarPerfil(env, tel, { google: m[1] });
-    return texto(env, tel, '✅ Link do Google salvo! Agora, quando você anotar uma venda ou horário com o nome do cliente, eu ofereço o botão *⭐ Pedir avaliação*. Também dá para mandar "pedir avaliação para Maria" quando quiser.');
+    return texto(env, tel, '✅ Link do Google salvo! Agora, quando você anotar uma venda ou horário com o nome do cliente, eu ofereço o botão *⭐ Pedir avaliação* e mando a mensagem pronta para você encaminhar. Também dá para mandar "pedir avaliação para Maria" quando quiser.\n\nRegra do Google: peça para todos os clientes do mesmo jeito, sem oferecer brinde ou desconto em troca de nota.');
   }
   m = t.match(/^(?:pedir |pede |mandar |manda )?(?:uma )?avaliac(?:ao|oes)(?: (?:pra|para|pro|do|da|de) (.{2,40}))?$/);
   if (m || /^(?:como )?(?:aumentar|melhorar|subir) (?:minha |as )?(?:nota|avaliac\w*)/.test(t)) return pedirAvaliacao(env, tel, cli, m && m[1] ? ((fala.match(/(?:pra|para|pro|do|da|de)\s+([^?!.]{2,40})[?!.]*\s*$/i) || [])[1] || '') : '');
@@ -254,10 +284,10 @@ async function enviarPlanilha(env, tel, tipo, extra, nomeArquivo, legendaTxt) {
 }
 async function contasDaSemana(env, tel, planilha) {
   const hoje = hojeSP(), lanc = await lancamentosDe(env, tel), r = contasPorSemana(lanc, hoje, 4);
-  await texto(env, tel, textoSemanas(r) + (planilha ? '' : '\n\n📎 Quer em planilha (Excel)? Mande *planilha de contas*.'));
-  if (!planilha) return null;
-  if (!lanc.some(function (l) { return l.tipo === 'conta'; })) return null;
-  return enviarPlanilha(env, tel, 'contas', '', 'contas-a-pagar-' + hoje + '.xlsx', '📎 Contas a pagar por semana (abre no Excel ou no Google Planilhas). Também dá para baixar no painel: mande "relatório".');
+  if (!planilha || !lanc.some(function (l) { return l.tipo === 'conta'; })) return texto(env, tel, textoSemanas(r) + (planilha ? '' : '\n\n📎 Quer em planilha (Excel)? Mande *planilha de contas*.'));
+  const leg = '📎 Contas a pagar por semana (abre no Excel ou no Google Planilhas).\n' + (r.vencidas.length ? '⚠️ Vencidas: ' + brl(r.totalVencidas) + '\n' : '') +
+    r.semanas.slice(0, 2).map(function (x) { return '📆 ' + x.rotulo + ': ' + (x.contas.length ? brl(x.total) : 'nada'); }).join('\n') + (r.semData.length ? '\n❓ Sem data: ' + r.semData.length : '');
+  return (await enviarPlanilha(env, tel, 'contas', '', 'contas-a-pagar-' + hoje + '.xlsx', leg)) || texto(env, tel, textoSemanas(r));
 }
 export async function conferenciasDe(env, tel) {
   const l = (await sb(env, 'wa_mensagens?id=like.' + encodeURIComponent('conciliacao:' + tel + ':') + '*&select=id,telefone')) || [];
@@ -273,8 +303,10 @@ async function conferencias(env, tel, fala) {
     const meses = Array.from(new Set(todas.map(function (c) { return c.mes; }))).slice(0, 8);
     return texto(env, tel, 'Não tenho conferência de ' + nomeMes(mes) + '. Tenho de: ' + meses.map(nomeMes).join(', ') + '.\n\nMande, por exemplo, "conferência de ' + nomeMes(meses[0]).split(' ')[0] + '". Ou me mande o extrato desse mês que eu confiro agora.');
   }
-  await texto(env, tel, textoConferencias(doMes, mes));
-  return enviarPlanilha(env, tel, 'conciliacao', '&mes=' + mes, 'conferencia-banco-' + mes + '.xlsx', '📎 Conferência de ' + nomeMes(mes) + ': resumo e todos os movimentos, com o que já estava anotado e o que não estava.');
+  const txt = textoConferencias(doMes, mes), rod = '\n\n📎 Na planilha: todos os movimentos, com o que já estava anotado e o que não estava.';
+  let leg = txt + rod;
+  if (leg.length > 1024) { await texto(env, tel, txt); leg = rod.trim(); }
+  return (await enviarPlanilha(env, tel, 'conciliacao', '&mes=' + mes, 'conferencia-banco-' + mes + '.xlsx', leg)) || texto(env, tel, txt);
 }
 
 /* ---------- troca de número ---------- */
@@ -293,11 +325,11 @@ async function pedirTrocaNumero(env, tel, cli, fala) {
   return texto(env, tel, '📱 Recebi! Um atendente confere se o número ' + antigo.slice(2, 4) + ' ' + antigo.slice(4, -4) + '-' + antigo.slice(-4) + ' é seu e passa tudo para este número em até 1 dia útil. Ele pode te fazer uma ou duas perguntas por aqui para confirmar.\n\nEnquanto isso, pode usar normalmente.');
 }
 
-async function pedirAvaliacao(env, tel, cli, nome) {
+async function pedirAvaliacao(env, tel, cli, nome, doBotao) {
   const perfil = await lerPerfil(env, tel);
   if (!perfil.google) return texto(env, tel, '⭐ Eu ajudo você a ganhar avaliações no Google, que fazem seu negócio aparecer primeiro no Maps.\n\n1. Abra o Google, pesquise o nome do seu negócio e toque em *Pedir avaliações* (ou, no app Perfil da Empresa: *Clientes → Avaliações → Compartilhar perfil*).\n2. Copie o link.\n3. Me mande assim: *meu link do google é* e cole o link.\n\nDepois disso, a cada cliente atendido eu já entrego a mensagem pronta para você encaminhar.');
   const quem = (nome || '').trim(), neg = perfil.negocio || cli.nome || 'nosso negócio';
-  await texto(env, tel, 'Encaminhe a próxima mensagem para ' + (quem || 'o cliente') + ' 👇\n(Peça para todos os clientes do mesmo jeito, sem oferecer brinde em troca de nota: é regra do Google.)');
+  if (!doBotao) await texto(env, tel, 'Encaminhe a próxima mensagem para ' + (quem || 'o cliente') + ' 👇\n(Peça para todos os clientes do mesmo jeito, sem oferecer brinde em troca de nota: é regra do Google.)');
   return texto(env, tel, 'Oi' + (quem ? ', ' + quem : '') + '! Obrigado pela preferência na ' + neg + '. 😊 Se puder, deixa sua avaliação no Google: leva 30 segundos e ajuda muito a gente a crescer.\n' + perfil.google);
 }
 
@@ -339,6 +371,8 @@ async function comandoAdmin(env, tel, fala) {
     const n = normalizarTel(m[1]); const r = n ? await resumoDoNumero(env, ctxRobo, n) : { existe: false };
     return texto(env, tel, r.existe ? n + ': ' + (r.negocio || r.nome || 'sem nome') + ' · plano ' + r.plano + ' · desde ' + String(r.criado || '').slice(0, 10) + ' · ' + r.lancamentos + ' lançamentos · ' + r.arquivos + ' comprovantes' + (r.email ? ' · ' + r.email : '') : 'Sem cadastro: ' + (n || m[1]));
   }
+  m = fala.match(/^\s*uso(?:\s+(\d{1,2})\/(\d{4}))?\s*$/i);
+  if (m) return texto(env, tel, await textoUso(env, m[1] ? m[2] + '-' + m[1].padStart(2, '0') : hojeSP().slice(0, 7)));
   m = fala.match(/^\s*fechar\s+(\d{10,13})\s*$/i);
   if (m) { await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('suporte:' + numeroBR(m[1])), { method: 'DELETE' }); return texto(env, tel, '✅ Atendimento fechado.'); }
   return undefined;
@@ -455,7 +489,6 @@ export async function tratar(env, m, contato, agora) {
           '\n\n💡 Dica: me mande *minha chave pix é* e a sua chave, que nas próximas cobranças eu já mando o Pix copia e cola com o valor certinho.');
       }
       const codigo = pixCopiaECola(perfil.pix, perfil.negocio || perfil.nomePix || cli.nome || 'Recebedor', perfil.cidade || 'Brasil', d.deve, 'FIADO');
-      await texto(env, tel, 'Encaminhe as duas próximas mensagens para ' + nome + ' 👇');
       await texto(env, tel, 'Oi, ' + nome + '! Tudo bem? Passando pra lembrar do fiado de ' + brl(d.deve) + (perfil.negocio ? ' aqui na ' + perfil.negocio : '') + '. Pra facilitar, segue o Pix copia e cola com o valor certinho (é só colar no app do banco, em Pix → Copia e cola). Obrigado! 🙏');
       return texto(env, tel, codigo);
     }
@@ -469,10 +502,10 @@ export async function tratar(env, m, contato, agora) {
     }
     if (acao === 'volta') {
       const nome = decodeURIComponent(ref || ''), perfil = await lerPerfil(env, tel), n = await negocioDe(env, ctxRobo, tel);
-      await texto(env, tel, 'Encaminhe a próxima mensagem para ' + nome + ' 👇');
       return texto(env, tel, mensagemDeVolta(nome, perfil.negocio || cli.nome || '', n ? linkAgenda(n) : ''));
     }
-    if (acao === 'avaliar') return pedirAvaliacao(env, tel, cli, decodeURIComponent(ref || ''));
+    if (acao === 'avaliar') return pedirAvaliacao(env, tel, cli, decodeURIComponent(ref || ''), true);
+    if (acao === 'desfazer') return desfazer(env, tel, ref);
     if (acao === 'apagartudo') return apagarTudo(env, tel);
     if (acao === 'mover') {
       if (!env.ADMIN_WHATSAPP || telAdmin(env) !== tel) return texto(env, tel, 'Não entendi esse botão. Manda "menu" para ver as opções.');
@@ -503,38 +536,9 @@ export async function tratar(env, m, contato, agora) {
     }
     if (acao === 'extok' || acao === 'extpagas') return aplicarExtrato(env, tel, cli, pend.itens || {}, acao === 'extok');
     if (acao === 'ok' || acao === 'pago' || acao === 'apagar') {
-      const validos = (Array.isArray(pend.itens) ? pend.itens : []).filter(function (i) { return i.tipo && (i.valor || i.tipo === 'horario'); });
-      const itens = validos.map(function (i) {
-        const pagoAgora = acao === 'pago' && i.tipo === 'conta' && (i.semData || contaVencida(i));
-        return { id: crypto.randomUUID(), telefone: tel, tipo: i.tipo, valor: i.valor, nome: i.nome || null, descricao: i.desc || null,
-          data: pagoAgora ? hoje : ((i.tipo === 'conta' && i.semData) ? null : i.data), hora: i.hora || null, forma: i.forma || null, categoria: i.cat || null,
-          sem_data: i.tipo === 'conta' && i.semData && !pagoAgora, pago: pagoAgora, recorrencia: i.rec || 'nao', origem: pend.origem || 'texto', texto: i.texto };
-      });
-      if (itens.length) await sb(env, 'wa_lancamentos', { method: 'POST', body: itens });
-      let guardou = false;
-      for (let k = 0; k < validos.length; k++) {
-        const a = validos[k].arq; if (!a) continue;
-        const ext = (a.match(/\.(\w+)$/) || [])[1] || 'jpg';
-        if (await moverArquivo(env, a, tel + '/' + itens[k].id + '.' + ext).catch(function () { return false; })) guardou = true;
-        else await registrar(env, 'arquivo', 'não moveu ' + a);
-      }
-      let resp = '✅ Anotado!' + (guardou ? ' 📁 Guardei o arquivo: quando precisar, me pede "manda o comprovante de ' + (itens[0].descricao || 'tal conta').toLowerCase() + '".' : '');
-      const todos = await lancamentosDe(env, tel), dev = devedores(todos);
-      itens.forEach(function (i) {
-        if ((i.tipo === 'receb' || (i.tipo === 'venda' && i.forma === 'fiado')) && i.nome) {
-          const d = dev.find(function (p) { return p.nome.toLowerCase() === i.nome.toLowerCase(); });
-          const teveFiado = todos.some(function (l) { return l.tipo === 'venda' && l.forma === 'fiado' && l.nome && l.nome.toLowerCase() === i.nome.toLowerCase(); });
-          if (d) resp += '\n' + i.nome + ' ainda deve ' + brl(d.deve) + '.';
-          else if (teveFiado) resp += '\n' + i.nome + ' está quite. 🙌';
-        }
-        if (i.sem_data) resp += '\nQuando vence a conta de ' + (i.descricao || 'fornecedor') + '? Me manda "vence dia 10" que eu ajusto.';
-      });
-      const atendido = itens.find(function (i) { return (i.tipo === 'venda' || i.tipo === 'horario') && i.nome; });
-      if (atendido) {
-        const perfil = await lerPerfil(env, tel);
-        if (perfil.google) return botoes(env, tel, resp + '\n\n⭐ Quer pedir para ' + atendido.nome + ' avaliar você no Google?', [{ id: 'avaliar:' + encodeURIComponent(atendido.nome).slice(0, 200), titulo: '⭐ Pedir avaliação' }]);
-      }
-      return texto(env, tel, resp);
+      const r = await salvarItens(env, tel, pend.itens, acao, pend.origem || 'texto', hoje);
+      const resp = '✅ Anotado!' + (r.guardou ? ' 📁 Guardei o arquivo: quando precisar, me pede "manda o comprovante de ' + ((r.itens[0] && r.itens[0].descricao) || 'tal conta').toLowerCase() + '".' : '') + r.extras.map(function (x) { return '\n' + x; }).join('');
+      return responderAnotado(env, tel, resp, r, false);
     }
     return texto(env, tel, 'Não entendi esse botão. Manda "menu" para ver as opções.');
   }
@@ -583,13 +587,13 @@ export async function tratar(env, m, contato, agora) {
     const bloqueio = await limiteTeste(env, tel, cli); if (bloqueio) return texto(env, tel, bloqueio);
     await registrar(env, 'leitura', (lido.itens.length ? 'ok ' + lido.itens[0].tipo + ' ' + lido.itens[0].valor + (lido.conferido ? ' conferido' : ' a conferir') : 'nada') + (lido.erros.length ? ' | ' + lido.erros.join(' | ') : '') + ' | ' + lido.lido.replace(/\s+/g, ' ').slice(0, 300));
     if (lido.aviso === 'grande') return texto(env, tel, 'Esse arquivo é grande demais para mim. ' + GUIA_SCANNER);
-    if (!lido.itens.length) { await texto(env, tel, 'Não consegui ler o valor desse papel. ' + GUIA_SCANNER); return botaoEscanear(env, tel, 'Ou toque abaixo para escanear pelo nosso leitor.'); }
+    if (!lido.itens.length) return (await botaoEscanear(env, tel, 'Não consegui ler o valor desse papel. ' + GUIA_SCANNER + '\n\nOu toque abaixo para escanear pelo nosso leitor.')) || texto(env, tel, 'Não consegui ler o valor desse papel. ' + GUIA_SCANNER);
     const extra = (lido.conferido ? '\n🔎 Conferi pelos números do boleto.' : (lido.aviso === 'conferir' ? '\n⚠️ Li pela imagem: confira o valor e a data antes de confirmar.' : '')) +
       (lido.porMuse ? '\n🤖 Li com a ajuda da IA.' : '');
     if (lido.porMuse) await registrar(env, 'muse', 'documento lido' + (lido.conferido ? ' e conferido' : ''));
     try { const c = await guardarTemporario(env, tel, arq.bytes, mime || arq.mime, nome); if (c) lido.itens[0].arq = c; }
     catch (e) { await registrar(env, 'arquivo', 'não guardou: ' + String(e && e.message || e)); }
-    return pedirConfirmacao(env, tel, lido.itens, /pdf/i.test(mime) ? 'pdf' : 'foto', '', extra);
+    return pedirConfirmacao(env, tel, lido.itens, /pdf/i.test(mime) ? 'pdf' : 'foto', '', extra, { direto: !!lido.conferido });
   } else return texto(env, tel, 'Por enquanto eu entendo texto e áudio. Manda "menu" para ver as opções.');
 
   const vence = fala.match(/^\s*vence\s+(?:dia\s+)?(\d{1,2})(?:\/(\d{1,2}))?\s*$/i);
@@ -602,16 +606,22 @@ export async function tratar(env, m, contato, agora) {
     await sb(env, 'wa_lancamentos?id=eq.' + ult.id, { method: 'PATCH', body: { data: iso, sem_data: false } });
     return texto(env, tel, '✅ Conta de ' + (ult.descricao || 'fornecedor') + ' (' + brl(ult.valor) + ') vence ' + iso.slice(8) + '/' + iso.slice(5, 7) + '. Eu te lembro.');
   }
-  if (ehMenu(fala)) { await botoes(env, tel, MENU.texto, MENU.botoes); return botaoEscanear(env, tel, '📄 Tem boleto, nota ou comprovante? Toque abaixo, aponte a câmera e eu leio pra você.'); }
+  if (ehMenu(fala)) return botoes(env, tel, MENU.texto, MENU.botoes);
   const adm = await comandoAdmin(env, tel, fala); if (adm !== undefined) return adm;
   const ajuste = await comandoConfig(env, tel, cli, fala); if (ajuste !== undefined) return ajuste;
   const pedido = pedidoDeArquivo(fala, hoje); if (pedido) return enviarArquivos(env, tel, pedido);
   const cmd = comando(fala); if (cmd) return responderConsulta(env, tel, cmd, hoje);
 
-  if (/^\s*(boleto|escanear|scanner|digitalizar|como (mando|envio) (o )?boleto)\b/i.test(fala)) { await texto(env, tel, GUIA_SCANNER); return botaoEscanear(env, tel, 'Ou, mais fácil: toque abaixo e aponte a câmera para o papel.'); }
+  if (/^\s*(boleto|escanear|scanner|digitalizar|como (mando|envio) (o )?boleto)\b/i.test(fala)) return (await botaoEscanear(env, tel, GUIA_SCANNER + '\n\nOu, mais fácil: toque abaixo e aponte a câmera para o papel.')) || texto(env, tel, GUIA_SCANNER);
   const bloqueio = await limiteTeste(env, tel, cli); if (bloqueio) return texto(env, tel, bloqueio);
-  const nomes = Array.from(new Set((await lancamentosDe(env, tel)).map(function (l) { return l.nome; }).filter(Boolean)));
+  const todos = await lancamentosDe(env, tel);
+  const nomes = Array.from(new Set(todos.map(function (l) { return l.nome; }).filter(Boolean)));
   const itens = interpretar(fala, hoje, nomes);
+  // "a Maria pagou 10" sem falar "fiado": se a Maria deve no fiado, é pagamento do fiado, não venda nova
+  if (/\b(pagou|acertou|abateu|devolveu|quitou)\b/i.test(fala) && !/\b(vendi|levou|comprou|pediu)\b/i.test(fala)) {
+    const dev = devedores(todos);
+    itens.forEach(function (i) { if (i.tipo === 'venda' && i.nome && dev.some(function (d) { return d.nome.toLowerCase() === i.nome.toLowerCase(); })) { i.tipo = 'receb'; if (i.forma === 'fiado') i.forma = ''; } });
+  }
   if (!resumoPendente(itens, '').podeConfirmar && museLigado(env) && fala.trim().split(/\s+/).length >= 2) {
     try {
       if (await reservarMuse(env, tel)) {
@@ -621,7 +631,67 @@ export async function tratar(env, m, contato, agora) {
       }
     } catch (e) { await registrar(env, 'muse', 'frase falhou: ' + String(e && e.message || e).slice(0, 200)); }
   }
-  return pedirConfirmacao(env, tel, itens, origem, origem === 'audio' ? fala : '', '');
+  return pedirConfirmacao(env, tel, itens, origem, origem === 'audio' ? fala : '', '', { direto: true });
+}
+
+/* Grava os itens (confirmados ou anotados direto) e devolve o que vai junto na resposta */
+async function salvarItens(env, tel, lista, acao, origem, hoje) {
+  const validos = (Array.isArray(lista) ? lista : []).filter(function (i) { return i.tipo && (i.valor || i.tipo === 'horario'); });
+  const itens = validos.map(function (i) {
+    const pagoAgora = acao === 'pago' && i.tipo === 'conta' && (i.semData || contaVencida(i));
+    return { id: crypto.randomUUID(), telefone: tel, tipo: i.tipo, valor: i.valor, nome: i.nome || null, descricao: i.desc || null,
+      data: pagoAgora ? hoje : ((i.tipo === 'conta' && i.semData) ? null : i.data), hora: i.hora || null, forma: i.forma || null, categoria: i.cat || null,
+      sem_data: i.tipo === 'conta' && i.semData && !pagoAgora, pago: pagoAgora, recorrencia: i.rec || 'nao', origem: origem || 'texto', texto: i.texto };
+  });
+  if (itens.length) await sb(env, 'wa_lancamentos', { method: 'POST', body: itens });
+  let guardou = false;
+  for (let k = 0; k < validos.length; k++) {
+    const a = validos[k].arq; if (!a) continue;
+    const ext = (a.match(/\.(\w+)$/) || [])[1] || 'jpg';
+    if (await moverArquivo(env, a, tel + '/' + itens[k].id + '.' + ext).catch(function () { return false; })) guardou = true;
+    else await registrar(env, 'arquivo', 'não moveu ' + a);
+  }
+  const extras = [];
+  const temFiado = itens.some(function (i) { return (i.tipo === 'receb' || (i.tipo === 'venda' && i.forma === 'fiado')) && i.nome; });
+  if (temFiado) {
+    const todos = await lancamentosDe(env, tel), dev = devedores(todos);
+    itens.forEach(function (i) {
+      if ((i.tipo === 'receb' || (i.tipo === 'venda' && i.forma === 'fiado')) && i.nome) {
+        const d = dev.find(function (p) { return p.nome.toLowerCase() === i.nome.toLowerCase(); });
+        const teveFiado = todos.some(function (l) { return l.tipo === 'venda' && l.forma === 'fiado' && l.nome && l.nome.toLowerCase() === i.nome.toLowerCase(); });
+        if (d) extras.push(i.nome + ' ainda deve ' + brl(d.deve) + '.');
+        else if (teveFiado) extras.push(i.nome + ' está quite. 🙌');
+      }
+    });
+  }
+  itens.forEach(function (i) { if (i.sem_data) extras.push('Quando vence a conta de ' + (i.descricao || 'fornecedor') + '? Me manda "vence dia 10" que eu ajusto.'); });
+  const atendido = itens.find(function (i) { return (i.tipo === 'venda' || i.tipo === 'horario') && i.nome; });
+  return { itens: itens, guardou: guardou, extras: extras, atendido: atendido };
+}
+
+/* Uma mensagem só: o que foi anotado + botão Desfazer (quando anotou direto) + Pedir avaliação (quando tem cliente e link do Google) */
+async function responderAnotado(env, tel, corpo, r, desfazer) {
+  const lista = [];
+  if (desfazer && r.itens.length) lista.push({ id: 'desfazer:' + r.itens.map(function (i) { return i.id; }).join(','), titulo: '↩️ Desfazer' });
+  if (r.atendido) {
+    const perfil = await lerPerfil(env, tel);
+    if (perfil.google) {
+      corpo += '\n\n⭐ Quer pedir para ' + r.atendido.nome + ' avaliar você no Google? Toque abaixo que eu mando a mensagem pronta para encaminhar.';
+      lista.push({ id: 'avaliar:' + encodeURIComponent(r.atendido.nome).slice(0, 200), titulo: '⭐ Pedir avaliação' });
+    }
+  }
+  return lista.length ? botoes(env, tel, corpo, lista) : texto(env, tel, corpo);
+}
+
+async function desfazer(env, tel, ref) {
+  const ids = String(ref || '').split(',').filter(function (x) { return /^[0-9a-f-]{36}$/i.test(x); });
+  const enc = encodeURIComponent(tel);
+  const achados = ids.length ? ((await sb(env, 'wa_lancamentos?telefone=eq.' + enc + '&id=in.(' + ids.join(',') + ')&select=id')) || []) : [];
+  if (!achados.length) return texto(env, tel, 'Isso já tinha sido desfeito. 👍');
+  const arqs = await arquivosDe(env, tel).catch(function () { return {}; });
+  await apagarArquivos(env, achados.map(function (a) { return arqs[a.id] && arqs[a.id].caminho; }).filter(Boolean)).catch(function () {});
+  await sb(env, 'wa_lancamentos?telefone=eq.' + enc + '&id=in.(' + achados.map(function (a) { return a.id; }).join(',') + ')', { method: 'DELETE' });
+  return texto(env, tel, '↩️ Desfeito, apaguei. Manda de novo do seu jeito, com o valor. Ex.: "vendi 50 no pix pro João".');
 }
 
 export async function limiteTeste(env, tel, cli) {
@@ -629,9 +699,19 @@ export async function limiteTeste(env, tel, cli) {
   return a.ok ? '' : a.msg;
 }
 
-export async function pedirConfirmacao(env, tel, itens, origem, ouvido, extra) {
+export async function pedirConfirmacao(env, tel, itens, origem, ouvido, extra, opcoes) {
   const res = resumoPendente(itens, ouvido);
   if (!res.podeConfirmar) return texto(env, tel, res.texto);
+  // frase clara: anota direto e oferece Desfazer (uma mensagem só, em vez de "está certo?" + "anotado")
+  if (opcoes && opcoes.direto && !res.perguntaPago && itens.length <= 5 && itens.every(function (i) { return !faltaAlgo(i); })) {
+    const r = await salvarItens(env, tel, itens, 'ok', origem, hojeSP());
+    if (r.itens.length) {
+      const corpo = res.texto.replace('Anotei assim:', '✅ Anotado:').replace(/\n\nEstá certo\?$/, '') + (extra || '') +
+        (r.guardou ? '\n📁 Guardei o arquivo: quando precisar, me pede "manda o comprovante de ' + ((r.itens[0] && r.itens[0].descricao) || 'tal conta').toLowerCase() + '".' : '') +
+        r.extras.map(function (x) { return '\n' + x; }).join('');
+      return responderAnotado(env, tel, corpo, r, true);
+    }
+  }
   const pend = (await sb(env, 'wa_pendentes', { method: 'POST', headers: { Prefer: 'return=representation' }, body: [{ telefone: tel, itens: itens, origem: origem }] }))[0];
   const lista = res.perguntaPago
     ? [{ id: 'pago:' + pend.id, titulo: '✅ Já paguei' }, { id: 'apagar:' + pend.id, titulo: '📅 Vou pagar' }, { id: 'corrigir:' + pend.id, titulo: '✏️ Corrigir' }]
@@ -643,18 +723,21 @@ export async function pedirConfirmacao(env, tel, itens, origem, ouvido, extra) {
 async function responderConsulta(env, tel, qual, hoje) {
   const lanc = await lancamentosDe(env, tel);
   if (qual === 'contas') {
-    await texto(env, tel, textoSemanas(contasPorSemana(lanc, hoje, 2)) + '\n\n📎 Em planilha (Excel): mande *planilha de contas*.');
+    const sem = textoSemanas(contasPorSemana(lanc, hoje, 2));
     const abertas = lanc.filter(function (l) { return l.tipo === 'conta' && !l.pago; })
       .sort(function (a, b) { return (a.data || '9999') < (b.data || '9999') ? -1 : 1; });
-    if (!abertas.length) return null;
-    return listaOpcoes(env, tel, 'Já pagou alguma? Toque abaixo e escolha a conta que eu marco como paga hoje.', '✅ Marcar paga', abertas.slice(0, 10).map(function (l) {
+    if (!abertas.length) return texto(env, tel, sem);
+    const pergunta = '\n\nJá pagou alguma? Toque em *Marcar paga*. Em planilha: mande *planilha de contas*.';
+    let corpo = sem + pergunta;
+    if (corpo.length > 1024) { await texto(env, tel, sem); corpo = pergunta.trim(); }
+    return listaOpcoes(env, tel, corpo, '✅ Marcar paga', abertas.slice(0, 10).map(function (l) {
       return { id: 'quitar:' + l.id, titulo: l.descricao || 'Conta', desc: brl(l.valor) + (l.data && !l.sem_data ? ' · vence ' + l.data.slice(8) + '/' + l.data.slice(5, 7) : ' · sem data') };
     }));
   }
   if (qual === 'resumo') return texto(env, tel, textoResumo(lanc, hoje));
   const d = devedores(lanc);
   if (!d.length) return texto(env, tel, textoFiado(lanc));
-  return listaOpcoes(env, tel, textoFiado(lanc).split('\n\n')[0], 'Cobrar alguém', d.slice(0, 10).map(function (p) { return { id: 'cobrar:' + encodeURIComponent(p.nome), titulo: p.nome, desc: 'Deve ' + brl(p.deve) }; }));
+  return listaOpcoes(env, tel, textoFiado(lanc).split('\n\n')[0] + '\n\nToque em *Cobrar alguém* e escolha: eu mando a mensagem pronta' + ((await lerPerfil(env, tel)).pix ? ' e o Pix copia e cola' : '') + ' para você encaminhar.', 'Cobrar alguém', d.slice(0, 10).map(function (p) { return { id: 'cobrar:' + encodeURIComponent(p.nome), titulo: p.nome, desc: 'Deve ' + brl(p.deve) }; }));
 }
 
 /* ---------- tabela de preços por foto → serviços da agenda ---------- */
@@ -791,7 +874,10 @@ async function diagnostico(env, assinar) {
   try {
     const linhas = await sb(env, 'wa_mensagens?id=like.diag:*&select=id,telefone,criado_em&order=criado_em.desc');
     out.banco = 'ok'; out.eventos = linhas;
-    out.mensagens_recebidas = ((await sb(env, 'wa_mensagens?id=not.like.diag:*&id=not.like.config:*&select=id')) || []).length;
+    out.mensagens_recebidas = ((await sb(env, 'wa_mensagens?id=like.wamid*&select=id')) || []).length;
+    const u = ((await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('uso:total:' + hojeSP().slice(0, 7)) + '&select=telefone')) || [])[0];
+    out.mensagens_enviadas_no_mes = u ? +u.telefone : 0;
+    out.custo_estimado_meta = 'R$ ' + (Math.max(0, out.mensagens_enviadas_no_mes - 1000) * PRECO_MSG).toFixed(2);
   } catch (e) { out.banco = String(e.message || e).slice(0, 300); }
   try {
     const r = await fetch(GRAPH + (env.WA_GRAPH_VERSION || 'v25.0') + '/' + env.WA_PHONE_ID + '?fields=display_phone_number,verified_name,quality_rating,status,code_verification_status,platform_type,is_on_biz_app,name_status',
@@ -983,7 +1069,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     return new Response('assinatura inválida', { status: 401 });
   }
   let dados; try { dados = JSON.parse(corpo); } catch (e) { return new Response('json', { status: 400 }); }
-  env = await comConfig(env);
+  env = comUso(await comConfig(env));
   const tarefas = [];
   (dados.entry || []).forEach(function (en) {
     (en.changes || []).forEach(function (ch) {
@@ -1002,7 +1088,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     });
   });
   if (!env._modelosCriados && env.WA_TOKEN && env.WA_WABA_ID && tarefas.length) tarefas.push(criarModelosUmaVez(env));
-  const tudo = Promise.all(tarefas);
+  const tudo = Promise.all(tarefas).then(function () { return gravarUso(env); });
   if (typeof waitUntil === 'function') waitUntil(tudo); else await tudo;
   return new Response('ok', { status: 200 });
 }
