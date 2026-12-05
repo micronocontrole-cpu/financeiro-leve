@@ -116,3 +116,9 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - Guardado em wa_mensagens: cardapio:<slug> (JSON com nome, tel, itens, fechado) e cardslug:<tel>. Página /cardapio/<slug> (functions/cardapio/[slug].js), API /api/cardapio (GET dados, POST pedido).
 - Pedido: o servidor recalcula o total pelos preços guardados, grava pedido:<uuid> (some em 7 dias), devolve link wa.me para o WhatsApp do dono com o pedido pronto e, se pagamento Pix e o dono tem chave, o Pix copia e cola do total. Se o dono falou com o robô nas últimas 24 h, recebe "🛒 Pedido #XXXX" com botão "Anotar venda" (pedok) → venda no caixa.
 - Modelos da Meta (novo_pedido_horario, resumo_contas) são criados sozinhos na primeira mensagem recebida depois do deploy (config:modelos); resultado em diag:modelos.
+
+## Agentes (05/12/2026, lib/agentes.js)
+- Resumo do dia: depois da primeira mensagem do dia de cada cliente (janela grátis aberta), o robô manda uma lista "Resolver agora" se houver: contas vencidas ou vencendo em até 3 dias, clientes sumidos (ritmo de visitas × 1,4, mínimo 14 dias; 35 dias se só 1 visita; até 150 dias; ignora quem já tem horário marcado) e fiado parado há 15+ dias. Dedupe agente:<tel>:<dia>; cliente sumido sugerido não repete por 7 dias (avisado:<tel>:<nome>).
+- Botões: contas, volta:<nome> (mensagem pronta para chamar de volta, com o link da agenda), cobrar:<nome> (cobrança com Pix).
+- Sinal: "sinal 15" ou "sinal 30%" ou "sem sinal" (perfil.sinal). Ao confirmar horário, a mensagem para o cliente leva o Pix copia e cola do sinal.
+- Pendente: lembrete agendado fora da janela (modelo resumo_contas) só quando a conta da Meta tiver forma de pagamento.

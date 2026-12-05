@@ -7,8 +7,9 @@
 import { lerDocumento, lerTabelaPrecos } from '../../lib/documento.js';
 import { assinarLink } from '../../lib/link.js';
 import { chavePix, pixCopiaECola } from '../../lib/pix.js';
+import { resumoDoDia, mensagemDeVolta } from '../../lib/agentes.js';
 import { lerProdutos, salvarCardapio, mostrarCardapio, abrirFecharCardapio, anotarPedido } from '../../lib/cardapio.js';
-import { negocioDe, ativarAgenda, salvarServicos, salvarExpediente, agendaDoDia, responderPedido, lerServicos, lerExpediente } from '../../lib/agenda.js';
+import { negocioDe, linkAgenda, ativarAgenda, salvarServicos, salvarExpediente, agendaDoDia, responderPedido, lerServicos, lerExpediente } from '../../lib/agenda.js';
 import { guardarTemporario, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
 import { museLigado, museConfig, entenderFrase, lerExtratoMuse } from '../../lib/muse.js';
 import { lerExtratoArquivo, lerExtratoTexto, pareceExtrato, conciliar, textoConciliacao, limparDesc } from '../../lib/extrato.js';
@@ -196,6 +197,14 @@ async function comandoConfig(env, tel, cli, fala) {
   if (/^(falar com (um |uma )?)?(atendente|humano|pessoa|suporte|ajuda humana|atendimento)$/.test(t)) return pedirAtendente(env, tel, cli, fala);
   if (/^(apagar|excluir|deletar) (meus dados|tudo|minha conta|meu cadastro)$/.test(t))
     return botoes(env, tel, '⚠️ Isso apaga para sempre tudo o que você anotou comigo: vendas, gastos, contas, fiado, comprovantes e o cadastro do negócio. Não dá para desfazer.\n\nQuer mesmo apagar?', [{ id: 'apagartudo:sim', titulo: '🗑️ Apagar tudo' }, { id: 'naoapagar:x', titulo: '✖️ Não apagar' }]);
+  m = t.match(/^(?:cobrar |pedir )?sinal(?: de)?\s*(?:r\$\s*)?(\d{1,4}(?:[.,]\d{1,2})?)\s*(%|por ?cento|reais)?$/);
+  if (m || /^(sem sinal|tirar sinal|nao cobrar sinal)$/.test(t)) {
+    const sinal = m ? (m[2] && /%|cento/.test(m[2]) ? { pct: Math.min(100, parseFloat(m[1].replace(',', '.'))) } : { valor: parseFloat(m[1].replace(',', '.')) }) : null;
+    const perfil = await salvarPerfil(env, tel, { sinal: sinal });
+    if (!sinal) return texto(env, tel, '✅ Sem sinal: a confirmação do horário vai sem cobrança.');
+    return texto(env, tel, '✅ Sinal salvo: ' + (sinal.pct ? sinal.pct + '% do serviço' : brl(sinal.valor)) + '. Quando você confirmar um horário, a mensagem para o cliente já vai com o Pix copia e cola do sinal.' +
+      (perfil.pix ? '' : '\n\n⚠️ Falta sua chave Pix: mande *minha chave pix é …*'));
+  }
   m = fala.match(/^\s*(?:minha\s+)?cidade\s*(?:é|e|eh|:)\s*(.{2,30})$/i);
   if (m) { await salvarPerfil(env, tel, { cidade: m[1].trim() }); return texto(env, tel, '✅ Cidade salva: ' + m[1].trim() + '.'); }
   return undefined;
@@ -247,6 +256,22 @@ async function apagarTudo(env, tel) {
   await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('suporte:' + tel), { method: 'DELETE' });
   await sb(env, 'wa_clientes?telefone=eq.' + enc, { method: 'PATCH', body: { nome: '' } }); // fica só o número e o plano, para a assinatura continuar valendo
   return texto(env, tel, '🗑️ Pronto, apaguei tudo o que você tinha anotado comigo. Se quiser recomeçar, é só me mandar uma mensagem.');
+}
+
+/* Resumo do dia: uma vez por dia, depois da primeira conversa (janela grátis aberta) */
+export async function agenteDoDia(env, tel) {
+  try {
+    const dia = hojeSP();
+    const novo = await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: [{ id: 'agente:' + tel + ':' + dia, telefone: tel }] });
+    if (!Array.isArray(novo) || !novo.length) return;
+    const [lanc, av] = await Promise.all([lancamentosDe(env, tel), sb(env, 'wa_mensagens?id=like.' + encodeURIComponent('avisado:' + tel + ':') + '*&select=id').catch(function () { return []; })]);
+    const ja = {}; (av || []).forEach(function (r) { ja[r.id.split(':').slice(2).join(':')] = 1; });
+    const r = resumoDoDia(lanc, dia, ja);
+    if (!r) return;
+    await listaOpcoes(env, tel, r.texto, 'Resolver agora', r.linhas);
+    if (r.sumidos.length) await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+      body: r.sumidos.map(function (x) { return { id: 'avisado:' + tel + ':' + semAcento(x.nome), telefone: tel }; }) });
+  } catch (e) { await registrar(env, 'agente', 'falhou: ' + String(e && e.message || e).slice(0, 200)); }
 }
 
 async function ativarPorEmail(env, tel, email) {
@@ -321,6 +346,11 @@ export async function tratar(env, m, contato, agora) {
     if (acao === 'quitar') return quitarConta(env, tel, ref, hoje);
     if (acao === 'hok' || acao === 'hno') return responderPedido(env, ctxRobo, tel, ref, acao === 'hok');
     if (acao === 'pedok') return anotarPedido(env, ctxRobo, tel, ref, hoje);
+    if (acao === 'volta') {
+      const nome = decodeURIComponent(ref || ''), perfil = await lerPerfil(env, tel), n = await negocioDe(env, ctxRobo, tel);
+      await texto(env, tel, 'Encaminhe a próxima mensagem para ' + nome + ' 👇');
+      return texto(env, tel, mensagemDeVolta(nome, perfil.negocio || cli.nome || '', n ? linkAgenda(n) : ''));
+    }
     if (acao === 'avaliar') return pedirAvaliacao(env, tel, cli, decodeURIComponent(ref || ''));
     if (acao === 'apagartudo') return apagarTudo(env, tel);
     if (acao === 'naoapagar') return texto(env, tel, 'Tudo certo, não apaguei nada. 👍');
@@ -808,6 +838,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
         const contato = (v.contacts || []).find(function (c) { return c.wa_id === m.from; });
         tarefas.push(registrar(env, 'recebida', 'de ' + String(m.from).slice(0, 6) + '… (' + String(m.from).length + ' dígitos), tipo ' + m.type)
           .then(function () { return tratar(env, m, contato); })
+          .then(function (r) { if (r !== 'repetida') return agenteDoDia(env, numeroBR(m.from)); })
           .catch(function (e) { console.log('erro robo', e && e.message); return registrar(env, 'erro', String(e && e.message || e)); }));
       });
     });
