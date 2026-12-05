@@ -18,7 +18,7 @@ import { contaVencida, interpretar, resumoPendente, MENU, ehMenu, comando, texto
 const GRAPH = 'https://graph.facebook.com/';
 const LIMITE_TESTE = 30; // (antigo) só para referência em textos
 export const DIAS_TESTE = 7;
-const ASSINAR = 'https://micronocontrole.com/assinar/';
+const ASSINAR = 'https://pay.hotmart.com/B108619350I?off=k9v7dqdz'; // Essencial mensal (Hotmart)
 export function linkAssinar(env) { return (env && env.HOTMART_CHECKOUT_URL) || ASSINAR; }
 const PLANOS_ATIVOS = ['ativo', 'cortesia', 'essencial', 'completo'];
 
