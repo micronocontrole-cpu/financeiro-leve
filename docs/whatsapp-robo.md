@@ -98,3 +98,6 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - Perfil do negócio em wa_mensagens `perfil:<tel>` (JSON): negocio, cidade, pix, email, assinatura. Comandos: "minha chave pix é …", "meu negócio é …", "minha cidade é …", "assinatura", "ativar email".
 - Cobrar fiado: com chave Pix cadastrada, manda o texto + Pix copia e cola com o valor (lib/pix.js, BR Code estático).
 - Painel: "relatório" → link assinado 30 dias para /painel/ (functions/api/painel.js). Mostra sobrou no mês, contas, fiado, gastos por categoria, lançamentos com comprovante e baixa CSV.
+- Avaliação no Google: "meu link do google é <link>" salva perfil.google. Depois de anotar venda/horário com nome, o robô oferece "⭐ Pedir avaliação" (mensagem pronta para encaminhar, igual para todos, sem brinde — regra do Google). Também "pedir avaliação para Maria".
+- Atendimento: "falar com atendente" grava wa_mensagens `suporte:<tel>` e avisa o número ADMIN_WHATSAPP. Do número admin: "suporte" (lista), "responder <tel> texto", "fechar <tel>". (O admin precisa ter falado com o robô nas últimas 24 h para receber o aviso.)
+- LGPD: "apagar meus dados" → confirmação → apaga lançamentos, pendentes, perfil, comprovantes; mantém só número e plano.

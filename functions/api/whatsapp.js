@@ -148,9 +148,67 @@ async function comandoConfig(env, tel, cli, fala) {
   }
   m = fala.match(/^\s*(?:o\s+)?(?:meu\s+neg[oó]cio|nome\s+do\s+neg[oó]cio|minha\s+empresa|minha\s+loja)\s*(?:é|e|eh|se chama|:)\s*(.{2,40})$/i);
   if (m) { await salvarPerfil(env, tel, { negocio: m[1].trim() }); return texto(env, tel, '✅ Anotei: ' + m[1].trim() + '. Vou usar esse nome nas cobranças e nos pedidos de avaliação.'); }
+  m = fala.match(/(https?:\/\/(?:g\.page|maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.)?google\.[a-z.]+|search\.google\.com|g\.co)\/\S+)/i);
+  if (m && /google|avalia/i.test(fala + m[1])) {
+    await salvarPerfil(env, tel, { google: m[1] });
+    return texto(env, tel, '✅ Link do Google salvo! Agora, quando você anotar uma venda ou horário com o nome do cliente, eu ofereço o botão *⭐ Pedir avaliação*. Também dá para mandar "pedir avaliação para Maria" quando quiser.');
+  }
+  m = t.match(/^(?:pedir |pede |mandar |manda )?(?:uma )?avaliac(?:ao|oes)(?: (?:pra|para|pro|do|da|de) (.{2,40}))?$/);
+  if (m || /^(?:como )?(?:aumentar|melhorar|subir) (?:minha |as )?(?:nota|avaliac\w*)/.test(t)) return pedirAvaliacao(env, tel, cli, m && m[1] ? ((fala.match(/(?:pra|para|pro|do|da|de)\s+([^?!.]{2,40})[?!.]*\s*$/i) || [])[1] || '') : '');
+  if (/^(falar com (um |uma )?)?(atendente|humano|pessoa|suporte|ajuda humana|atendimento)$/.test(t)) return pedirAtendente(env, tel, cli, fala);
+  if (/^(apagar|excluir|deletar) (meus dados|tudo|minha conta|meu cadastro)$/.test(t))
+    return botoes(env, tel, '⚠️ Isso apaga para sempre tudo o que você anotou comigo: vendas, gastos, contas, fiado, comprovantes e o cadastro do negócio. Não dá para desfazer.\n\nQuer mesmo apagar?', [{ id: 'apagartudo:sim', titulo: '🗑️ Apagar tudo' }, { id: 'naoapagar:x', titulo: '✖️ Não apagar' }]);
   m = fala.match(/^\s*(?:minha\s+)?cidade\s*(?:é|e|eh|:)\s*(.{2,30})$/i);
   if (m) { await salvarPerfil(env, tel, { cidade: m[1].trim() }); return texto(env, tel, '✅ Cidade salva: ' + m[1].trim() + '.'); }
   return undefined;
+}
+
+async function pedirAvaliacao(env, tel, cli, nome) {
+  const perfil = await lerPerfil(env, tel);
+  if (!perfil.google) return texto(env, tel, '⭐ Eu ajudo você a ganhar avaliações no Google, que fazem seu negócio aparecer primeiro no Maps.\n\n1. Abra o Google, pesquise o nome do seu negócio e toque em *Pedir avaliações* (ou, no app Perfil da Empresa: *Clientes → Avaliações → Compartilhar perfil*).\n2. Copie o link.\n3. Me mande assim: *meu link do google é* e cole o link.\n\nDepois disso, a cada cliente atendido eu já entrego a mensagem pronta para você encaminhar.');
+  const quem = (nome || '').trim(), neg = perfil.negocio || cli.nome || 'nosso negócio';
+  await texto(env, tel, 'Encaminhe a próxima mensagem para ' + (quem || 'o cliente') + ' 👇\n(Peça para todos os clientes do mesmo jeito, sem oferecer brinde em troca de nota: é regra do Google.)');
+  return texto(env, tel, 'Oi' + (quem ? ', ' + quem : '') + '! Obrigado pela preferência na ' + neg + '. 😊 Se puder, deixa sua avaliação no Google: leva 30 segundos e ajuda muito a gente a crescer.\n' + perfil.google);
+}
+
+function telAdmin(env) { let d = String(env.ADMIN_WHATSAPP || '').replace(/\D/g, ''); if (d.length === 10 || d.length === 11) d = '55' + d; return d ? numeroBR(d) : ''; }
+
+async function pedirAtendente(env, tel, cli, fala) {
+  await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: [{ id: 'suporte:' + tel, telefone: JSON.stringify({ quando: new Date().toISOString(), nome: cli.nome || '', texto: String(fala).slice(0, 300) }), criado_em: '2099-01-01T00:00:00Z' }] });
+  if (env.ADMIN_WHATSAPP) await texto(env, telAdmin(env), '🙋 Pedido de atendimento de ' + (cli.nome || 'cliente') + ' (' + tel + '): "' + String(fala).slice(0, 200) + '"\nResponda com: responder ' + tel + ' sua mensagem').catch(function () {});
+  return texto(env, tel, '🙋 Pronto, chamei um atendente. Ele responde por aqui mesmo, em até 1 dia útil. Pode escrever sua dúvida em seguida.');
+}
+
+/* Mensagens do número do dono (ADMIN_WHATSAPP): "responder <tel> texto" e "suporte" (lista quem pediu ajuda) */
+async function comandoAdmin(env, tel, fala) {
+  if (!env.ADMIN_WHATSAPP || telAdmin(env) !== tel) return undefined;
+  let m = fala.match(/^\s*responder\s+(\d{10,13})\s+([\s\S]+)$/i);
+  if (m) {
+    const para = numeroBR(m[1]);
+    await texto(env, para, '🙋 Atendimento Micro no Controle:\n' + m[2].trim());
+    return texto(env, tel, '✅ Enviado para ' + para + '.');
+  }
+  if (/^\s*suporte\s*$/i.test(fala)) {
+    const l = (await sb(env, 'wa_mensagens?id=like.suporte:*&select=id,telefone')) || [];
+    if (!l.length) return texto(env, tel, 'Ninguém pediu atendimento. 🙌');
+    return texto(env, tel, l.slice(0, 15).map(function (r) { let x = {}; try { x = JSON.parse(r.telefone); } catch (e) { x = {}; } return '• ' + r.id.slice(8) + ' ' + (x.nome || '') + ': "' + (x.texto || '') + '"'; }).join('\n') + '\n\nResponda com: responder NUMERO mensagem. Para fechar: fechar NUMERO');
+  }
+  m = fala.match(/^\s*fechar\s+(\d{10,13})\s*$/i);
+  if (m) { await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('suporte:' + numeroBR(m[1])), { method: 'DELETE' }); return texto(env, tel, '✅ Atendimento fechado.'); }
+  return undefined;
+}
+
+async function apagarTudo(env, tel) {
+  const enc = encodeURIComponent(tel);
+  const arqs = await arquivosDe(env, tel).catch(function () { return {}; });
+  await apagarArquivos(env, Object.keys(arqs).map(function (k) { return arqs[k].caminho; })).catch(function () {});
+  await sb(env, 'wa_lancamentos?telefone=eq.' + enc, { method: 'DELETE' });
+  await sb(env, 'wa_pendentes?telefone=eq.' + enc, { method: 'DELETE' });
+  await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('perfil:' + tel), { method: 'DELETE' });
+  await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('suporte:' + tel), { method: 'DELETE' });
+  await sb(env, 'wa_clientes?telefone=eq.' + enc, { method: 'PATCH', body: { nome: '' } }); // fica só o número e o plano, para a assinatura continuar valendo
+  return texto(env, tel, '🗑️ Pronto, apaguei tudo o que você tinha anotado comigo. Se quiser recomeçar, é só me mandar uma mensagem.');
 }
 
 async function ativarPorEmail(env, tel, email) {
@@ -221,6 +279,9 @@ export async function tratar(env, m, contato, agora) {
       return texto(env, tel, codigo);
     }
     if (acao === 'quitar') return quitarConta(env, tel, ref, hoje);
+    if (acao === 'avaliar') return pedirAvaliacao(env, tel, cli, decodeURIComponent(ref || ''));
+    if (acao === 'apagartudo') return apagarTudo(env, tel);
+    if (acao === 'naoapagar') return texto(env, tel, 'Tudo certo, não apaguei nada. 👍');
     const pend = ref ? (await sb(env, 'wa_pendentes?id=eq.' + ref + '&telefone=eq.' + encodeURIComponent(tel) + '&limit=1'))[0] : null;
     if (!pend) return texto(env, tel, 'Esse pedido já foi resolvido. Se quiser anotar de novo, é só mandar.');
     await sb(env, 'wa_pendentes?id=eq.' + ref, { method: 'DELETE' });
@@ -257,6 +318,11 @@ export async function tratar(env, m, contato, agora) {
         }
         if (i.sem_data) resp += '\nQuando vence a conta de ' + (i.descricao || 'fornecedor') + '? Me manda "vence dia 10" que eu ajusto.';
       });
+      const atendido = itens.find(function (i) { return (i.tipo === 'venda' || i.tipo === 'horario') && i.nome; });
+      if (atendido) {
+        const perfil = await lerPerfil(env, tel);
+        if (perfil.google) return botoes(env, tel, resp + '\n\n⭐ Quer pedir para ' + atendido.nome + ' avaliar você no Google?', [{ id: 'avaliar:' + encodeURIComponent(atendido.nome).slice(0, 200), titulo: '⭐ Pedir avaliação' }]);
+      }
       return texto(env, tel, resp);
     }
     return texto(env, tel, 'Não entendi esse botão. Manda "menu" para ver as opções.');
@@ -320,6 +386,7 @@ export async function tratar(env, m, contato, agora) {
     return texto(env, tel, '✅ Conta de ' + (ult.descricao || 'fornecedor') + ' (' + brl(ult.valor) + ') vence ' + iso.slice(8) + '/' + iso.slice(5, 7) + '. Eu te lembro.');
   }
   if (ehMenu(fala)) { await botoes(env, tel, MENU.texto, MENU.botoes); return botaoEscanear(env, tel, '📄 Tem boleto, nota ou comprovante? Toque abaixo, aponte a câmera e eu leio pra você.'); }
+  const adm = await comandoAdmin(env, tel, fala); if (adm !== undefined) return adm;
   const ajuste = await comandoConfig(env, tel, cli, fala); if (ajuste !== undefined) return ajuste;
   const pedido = pedidoDeArquivo(fala, hoje); if (pedido) return enviarArquivos(env, tel, pedido);
   const cmd = comando(fala); if (cmd) return responderConsulta(env, tel, cmd, hoje);
