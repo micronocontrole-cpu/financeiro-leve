@@ -81,3 +81,11 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - Lê OFX (melhor), CSV, Excel (via env.AI.toMarkdown → tabela markdown) e PDF (tabelas ou texto corrido com sinal -, D/C ou palavras como "enviado/recebido").
 - Confere com os lançamentos: conta em aberto + saída do mesmo valor entre 15 dias antes e 20 depois do vencimento → paga; saída igual a gasto já anotado (até 3 dias) → ignora; resto → oferece anotar como gasto (categoria "extrato" ou "tarifa do banco").
 - Pendente com `origem=extrato` e `itens={quitar:[{id,data}], novas:[...]}`. Botões: `extok` (tudo), `extpagas` (só contas), `corrigir` (não mexer). No plano teste, anota só até o limite de 30 lançamentos.
+
+## IA de reforço — Muse Spark (05/12/2026, lib/muse.js)
+- Só entra quando o caminho grátis falha: (1) frase que as regras não entenderam; (2) foto/PDF que o Workers AI não leu ou não conferiu pelos dígitos do boleto; (3) extrato em PDF que o leitor não separou (manda só o texto, não o arquivo).
+- Variáveis na Cloudflare: `MUSE_API_KEY` (segredo), `MUSE_BASE_URL` (padrão https://openrouter.ai/api/v1), `MUSE_MODEL` (padrão meta/muse-spark-1.3), `MUSE_LIMITE_DIA` (padrão 300 chamadas/dia no total; 0 desliga).
+- Modelo com "contributor" no nome é recusado no código (a Meta treina com os dados). Na OpenRouter vai `provider.data_collection = deny` e `reasoning.effort = low`.
+- Uso do dia em wa_mensagens `config:muse_dia` ("AAAA-MM-DD|n"); eventos em `diag:muse`.
+- Teste: GET /api/whatsapp?diag=<WA_VERIFY_TOKEN>&muse=<frase>  → JSON com os itens entendidos, tokens e tempo. O ?diag normal mostra `muse.ligado`.
+- Mensagens ao cliente ganham "🤖 Entendi/Li com a ajuda da IA".

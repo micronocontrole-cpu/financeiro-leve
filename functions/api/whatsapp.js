@@ -7,6 +7,7 @@
 import { lerDocumento } from '../../lib/documento.js';
 import { assinarLink } from '../../lib/link.js';
 import { guardarTemporario, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
+import { museLigado, museConfig, entenderFrase, lerExtratoMuse } from '../../lib/muse.js';
 import { lerExtratoArquivo, lerExtratoTexto, pareceExtrato, conciliar, textoConciliacao, limparDesc } from '../../lib/extrato.js';
 import { contaVencida, interpretar, resumoPendente, MENU, ehMenu, comando, textoContas, textoFiado, textoResumo, devedores, brl } from '../../lib/robo.js';
 
@@ -200,11 +201,15 @@ export async function tratar(env, m, contato, agora) {
     }
     if (!env.AI) return texto(env, tel, 'Ainda não consigo ler arquivos por aqui. Me manda num áudio o valor e o vencimento.');
     let lido, arq;
-    try { arq = await baixarMidia(env, midia.id); lido = await lerDocumento(env, arq.bytes, mime || arq.mime, nome, hoje); }
+    try { arq = await baixarMidia(env, midia.id); lido = await lerDocumento(env, arq.bytes, mime || arq.mime, nome, hoje, { muse: function () { return reservarMuse(env); } }); }
     catch (e) { await registrar(env, 'leitura', 'falhou: ' + String(e && e.message || e)); return texto(env, tel, 'Não consegui abrir esse arquivo. ' + GUIA_SCANNER); }
     // extrato do banco em PDF
     if (lido.textoPdf && pareceExtrato(lido.textoPdf) && !(lido.itens[0] && lido.itens[0].cat === 'boleto')) {
-      const movs = lerExtratoTexto(lido.textoPdf, hoje);
+      let movs = lerExtratoTexto(lido.textoPdf, hoje);
+      if (movs.length < 3 && museLigado(env)) {
+        try { if (await reservarMuse(env)) { movs = await lerExtratoMuse(env, lido.textoPdf, hoje); await registrar(env, 'muse', 'extrato: ' + movs.length + ' movimentos'); } }
+        catch (e) { await registrar(env, 'muse', 'extrato falhou: ' + String(e && e.message || e).slice(0, 200)); }
+      }
       await registrar(env, 'extrato', 'pdf ' + (nome || '') + ': ' + movs.length + ' movimentos');
       if (movs.length >= 3) return responderExtrato(env, tel, movs);
       return texto(env, tel, 'Parece um extrato do banco, mas não consegui separar os movimentos desse PDF. ' + COMO_EXTRATO);
@@ -213,7 +218,9 @@ export async function tratar(env, m, contato, agora) {
     await registrar(env, 'leitura', (lido.itens.length ? 'ok ' + lido.itens[0].tipo + ' ' + lido.itens[0].valor + (lido.conferido ? ' conferido' : ' a conferir') : 'nada') + (lido.erros.length ? ' | ' + lido.erros.join(' | ') : '') + ' | ' + lido.lido.replace(/\s+/g, ' ').slice(0, 300));
     if (lido.aviso === 'grande') return texto(env, tel, 'Esse arquivo é grande demais para mim. ' + GUIA_SCANNER);
     if (!lido.itens.length) { await texto(env, tel, 'Não consegui ler o valor desse papel. ' + GUIA_SCANNER); return botaoEscanear(env, tel, 'Ou toque abaixo para escanear pelo nosso leitor.'); }
-    const extra = lido.aviso === 'conferir' ? '\n⚠️ Li pela imagem: confira o valor e a data antes de confirmar.' : (lido.conferido ? '\n🔎 Conferi pelos números do boleto.' : '');
+    const extra = (lido.conferido ? '\n🔎 Conferi pelos números do boleto.' : (lido.aviso === 'conferir' ? '\n⚠️ Li pela imagem: confira o valor e a data antes de confirmar.' : '')) +
+      (lido.porMuse ? '\n🤖 Li com a ajuda da IA.' : '');
+    if (lido.porMuse) await registrar(env, 'muse', 'documento lido' + (lido.conferido ? ' e conferido' : ''));
     try { const c = await guardarTemporario(env, tel, arq.bytes, mime || arq.mime, nome); if (c) lido.itens[0].arq = c; }
     catch (e) { await registrar(env, 'arquivo', 'não guardou: ' + String(e && e.message || e)); }
     return pedirConfirmacao(env, tel, lido.itens, /pdf/i.test(mime) ? 'pdf' : 'foto', '', extra);
@@ -237,6 +244,15 @@ export async function tratar(env, m, contato, agora) {
   const bloqueio = await limiteTeste(env, tel, cli); if (bloqueio) return texto(env, tel, bloqueio);
   const nomes = Array.from(new Set((await lancamentosDe(env, tel)).map(function (l) { return l.nome; }).filter(Boolean)));
   const itens = interpretar(fala, hoje, nomes);
+  if (!resumoPendente(itens, '').podeConfirmar && museLigado(env) && fala.trim().split(/\s+/).length >= 2) {
+    try {
+      if (await reservarMuse(env)) {
+        const m = await entenderFrase(env, fala, hoje);
+        await registrar(env, 'muse', 'frase: ' + m.itens.length + ' itens' + (m.uso ? ' · ' + (m.uso.total_tokens || '') + ' tokens' : ''));
+        if (m.itens.length) return pedirConfirmacao(env, tel, m.itens, origem, origem === 'audio' ? fala : '', '\n🤖 Entendi com a ajuda da IA: confira antes de confirmar.');
+      }
+    } catch (e) { await registrar(env, 'muse', 'frase falhou: ' + String(e && e.message || e).slice(0, 200)); }
+  }
   return pedirConfirmacao(env, tel, itens, origem, origem === 'audio' ? fala : '', '');
 }
 
@@ -372,6 +388,8 @@ async function diagnostico(env, assinar) {
   const out = { quando: new Date().toISOString(),
     variaveis: { WA_TOKEN: !!env.WA_TOKEN, WA_APP_SECRET: !!env.WA_APP_SECRET, WA_PHONE_ID: !!env.WA_PHONE_ID, WA_VERIFY_TOKEN: !!env.WA_VERIFY_TOKEN,
       SUPABASE_URL: !!env.SUPABASE_URL, SUPABASE_SERVICE_KEY: !!env.SUPABASE_SERVICE_KEY, AI: !!env.AI } };
+  const mc = museConfig(env);
+  out.muse = { ligado: museLigado(env), chave: !!mc.chave, base: mc.base, modelo: mc.modelo, limite_dia: mc.limiteDia, recusado_contributor: mc.bloqueado };
   try {
     const linhas = await sb(env, 'wa_mensagens?id=like.diag:*&select=id,telefone,criado_em&order=criado_em.desc');
     out.banco = 'ok'; out.eventos = linhas;
@@ -407,6 +425,20 @@ async function diagnostico(env, assinar) {
 
 /* Configuração guardada no banco (sobrepõe as variáveis do Cloudflare): número e conta ativos do robô.
    Fica em wa_mensagens com id "config:…" e data no futuro, para a limpeza automática não apagar. */
+/* Limite diário da IA de reforço (protege os créditos): linha config:muse_dia = "AAAA-MM-DD|n" */
+export async function reservarMuse(env) {
+  if (!museLigado(env)) return false;
+  const lim = museConfig(env).limiteDia, hoje = hojeSP();
+  try {
+    const l = ((await sb(env, 'wa_mensagens?id=eq.config:muse_dia&select=telefone')) || [])[0];
+    const p = String((l && l.telefone) || '').split('|');
+    const n = p[0] === hoje ? (parseInt(p[1], 10) || 0) : 0;
+    if (n >= lim) { await registrar(env, 'muse', 'limite do dia atingido (' + lim + ')'); return false; }
+    await salvarConfig(env, 'muse_dia', hoje + '|' + (n + 1));
+    return true;
+  } catch (e) { return false; }
+}
+
 export async function comConfig(env) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return env;
   try {
@@ -495,6 +527,15 @@ export async function onRequestGet({ request, env }) {
     return new Response(u.searchParams.get('hub.challenge') || '', { status: 200 });
   if (env.WA_VERIFY_TOKEN && u.searchParams.get('ativar') === env.WA_VERIFY_TOKEN) return ativacao(await comConfig(env), u);
   if (env.WA_VERIFY_TOKEN && u.searchParams.get('diag') === env.WA_VERIFY_TOKEN && u.searchParams.get('ler')) return testeLeitura(env, u);
+  if (env.WA_VERIFY_TOKEN && u.searchParams.get('diag') === env.WA_VERIFY_TOKEN && u.searchParams.get('muse')) {
+    // teste da IA de reforço: ?diag=…&muse=vendi trinta conto no pix pro zé
+    const inicio = Date.now(); let out;
+    try { out = Object.assign({ ok: true }, await entenderFrase(env, u.searchParams.get('muse'), hojeSP())); }
+    catch (e) { out = { ok: false, erro: String(e && e.message || e).slice(0, 300) }; }
+    out.config = (function (c) { return { base: c.base, modelo: c.modelo, chave: !!c.chave, recusado_contributor: c.bloqueado }; })(museConfig(env));
+    out.ms = Date.now() - inicio;
+    return new Response(JSON.stringify(out, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+  }
   if (env.WA_VERIFY_TOKEN && u.searchParams.get('diag') === env.WA_VERIFY_TOKEN) return diagnostico(await comConfig(env), u.searchParams.get("inscrever") === "1");
   return new Response('ok', { status: env.WA_VERIFY_TOKEN ? 403 : 200 });
 }

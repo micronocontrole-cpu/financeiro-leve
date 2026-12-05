@@ -4,7 +4,7 @@ import { validarLink } from '../../lib/link.js';
 import { lerBoletoTolerante, nomeDoBoleto } from '../../lib/boleto.js';
 import { lerDocumento } from '../../lib/documento.js';
 import { guardarTemporario } from '../../lib/arquivos.js';
-import { comConfig, sb, texto, registrar, limiteTeste, pedirConfirmacao, hojeSP, GUIA_SCANNER } from './whatsapp.js';
+import { comConfig, sb, texto, registrar, limiteTeste, pedirConfirmacao, hojeSP, GUIA_SCANNER, reservarMuse } from './whatsapp.js';
 
 const LIMITE = 6 * 1024 * 1024;
 const json = function (o, status) { return new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } }); };
@@ -39,7 +39,7 @@ export async function onRequestPost({ request, env }) {
   const arq = bytesDeDataUrl(dados.arquivo);
   if (arq && arq.bytes.byteLength > LIMITE) return json({ ok: false, msg: 'Arquivo grande demais.' }, 413);
   if (arq) {
-    const lido = await lerDocumento(env, arq.bytes, arq.mime, dados.nome || '', hoje);
+    const lido = await lerDocumento(env, arq.bytes, arq.mime, dados.nome || '', hoje, { muse: function () { return reservarMuse(env); } });
     await registrar(env, 'leitura', 'scanner ' + (lido.itens.length ? lido.itens[0].tipo + ' ' + lido.itens[0].valor : 'nada') + (lido.erros.length ? ' | ' + lido.erros.join(' | ') : ''));
     if (lido.itens.length) {
       const l = lido.itens[0];
@@ -48,7 +48,7 @@ export async function onRequestPost({ request, env }) {
         if (!itens[0].data && l.data) { itens[0].data = l.data; itens[0].semData = false; }
       } else {
         itens = lido.itens;
-        extra = lido.aviso === 'conferir' ? '\n⚠️ Li pela imagem: confira o valor e a data antes de confirmar.' : (lido.conferido ? '\n🔎 Conferi pelos números do boleto.' : '');
+        extra = (lido.conferido ? '\n🔎 Conferi pelos números do boleto.' : (lido.aviso === 'conferir' ? '\n⚠️ Li pela imagem: confira o valor e a data antes de confirmar.' : '')) + (lido.porMuse ? '\n🤖 Li com a ajuda da IA.' : '');
       }
     }
   }
