@@ -84,6 +84,7 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 
 ## IA de reforço — Muse Spark (05/12/2026, lib/muse.js)
 - Só entra quando o caminho grátis falha: (1) frase que as regras não entenderam; (2) foto/PDF que o Workers AI não leu ou não conferiu pelos dígitos do boleto; (3) extrato em PDF que o leitor não separou (manda só o texto, não o arquivo).
+- Limite por cliente: MUSE_LIMITE_CLIENTE_MES (padrão 30 por mês, wa_mensagens musecli:<tel>:<AAAA-MM>).
 - Variáveis na Cloudflare: `MUSE_API_KEY` (segredo), `MUSE_BASE_URL` (padrão https://openrouter.ai/api/v1), `MUSE_MODEL` (padrão meta/muse-spark-1.3), `MUSE_LIMITE_DIA` (padrão 300 chamadas/dia no total; 0 desliga).
 - Modelo com "contributor" no nome é recusado no código (a Meta treina com os dados). Na OpenRouter vai `provider.data_collection = deny` e `reasoning.effort = low`.
 - Uso do dia em wa_mensagens `config:muse_dia` ("AAAA-MM-DD|n"); eventos em `diag:muse`.

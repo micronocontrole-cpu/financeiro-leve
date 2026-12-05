@@ -39,7 +39,7 @@ export async function onRequestPost({ request, env }) {
   const arq = bytesDeDataUrl(dados.arquivo);
   if (arq && arq.bytes.byteLength > LIMITE) return json({ ok: false, msg: 'Arquivo grande demais.' }, 413);
   if (arq) {
-    const lido = await lerDocumento(env, arq.bytes, arq.mime, dados.nome || '', hoje, { muse: function () { return reservarMuse(env); } });
+    const lido = await lerDocumento(env, arq.bytes, arq.mime, dados.nome || '', hoje, { muse: function () { return reservarMuse(env, tel); } });
     await registrar(env, 'leitura', 'scanner ' + (lido.itens.length ? lido.itens[0].tipo + ' ' + lido.itens[0].valor : 'nada') + (lido.erros.length ? ' | ' + lido.erros.join(' | ') : ''));
     if (lido.itens.length) {
       const l = lido.itens[0];

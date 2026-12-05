@@ -446,14 +446,14 @@ export async function tratar(env, m, contato, agora) {
       catch (e) { await registrar(env, 'tabela', 'falhou: ' + String(e && e.message || e)); return texto(env, tel, 'Não consegui abrir essa foto. Tenta mandar de novo.'); }
     }
     let lido, arq;
-    try { arq = await baixarMidia(env, midia.id); lido = await lerDocumento(env, arq.bytes, mime || arq.mime, nome, hoje, { muse: function () { return reservarMuse(env); } }); }
+    try { arq = await baixarMidia(env, midia.id); lido = await lerDocumento(env, arq.bytes, mime || arq.mime, nome, hoje, { muse: function () { return reservarMuse(env, tel); } }); }
     catch (e) { await registrar(env, 'leitura', 'falhou: ' + String(e && e.message || e)); return texto(env, tel, 'Não consegui abrir esse arquivo. ' + GUIA_SCANNER); }
     if (lido.tabela && /image/i.test(mime || arq.mime)) return tabelaDePrecos(env, tel, arq, legendaFoto);
     // extrato do banco em PDF
     if (lido.textoPdf && pareceExtrato(lido.textoPdf) && !(lido.itens[0] && lido.itens[0].cat === 'boleto')) {
       let movs = lerExtratoTexto(lido.textoPdf, hoje);
       if (movs.length < 3 && museLigado(env)) {
-        try { if (await reservarMuse(env)) { movs = await lerExtratoMuse(env, lido.textoPdf, hoje); await registrar(env, 'muse', 'extrato: ' + movs.length + ' movimentos'); } }
+        try { if (await reservarMuse(env, tel)) { movs = await lerExtratoMuse(env, lido.textoPdf, hoje); await registrar(env, 'muse', 'extrato: ' + movs.length + ' movimentos'); } }
         catch (e) { await registrar(env, 'muse', 'extrato falhou: ' + String(e && e.message || e).slice(0, 200)); }
       }
       await registrar(env, 'extrato', 'pdf ' + (nome || '') + ': ' + movs.length + ' movimentos');
@@ -494,7 +494,7 @@ export async function tratar(env, m, contato, agora) {
   const itens = interpretar(fala, hoje, nomes);
   if (!resumoPendente(itens, '').podeConfirmar && museLigado(env) && fala.trim().split(/\s+/).length >= 2) {
     try {
-      if (await reservarMuse(env)) {
+      if (await reservarMuse(env, tel)) {
         const m = await entenderFrase(env, fala, hoje);
         await registrar(env, 'muse', 'frase: ' + m.itens.length + ' itens' + (m.uso ? ' · ' + (m.uso.total_tokens || '') + ' tokens' : ''));
         if (m.itens.length) return pedirConfirmacao(env, tel, m.itens, origem, origem === 'audio' ? fala : '', '\n🤖 Entendi com a ajuda da IA: confira antes de confirmar.');
@@ -539,7 +539,7 @@ async function responderConsulta(env, tel, qual, hoje) {
 
 /* ---------- tabela de preços por foto → serviços da agenda ---------- */
 async function tabelaDePrecos(env, tel, arq, legenda) {
-  const r = await lerTabelaPrecos(env, arq.bytes, arq.mime, { muse: function () { return reservarMuse(env); } });
+  const r = await lerTabelaPrecos(env, arq.bytes, arq.mime, { muse: function () { return reservarMuse(env, tel); } });
   await registrar(env, 'tabela', r.itens.length + ' itens' + (r.porMuse ? ' (IA de reforço)' : '') + (r.erros.length ? ' | ' + r.erros.join('; ') : ''));
   if (!r.itens.length) return texto(env, tel, 'Não consegui ler os preços dessa foto. Tente uma foto mais de perto e reta, ou mande digitado:\n\nserviços:\ncorte 40 30min\nbarba 30 20min');
   const pend = (await sb(env, 'wa_pendentes', { method: 'POST', headers: { Prefer: 'return=representation' }, body: [{ telefone: tel, itens: { servicos: r.itens }, origem: 'tabela' }] }))[0];
@@ -686,10 +686,18 @@ async function diagnostico(env, assinar) {
 /* Configuração guardada no banco (sobrepõe as variáveis do Cloudflare): número e conta ativos do robô.
    Fica em wa_mensagens com id "config:…" e data no futuro, para a limpeza automática não apagar. */
 /* Limite diário da IA de reforço (protege os créditos): linha config:muse_dia = "AAAA-MM-DD|n" */
-export async function reservarMuse(env) {
+export async function reservarMuse(env, tel) {
   if (!museLigado(env)) return false;
   const lim = museConfig(env).limiteDia, hoje = hojeSP();
   try {
+    if (tel) {
+      // limite por cliente no mês (protege o preço de R$ 29,90): MUSE_LIMITE_CLIENTE_MES, padrão 30
+      const limCli = parseInt(env.MUSE_LIMITE_CLIENTE_MES, 10) || 30, chave = 'musecli:' + tel + ':' + hoje.slice(0, 7);
+      const lc = ((await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent(chave) + '&select=telefone')) || [])[0];
+      const usado = lc ? (parseInt(lc.telefone, 10) || 0) : 0;
+      if (usado >= limCli) { await registrar(env, 'muse', 'limite do cliente no mês (' + limCli + ')'); return false; }
+      await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: [{ id: chave, telefone: String(usado + 1), criado_em: '2099-01-01T00:00:00Z' }] });
+    }
     const l = ((await sb(env, 'wa_mensagens?id=eq.config:muse_dia&select=telefone')) || [])[0];
     const p = String((l && l.telefone) || '').split('|');
     const n = p[0] === hoje ? (parseInt(p[1], 10) || 0) : 0;
