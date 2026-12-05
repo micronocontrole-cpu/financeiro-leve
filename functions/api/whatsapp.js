@@ -6,14 +6,43 @@
    Ligação de IA (Pages › Settings › Bindings › Workers AI): AI */
 import { lerDocumento } from '../../lib/documento.js';
 import { assinarLink } from '../../lib/link.js';
+import { chavePix, pixCopiaECola } from '../../lib/pix.js';
 import { guardarTemporario, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
 import { museLigado, museConfig, entenderFrase, lerExtratoMuse } from '../../lib/muse.js';
 import { lerExtratoArquivo, lerExtratoTexto, pareceExtrato, conciliar, textoConciliacao, limparDesc } from '../../lib/extrato.js';
 import { contaVencida, interpretar, resumoPendente, MENU, ehMenu, comando, textoContas, textoFiado, textoResumo, devedores, brl } from '../../lib/robo.js';
 
 const GRAPH = 'https://graph.facebook.com/';
-const LIMITE_TESTE = 30;
-const ASSINAR = 'https://micronocontrole.com/#planos';
+const LIMITE_TESTE = 30; // (antigo) só para referência em textos
+export const DIAS_TESTE = 7;
+const ASSINAR = 'https://micronocontrole.com/assinar/';
+export function linkAssinar(env) { return (env && env.HOTMART_CHECKOUT_URL) || ASSINAR; }
+const PLANOS_ATIVOS = ['ativo', 'cortesia', 'essencial', 'completo'];
+
+/* Quem pode anotar coisa nova. Consultas (resumo, contas, comprovantes, painel) continuam liberadas sempre. */
+export function acesso(cli, env) {
+  const p = (cli && cli.plano) || 'teste';
+  if (PLANOS_ATIVOS.indexOf(p) >= 0) return { ok: true, plano: p };
+  if (p === 'teste') {
+    const dias = (Date.now() - new Date((cli && cli.criado_em) || Date.now()).getTime()) / 864e5;
+    if (dias < DIAS_TESTE) return { ok: true, plano: p, resta: Math.max(1, Math.ceil(DIAS_TESTE - dias)) };
+    return { ok: false, plano: p, msg: 'Seus ' + DIAS_TESTE + ' dias grátis terminaram. 🎉 Tudo o que você anotou continua guardado. Para continuar anotando, assine por R$ 29,90/mês: ' + linkAssinar(env) + '\n\nUse no pagamento este mesmo número de WhatsApp que eu libero sozinho.' };
+  }
+  if (p === 'atrasado') return { ok: false, plano: p, msg: 'O pagamento da sua assinatura ainda não caiu. Assim que a Hotmart confirmar, eu libero sozinho. Se precisar, pague por aqui: ' + linkAssinar(env) };
+  return { ok: false, plano: p, msg: 'Sua assinatura está cancelada. Seus dados continuam guardados. Para voltar a anotar: ' + linkAssinar(env) };
+}
+
+/* Perfil do negócio (nome, cidade, chave Pix, link do Google, e-mail): linha perfil:<tel> em wa_mensagens, JSON no campo telefone. */
+export async function lerPerfil(env, tel) {
+  try { const l = ((await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('perfil:' + tel) + '&select=telefone')) || [])[0]; return l ? JSON.parse(l.telefone) : {}; }
+  catch (e) { return {}; }
+}
+export async function salvarPerfil(env, tel, novo) {
+  const p = Object.assign(await lerPerfil(env, tel), novo || {});
+  await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: [{ id: 'perfil:' + tel, telefone: JSON.stringify(p), criado_em: '2099-01-01T00:00:00Z' }] });
+  return p;
+}
 
 /* ---------- utilidades ---------- */
 export function hojeSP(agora) {
@@ -88,6 +117,52 @@ const listaOpcoes = function (env, para, corpo, botao, linhas) {
 };
 
 /* Botão com link (abre a página de escanear já com o número do cliente) */
+export async function botaoPainel(env, para, corpo) {
+  if (!env.WA_APP_SECRET) return texto(env, para, 'O painel ainda não está disponível.');
+  const t = await assinarLink(env.WA_APP_SECRET, numeroBR(para), 'painel', 30);
+  return wa(env, para, { type: 'interactive', interactive: { type: 'cta_url', body: { text: corpo.slice(0, 1024) },
+    action: { name: 'cta_url', parameters: { display_text: '📊 Abrir meu painel', url: SITE + '/painel/#t=' + t } } } });
+}
+
+/* Comandos de cadastro e conta. Devolve undefined se a frase não for um deles. */
+function semAcento(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
+async function comandoConfig(env, tel, cli, fala) {
+  const t = semAcento(fala).replace(/[?!.]+$/, '');
+  if (/^(meu |o )?(relatorio|relatorios|painel|planilha|minha planilha|ver tudo|dashboard|extrato do mes|meus numeros)$/.test(t))
+    return botaoPainel(env, tel, '📊 Seu painel: resumo do mês, contas, fiado, comprovantes e planilha para baixar. O link é só seu, vale 30 dias, e não precisa de senha.');
+  if (/^(minha assinatura|meu plano|assinatura|plano|assinar|quero assinar|pagar assinatura|como assino|quanto custa|preco|valor)$/.test(t)) {
+    const a = acesso(cli, env);
+    if (PLANOS_ATIVOS.indexOf(a.plano) >= 0) return texto(env, tel, '✅ Sua assinatura está ativa. Obrigado por usar o Micro no Controle!');
+    if (a.ok) return texto(env, tel, '🎁 Você está no teste grátis: falta' + (a.resta > 1 ? 'm ' + a.resta + ' dias' : ' 1 dia') + '. Para assinar por R$ 29,90/mês: ' + linkAssinar(env) + '\n\nUse no pagamento este mesmo número de WhatsApp que eu libero sozinho na hora.');
+    return texto(env, tel, a.msg);
+  }
+  let m = fala.match(/^\s*ativar\s+([\w.+-]+@[\w-]+\.[\w.]+)\s*$/i);
+  if (m) return ativarPorEmail(env, tel, m[1].toLowerCase());
+  m = fala.match(/^\s*(?:a\s+)?(?:minha\s+)?chave\s+(?:do\s+)?pix\s*(?:é|e|eh|:|=)?\s*(.+)$/i);
+  if (m) {
+    const k = chavePix(m[1]);
+    if (!k) return texto(env, tel, 'Não reconheci essa chave. Pode ser CPF, CNPJ, celular, e-mail ou chave aleatória. Ex.: "minha chave pix é 61999990000".');
+    await salvarPerfil(env, tel, { pix: k });
+    return texto(env, tel, '✅ Chave Pix salva: ' + k + '\nAgora, quando você tocar em *Cobrar* no fiado, eu mando o Pix copia e cola com o valor certinho.' +
+      ((await lerPerfil(env, tel)).negocio ? '' : '\n\nMe diga também o nome do negócio: "meu negócio é Barbearia do Zé".'));
+  }
+  m = fala.match(/^\s*(?:o\s+)?(?:meu\s+neg[oó]cio|nome\s+do\s+neg[oó]cio|minha\s+empresa|minha\s+loja)\s*(?:é|e|eh|se chama|:)\s*(.{2,40})$/i);
+  if (m) { await salvarPerfil(env, tel, { negocio: m[1].trim() }); return texto(env, tel, '✅ Anotei: ' + m[1].trim() + '. Vou usar esse nome nas cobranças e nos pedidos de avaliação.'); }
+  m = fala.match(/^\s*(?:minha\s+)?cidade\s*(?:é|e|eh|:)\s*(.{2,30})$/i);
+  if (m) { await salvarPerfil(env, tel, { cidade: m[1].trim() }); return texto(env, tel, '✅ Cidade salva: ' + m[1].trim() + '.'); }
+  return undefined;
+}
+
+async function ativarPorEmail(env, tel, email) {
+  const l = ((await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('compra:' + email) + '&select=telefone')) || [])[0];
+  let c = null; try { c = l ? JSON.parse(l.telefone) : null; } catch (e) { c = null; }
+  if (!c) return texto(env, tel, 'Ainda não achei compra com o e-mail ' + email + '. Se acabou de pagar, espere uns minutos e mande de novo. Pagamento por boleto leva até 2 dias úteis.');
+  if (c.plano !== 'ativo') return texto(env, tel, 'Achei a compra de ' + email + ', mas ela está como "' + c.status + '". Assim que o pagamento for aprovado, eu libero.');
+  await sb(env, 'wa_clientes?telefone=eq.' + encodeURIComponent(tel), { method: 'PATCH', body: { plano: 'ativo' } });
+  await salvarPerfil(env, tel, { email: email, assinatura: c.assinatura || '' });
+  return texto(env, tel, '✅ Assinatura ativada! Obrigado por assinar o Micro no Controle. É só continuar me mandando suas vendas, gastos e boletos. 🚀');
+}
+
 export async function botaoEscanear(env, para, corpo) {
   if (!env.WA_APP_SECRET) return null;
   const t = await assinarLink(env.WA_APP_SECRET, numeroBR(para), 'escanear', 2);
@@ -135,7 +210,15 @@ export async function tratar(env, m, contato, agora) {
     if (acao === 'cobrar') {
       const nome = decodeURIComponent(ref || ''); const d = devedores(await lancamentosDe(env, tel)).find(function (p) { return p.nome === nome; });
       if (!d) return texto(env, tel, nome + ' não está devendo nada agora.');
-      return texto(env, tel, 'Copie e mande para ' + nome + ':\n\nOi, ' + nome + '! Tudo bem? Passando pra lembrar do fiado de ' + brl(d.deve) + '. Se puder acertar no Pix, me avisa que eu te mando a chave. Obrigado!');
+      const perfil = await lerPerfil(env, tel);
+      if (!perfil.pix) {
+        return texto(env, tel, 'Copie e mande para ' + nome + ':\n\nOi, ' + nome + '! Tudo bem? Passando pra lembrar do fiado de ' + brl(d.deve) + '. Se puder acertar no Pix, me avisa que eu te mando a chave. Obrigado!' +
+          '\n\n💡 Dica: me mande *minha chave pix é* e a sua chave, que nas próximas cobranças eu já mando o Pix copia e cola com o valor certinho.');
+      }
+      const codigo = pixCopiaECola(perfil.pix, perfil.negocio || perfil.nomePix || cli.nome || 'Recebedor', perfil.cidade || 'Brasil', d.deve, 'FIADO');
+      await texto(env, tel, 'Encaminhe as duas próximas mensagens para ' + nome + ' 👇');
+      await texto(env, tel, 'Oi, ' + nome + '! Tudo bem? Passando pra lembrar do fiado de ' + brl(d.deve) + (perfil.negocio ? ' aqui na ' + perfil.negocio : '') + '. Pra facilitar, segue o Pix copia e cola com o valor certinho (é só colar no app do banco, em Pix → Copia e cola). Obrigado! 🙏');
+      return texto(env, tel, codigo);
     }
     if (acao === 'quitar') return quitarConta(env, tel, ref, hoje);
     const pend = ref ? (await sb(env, 'wa_pendentes?id=eq.' + ref + '&telefone=eq.' + encodeURIComponent(tel) + '&limit=1'))[0] : null;
@@ -237,6 +320,7 @@ export async function tratar(env, m, contato, agora) {
     return texto(env, tel, '✅ Conta de ' + (ult.descricao || 'fornecedor') + ' (' + brl(ult.valor) + ') vence ' + iso.slice(8) + '/' + iso.slice(5, 7) + '. Eu te lembro.');
   }
   if (ehMenu(fala)) { await botoes(env, tel, MENU.texto, MENU.botoes); return botaoEscanear(env, tel, '📄 Tem boleto, nota ou comprovante? Toque abaixo, aponte a câmera e eu leio pra você.'); }
+  const ajuste = await comandoConfig(env, tel, cli, fala); if (ajuste !== undefined) return ajuste;
   const pedido = pedidoDeArquivo(fala, hoje); if (pedido) return enviarArquivos(env, tel, pedido);
   const cmd = comando(fala); if (cmd) return responderConsulta(env, tel, cmd, hoje);
 
@@ -257,9 +341,8 @@ export async function tratar(env, m, contato, agora) {
 }
 
 export async function limiteTeste(env, tel, cli) {
-  if (cli.plano !== 'teste') return '';
-  const n = await sb(env, 'wa_lancamentos?telefone=eq.' + encodeURIComponent(tel) + '&select=id&limit=' + (LIMITE_TESTE + 1));
-  return n.length >= LIMITE_TESTE ? 'Você usou os ' + LIMITE_TESTE + ' lançamentos do teste grátis. 🎉 Para continuar anotando comigo, assine o Micro no Controle: ' + ASSINAR : '';
+  const a = acesso(cli, env);
+  return a.ok ? '' : a.msg;
 }
 
 export async function pedirConfirmacao(env, tel, itens, origem, ouvido, extra) {
@@ -366,11 +449,8 @@ async function aplicarExtrato(env, tel, cli, x, anotar) {
   for (const q of quitar) await sb(env, 'wa_lancamentos?id=eq.' + encodeURIComponent(q.id) + '&telefone=eq.' + encodeURIComponent(tel) + '&pago=eq.false', { method: 'PATCH', body: { pago: true, data: q.data, sem_data: false } });
   let resp = quitar.length ? '✅ ' + quitar.length + (quitar.length === 1 ? ' conta marcada como paga.' : ' contas marcadas como pagas.') : '';
   if (novas.length) {
-    let cabe = novas.length;
-    if (cli.plano === 'teste') {
-      const usados = (await sb(env, 'wa_lancamentos?telefone=eq.' + encodeURIComponent(tel) + '&select=id&limit=' + (LIMITE_TESTE + 1))).length;
-      cabe = Math.max(0, Math.min(novas.length, LIMITE_TESTE - usados));
-    }
+    const ac = acesso(cli, env);
+    const cabe = ac.ok ? novas.length : 0;
     if (cabe) {
       await sb(env, 'wa_lancamentos', { method: 'POST', body: novas.slice(0, cabe).map(function (i) {
         return { id: crypto.randomUUID(), telefone: tel, tipo: 'despesa', valor: i.valor, nome: null, descricao: i.desc, data: i.data, hora: null, forma: 'banco', categoria: i.cat,
@@ -378,7 +458,7 @@ async function aplicarExtrato(env, tel, cli, x, anotar) {
       }) });
       resp += (resp ? '\n' : '') + '📝 ' + cabe + (cabe === 1 ? ' gasto anotado' : ' gastos anotados') + ' a partir do extrato.';
     }
-    if (cabe < novas.length) resp += '\n\nO teste grátis vai até ' + LIMITE_TESTE + ' lançamentos, então anotei só ' + cabe + '. Para anotar tudo, assine: ' + ASSINAR;
+    if (cabe < novas.length) resp += (resp ? '\n\n' : '') + ac.msg;
   }
   return texto(env, tel, (resp || 'Pronto.') + '\n\nToque em *📊 Resumo do mês* para ver como ficou.');
 }

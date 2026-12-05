@@ -89,3 +89,12 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - Uso do dia em wa_mensagens `config:muse_dia` ("AAAA-MM-DD|n"); eventos em `diag:muse`.
 - Teste: GET /api/whatsapp?diag=<WA_VERIFY_TOKEN>&muse=<frase>  → JSON com os itens entendidos, tokens e tempo. O ?diag normal mostra `muse.ligado`.
 - Mensagens ao cliente ganham "🤖 Entendi/Li com a ajuda da IA".
+
+## Venda (05/12/2026)
+- Teste grátis: 7 dias desde o primeiro contato (wa_clientes.criado_em), sem limite de lançamentos. Depois só consulta (resumo, contas, comprovantes, painel); anotar pede assinatura. `acesso(cli, env)` em whatsapp.js.
+- Planos: teste | ativo | cortesia | atrasado | cancelado.
+- Hotmart: POST /api/hotmart (Postback 2.0, header X-HOTMART-HOTTOK = segredo HOTMART_HOTTOK). Aprovada → ativo; cancelamento/reembolso/chargeback → cancelado; atraso → atrasado. Telefone do checkout vira o número do robô; se não bater, o cliente manda "ativar email@x.com". Compra guardada em wa_mensagens `compra:<email>`.
+- /assinar → redireciona para HOTMART_CHECKOUT_URL.
+- Perfil do negócio em wa_mensagens `perfil:<tel>` (JSON): negocio, cidade, pix, email, assinatura. Comandos: "minha chave pix é …", "meu negócio é …", "minha cidade é …", "assinatura", "ativar email".
+- Cobrar fiado: com chave Pix cadastrada, manda o texto + Pix copia e cola com o valor (lib/pix.js, BR Code estático).
+- Painel: "relatório" → link assinado 30 dias para /painel/ (functions/api/painel.js). Mostra sobrou no mês, contas, fiado, gastos por categoria, lançamentos com comprovante e baixa CSV.

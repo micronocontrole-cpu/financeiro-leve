@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meu painel — Micro no Controle</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0E3B3C">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fontes.css">
+<style>
+:root{--deep:#0E3B3C;--mint:#22C3A6;--mint-ink:#0A6B5E;--mint-soft:#DDF5EF;--sol:#FFCF3A;--sol-soft:#FFF4CC;--tomate:#E5482F;--tomate-soft:#FDE6E1;
+--bg:#F2F7F6;--paper:#fff;--ink:#152224;--muted:#4D6063;--line:#D3DFDD;--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;min-height:100vh}
+.bar{background:var(--deep);color:#fff;padding:14px 16px 18px}
+.bar .marca{font-family:var(--display);font-weight:800;font-size:15px;opacity:.75}
+.bar h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1.1;letter-spacing:-.02em;margin-top:4px}
+main{max-width:640px;margin:0 auto;padding:0 14px 48px}
+.mes{display:flex;align-items:center;justify-content:space-between;background:var(--paper);border:1px solid var(--line);border-radius:14px;margin:14px 0 12px;padding:6px}
+.mes button{width:44px;height:44px;border:0;background:transparent;font-size:22px;border-radius:10px;cursor:pointer;color:var(--ink)}
+.mes button:disabled{opacity:.25}
+.mes b{font-family:var(--display);font-size:19px;text-transform:capitalize}
+.sobrou{background:var(--deep);color:#fff;border-radius:18px;padding:18px 18px 16px}
+.sobrou small{opacity:.8;font-size:14px}
+.sobrou .v{font-family:var(--display);font-weight:800;font-size:40px;letter-spacing:-.02em;line-height:1.1;margin:2px 0 12px}
+.sobrou .v.neg{color:#FFB4A6}
+.linhas{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:15px}
+.linhas span{opacity:.8}.linhas b{display:block;font-size:17px}
+section{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+h2{font-family:var(--display);font-weight:800;font-size:19px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2 small{font-family:var(--body);font-weight:600;font-size:14px;color:var(--muted)}
+ul{list-style:none}
+li.it{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+li.it:first-child{border-top:0}
+.it .q{flex:1;min-width:0}
+.it .q b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .q span{font-size:14px;color:var(--muted)}
+.it .val{font-weight:700;white-space:nowrap}
+.val.ent{color:var(--mint-ink)}.val.sai{color:var(--ink)}
+.tag{font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.tag.venc{background:var(--tomate-soft);color:#8A2414}.tag.logo{background:var(--sol-soft);color:#6B5200}.tag.ok{background:var(--mint-soft);color:var(--mint-ink)}
+.clip{font-size:14px;color:var(--mint-ink);font-weight:700;text-decoration:none;white-space:nowrap}
+.vazio{color:var(--muted);font-size:15px}
+.cat{margin:8px 0}
+.cat .t{display:flex;justify-content:space-between;font-size:15px}
+.cat .b{height:8px;background:var(--mint-soft);border-radius:4px;margin-top:4px;overflow:hidden}
+.cat .b i{display:block;height:100%;background:var(--mint)}
+.filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.filtros button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.filtros button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:14px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;text-decoration:none;margin-top:10px}
+.btn.p{background:var(--mint);color:#06302A}.btn.s{background:var(--paper);color:var(--ink);border:2px solid var(--line)}
+.teste{background:var(--sol-soft);border:1px solid #F0D98A;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px}
+.teste a{color:var(--ink);font-weight:800}
+.erro{background:var(--tomate-soft);color:#8A2414;border-radius:14px;padding:16px;margin-top:16px;font-weight:600}
+.rod{color:var(--muted);font-size:13.5px;text-align:center;margin-top:18px}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+#carregando{padding:40px 0;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="bar"><div class="marca">Micro no Controle</div><h1 id="titulo">Meu painel</h1></header>
+<main>
+  <div id="carregando">Carregando seus números…</div>
+  <div id="app" hidden>
+    <div id="aviso"></div>
+    <nav class="mes" aria-label="Mês"><button id="ant" aria-label="Mês anterior">‹</button><b id="mesNome"></b><button id="prox" aria-label="Próximo mês">›</button></nav>
+    <div class="sobrou">
+      <small>Sobrou no mês</small>
+      <div class="v" id="sobrou"></div>
+      <div class="linhas">
+        <div><span>Vendas recebidas</span><b id="vendas"></b></div>
+        <div><span>Fiado recebido</span><b id="receb"></b></div>
+        <div><span>Gastos</span><b id="gastos"></b></div>
+        <div><span>Pra casa</span><b id="casa"></b></div>
+      </div>
+    </div>
+    <section><h2>Contas a pagar <small id="contasTot"></small></h2><ul id="contas"></ul></section>
+    <section><h2>Quem me deve <small id="fiadoTot"></small></h2><ul id="fiado"></ul></section>
+    <section><h2>Para onde foi o dinheiro</h2><div id="cats"></div></section>
+    <section>
+      <h2>Lançamentos do mês <small id="qtd"></small></h2>
+      <div class="filtros" role="group" aria-label="Filtrar">
+        <button data-f="todos" aria-pressed="true">Tudo</button><button data-f="ent" aria-pressed="false">Entradas</button>
+        <button data-f="sai" aria-pressed="false">Saídas</button><button data-f="arq" aria-pressed="false">Com comprovante</button>
+      </div>
+      <ul id="lista"></ul>
+      <button class="btn s" id="baixarMes">Baixar planilha do mês</button>
+      <button class="btn s" id="baixarTudo">Baixar planilha completa</button>
+    </section>
+    <a class="btn p" href="https://wa.me/5561982254407" id="voltar">Voltar ao WhatsApp</a>
+    <p class="rod">Mostra só o que você anotou com o robô. Este link é pessoal: não compartilhe.</p>
+  </div>
+</main>
+<script src="/painel/painel.js"></script>
+</body>
+</html>
