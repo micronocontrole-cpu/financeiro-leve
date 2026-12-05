@@ -4,35 +4,34 @@
 <meta charset="utf-8">
 <meta name="facebook-domain-verification" content="hbf7gikba3ljwcjkx2ag8lca0qt2fk" />
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Micro no Controle — a maquininha e o iFood pagaram tudo? Conferência grátis</title>
-<meta name="description" content="Para lanchonete, restaurante e delivery: conferimos as vendas da maquininha e do iFood com o extrato do banco e mostramos o que não caiu, com data, valor e o texto pronto para cobrar. A primeira conferência é grátis e sem senha.">
-<meta property="og:title" content="A maquininha e o iFood pagaram tudo? A gente confere grátis.">
-<meta property="og:description" content="Repasse que não caiu, iFood pagando a menos e taxa acima do contrato. Você manda 3 arquivos e recebe o que faltou e o texto para cobrar.">
+<title>Micro no Controle — um funcionário no seu WhatsApp por R$ 29,90</title>
+<meta name="description" content="Assistente no WhatsApp para MEI e pequeno negócio: anota o caixa por áudio, lê boletos, cobra o fiado com Pix, marca horário, recebe pedido pelo QR da mesa e pede avaliação no Google. 7 dias grátis.">
+<meta property="og:title" content="Um funcionário no seu WhatsApp por R$ 29,90">
+<meta property="og:description" content="Manda um áudio e ele anota o caixa, lê seus boletos, cobra o fiado com Pix, marca horário e recebe pedido pela mesa. 7 dias grátis, sem app.">
 <meta property="og:image" content="https://micronocontrole.com/img/og.png">
 <meta property="og:url" content="https://micronocontrole.com/">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://micronocontrole.com/">
 <meta name="theme-color" content="#0E3B3C">
-<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fontes/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fontes.css">
 <style>
 :root{
-  --deep:#0E3B3C; --deep2:#134E4D; --mint:#22C3A6; --mint-ink:#0A6B5E; --mint-soft:#DDF5EF;
-  --sol:#FFCF3A; --sol-soft:#FFF4CC; --tomate:#E5482F; --tomate-soft:#FDE6E1;
-  --bg:#F2F7F6; --paper:#FFFFFF; --ink:#152224; --muted:#4D6063; --line:#D3DFDD;
-  --display:'Bricolage Grotesque',system-ui,sans-serif; --body:'Figtree',system-ui,sans-serif;
-  --mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+  --deep:#0E3B3C;--deep2:#134E4D;--mint:#22C3A6;--mint-ink:#0A6B5E;--mint-soft:#DDF5EF;
+  --sol:#FFCF3A;--sol-soft:#FFF4CC;--tomate:#E5482F;--bg:#F2F7F6;--paper:#FFFFFF;--ink:#152224;--muted:#4D6063;--line:#D3DFDD;
+  --zap:#E7FFDB;--zap-fundo:#EFE7DD;
+  --display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
-button{font:inherit;color:inherit}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 h1,h2,h3{font-family:var(--display);line-height:1.06;letter-spacing:-.02em;font-weight:800}
-h2{font-size:clamp(30px,4.2vw,46px);max-width:20ch}
+h2{font-size:clamp(30px,4.2vw,46px);max-width:22ch}
+h3{font-size:24px;letter-spacing:-.01em}
 p{max-width:62ch}
 section{scroll-margin-top:72px}
 .sec{padding:84px 0}
@@ -42,195 +41,115 @@ section{scroll-margin-top:72px}
 .btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 #C99A00}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #C99A00}
 .btn.escuro{background:var(--deep);color:#fff;box-shadow:0 4px 0 #061E1F}
-.btn[disabled]{opacity:.7;cursor:wait}
-:focus-visible{outline:3px solid var(--sol);outline-offset:3px}
+.btn.claro{background:transparent;color:var(--ink);box-shadow:none;border:2px solid var(--line)}
+:focus-visible{outline:3px solid var(--sol);outline-offset:3px;border-radius:6px}
 
-/* barra */
+/* topo */
 .bar{position:sticky;top:0;z-index:30;background:rgba(14,59,60,.97);backdrop-filter:blur(6px)}
 .bar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
-.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:var(--display);font-weight:800;font-size:19px;white-space:nowrap}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:var(--display);font-weight:800;font-size:19px}
 .nav{display:flex;align-items:center;gap:22px}
 .nav a.l{color:#CDE9E5;text-decoration:none;font-weight:600;font-size:15.5px}.nav a.l:hover{color:#fff}
 .bar .btn{font-size:15px;padding:10px 16px;box-shadow:0 3px 0 #C99A00;white-space:nowrap}
 @media (max-width:860px){.nav a.l{display:none}}
-@media (max-width:420px){.wrap{padding:0 16px}.logo{font-size:16.5px;gap:8px}.bar .btn{font-size:14px;padding:9px 11px}}
 
-/* 1. hero */
-.hero{background:var(--deep);color:#EAF6F4}
-.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;padding-top:60px;padding-bottom:84px}
-.hero .wrap>*{min-width:0}
-.selo{display:inline-block;background:rgba(255,207,58,.14);color:var(--sol);font-weight:700;font-size:15px;padding:6px 14px;border-radius:999px;margin-bottom:18px}
-.hero h1{font-size:clamp(38px,5.4vw,66px);color:#fff}
-.giro{display:block;margin-top:16px;font-family:var(--display);font-weight:700;font-size:clamp(20px,2.3vw,26px);color:#9BE6D6;min-height:2.6em}
-.giro b{color:var(--sol);font-weight:800;display:inline-block;animation:entra .5s ease both}
-@keyframes entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.hero .lead{font-size:19.5px;color:#D2E8E5;margin:14px 0 28px}
-.so{display:inline-block;margin-top:18px;color:#CDE9E5;font-size:16px;font-weight:600}
-.so a{color:#fff;text-decoration-color:var(--mint);text-decoration-thickness:2px;text-underline-offset:3px}
-.garantias{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;color:#BFDDD8;font-size:15.5px;list-style:none}
-.garantias li::before{content:"✓ ";color:var(--mint);font-weight:800}
-@media (max-width:920px){.hero .wrap{grid-template-columns:1fr;gap:40px;padding-top:40px;padding-bottom:60px}}
+/* hero */
+.hero{background:var(--deep);color:#fff;padding:56px 0 72px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(40px,6vw,68px)}
+.hero h1 em{font-style:normal;color:var(--sol)}
+.hero .sub{color:#CDE9E5;font-size:20px}
+.hero .acoes{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px;align-items:center}
+.hero .garantia{color:#9FD3CB;font-size:15.5px;margin-top:14px}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:38px}}
 
-/* 2. recibo auditável */
-.slot{position:relative;padding-top:18px;max-width:440px;margin-left:auto;width:100%}
-.slot::before{content:"";position:absolute;top:0;left:-14px;right:-14px;height:22px;border-radius:12px;background:#072627;box-shadow:inset 0 3px 6px rgba(0,0,0,.45)}
-.receipt{position:relative;z-index:1;background:var(--paper);color:#1d2526;font-family:var(--mono);font-size:13.5px;line-height:1.5;padding:0 0 30px;margin:0 6px;
-  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 10px) no-repeat, radial-gradient(circle at 50% 100%,transparent 6px,#000 6.5px) bottom/16px 11px repeat-x;
-          mask:linear-gradient(#000 0 0) top/100% calc(100% - 10px) no-repeat, radial-gradient(circle at 50% 100%,transparent 6px,#000 6.5px) bottom/16px 11px repeat-x;
-  animation:print 1.6s cubic-bezier(.3,.7,.3,1) .3s both}
-@keyframes print{from{clip-path:inset(0 0 100% 0);transform:translateY(-14px)}to{clip-path:inset(0 0 0 0);transform:none}}
-.receipt .faixa-ex{background:var(--sol);color:#2A1F00;font-family:var(--display);font-weight:800;font-size:14px;text-align:center;padding:7px 10px;letter-spacing:.02em}
-.receipt .corpo{padding:16px 20px 0}
-.receipt .c{text-align:center}
-.receipt hr{border:0;border-top:1.5px dashed #9aa5a6;margin:11px 0}
-.receipt .row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;margin:6px 0}
-.receipt .row small{grid-column:1/-1;font-family:var(--body);font-size:12px;font-weight:700}
-.receipt .ok{color:#0B5D55}.receipt .ver{color:#8A6100}
-.receipt .neg{color:var(--tomate)}
-.receipt .sub-t{display:flex;justify-content:space-between;font-weight:700;background:var(--mint-soft);color:#0B5D55;padding:7px 9px;margin:8px 0}
-.receipt .tot{display:flex;justify-content:space-between;font-weight:700;background:var(--tomate-soft);color:#B5301B;padding:8px 9px;margin-top:8px}
-.receipt .note{margin-top:12px;font-family:var(--body);font-size:12.5px;color:#5d6a6b;text-align:center}
-@media (max-width:920px){.slot{margin:0 auto}}
-@media (prefers-reduced-motion:reduce){.receipt,.giro b{animation:none}}
+/* conversa no celular: o elemento que importa */
+.cel{justify-self:center;width:min(360px,100%);background:#0B2B2C;border-radius:34px;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.tela{background:var(--zap-fundo);border-radius:24px;overflow:hidden}
+.tela .cab{background:#075E54;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:15px}
+.tela .cab b{display:block;font-size:16px}.tela .cab small{opacity:.8}
+.av{width:34px;height:34px;border-radius:50%;background:var(--mint);display:grid;place-items:center;flex:none}
+.msgs{padding:12px 10px 14px;display:flex;flex-direction:column;gap:8px;min-height:420px;color:#111;font-size:15px;line-height:1.4}
+.b{max-width:86%;padding:8px 10px 6px;border-radius:12px;box-shadow:0 1px 0 rgba(0,0,0,.08);background:#fff}
+.b.eu{align-self:flex-end;background:var(--zap)}
+.b small{display:block;text-align:right;color:#667;font-size:11.5px;margin-top:2px}
+.audio{display:flex;align-items:center;gap:8px;min-width:190px}
+.audio i{flex:1;height:4px;border-radius:2px;background:linear-gradient(90deg,#1FA855 35%,#B9C9BE 35%)}
+.botoes{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.botoes span{background:#fff;border-radius:8px;text-align:center;color:#0A7CFF;font-weight:600;padding:7px;font-size:14.5px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.msgs .b,.msgs .botoes{opacity:1;transform:none;transition:opacity .4s,transform .4s}
+.anima .msgs .esconde{opacity:0;transform:translateY(8px)}
+@media (prefers-reduced-motion:reduce){.anima .msgs .esconde{opacity:1;transform:none}}
 
-/* 3. como funciona */
-.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px;list-style:none;counter-reset:p}
-.passos>li{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:26px;counter-increment:p}
-.passos>li::before{content:counter(p);display:block;width:40px;height:40px;border-radius:12px;background:var(--mint);color:#04332C;font:800 20px/40px var(--display);text-align:center;margin-bottom:16px}
-.passos h3{font-size:22px;color:var(--deep);margin-bottom:8px}
-.passos p,.passos li li{font-size:16.5px;color:#34474A}
-.passos ul{margin:10px 0 0 18px;display:grid;gap:4px}
-.niveis{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.niveis span{font-size:13.5px;font-weight:800;padding:4px 10px;border-radius:999px}
-.n1{background:#DDF5EF;color:#0B5D55}.n2{background:#FFF1C9;color:#6B4D00}.n3{background:#EEF2F2;color:#3B4B4D}
-@media (max-width:860px){.passos{grid-template-columns:1fr}}
+/* o que ele faz, por tipo de negócio */
+.tipos{display:grid;gap:22px;margin-top:40px}
+.tipo{display:grid;grid-template-columns:260px 1fr;gap:28px;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:28px}
+.tipo .q h3{margin-bottom:8px}
+.tipo .q p{color:var(--muted);font-size:16.5px}
+.tipo ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px 26px}
+.tipo li{padding-left:30px;position:relative;font-size:17px}
+.tipo li::before{content:"✓";position:absolute;left:0;top:1px;width:21px;height:21px;border-radius:50%;background:var(--mint-soft);color:var(--mint-ink);font-weight:800;font-size:13px;display:grid;place-items:center}
+.tipo li b{display:block}
+.tipo li span{color:var(--muted);font-size:15.5px}
+.tipo.beleza{border-top:6px solid var(--sol)}.tipo.comida{border-top:6px solid var(--tomate)}.tipo.todos{border-top:6px solid var(--mint)}
+@media (max-width:820px){.tipo{grid-template-columns:1fr;padding:22px}.tipo ul{grid-template-columns:1fr}}
 
-/* 4. quem está por trás */
-.quem{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:start;margin-top:8px}
-.quem>*{min-width:0}
-.quem .texto p{font-size:18.5px;color:#25393B;margin-top:16px}
-.comp{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:24px;list-style:none;display:grid;gap:14px}
-.comp li{display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:16.5px;color:#2E4245}
-.comp li span{font-size:22px;line-height:1.2}
-.comp b{display:block;color:var(--deep);font-family:var(--display);font-size:17.5px}
-.casos{margin-top:22px;border:2px dashed var(--line);border-radius:18px;padding:18px 20px;font-size:16px;color:var(--muted)}
-.casos b{color:var(--ink)}
-@media (max-width:860px){.quem{grid-template-columns:1fr}}
+/* passos */
+.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px;counter-reset:p}
+.passo{counter-increment:p}
+.passo::before{content:counter(p);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--deep);color:var(--sol);font-family:var(--display);font-weight:800;font-size:22px;margin-bottom:14px}
+.passo h3{font-size:22px;margin-bottom:6px}
+.passo p{color:var(--muted);font-size:17px}
+@media (max-width:820px){.passos{grid-template-columns:1fr}}
 
-/* 5. planos */
-.toggle{display:inline-flex;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:24px}
-.toggle button{border:0;background:none;padding:10px 18px;border-radius:10px;font-weight:700;font-size:16px;cursor:pointer}
-.toggle button[aria-pressed=true]{background:var(--deep);color:#fff}
-.toggle small{color:var(--mint-ink);font-weight:800}
-.toggle button[aria-pressed=true] small{color:var(--sol)}
-.tab{margin-top:24px;background:var(--paper);border:1px solid var(--line);border-radius:22px;overflow:hidden}
-table.mat{width:100%;border-collapse:collapse;font-size:16px;table-layout:fixed}
-.mat col.f{width:40%}
-.mat th,.mat td{padding:12px 12px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
-.mat td:first-child,.mat th:first-child{text-align:left}
-.mat thead th{vertical-align:top;padding-top:20px;padding-bottom:16px}
-.mat thead th.top{background:var(--deep);color:#fff}
-.mat .nome{display:block;font-family:var(--display);font-weight:800;font-size:21px;line-height:1.1}
-.mat .preco{display:block;font-family:var(--display);font-weight:800;font-size:clamp(24px,2.6vw,34px);margin-top:10px;line-height:1;white-space:nowrap}
-.mat .preco small{font-size:14px;font-weight:600;opacity:.75}
-.mat .dia{display:block;font-size:14px;font-weight:700;color:var(--mint-ink);margin-top:6px}
-.mat .top .dia{color:var(--sol)}
-.mat .s{color:var(--mint-ink);font-weight:800;font-size:19px}
-.mat .n{color:#A9B6B8}
-.mat tbody td.top{background:#F2FBF8}
-.mat tfoot td{border-bottom:0;padding:16px 10px}
-.mat tfoot .btn{width:100%;font-size:15.5px;padding:13px 10px}
-.fita{display:inline-block;background:var(--sol);color:#2A1F00;font-family:var(--body);font-weight:800;font-size:12.5px;padding:3px 9px;border-radius:7px;margin-bottom:8px}
-.garantia{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px;font-size:16px;font-weight:600;color:#2E4245}
-.vagas{margin-top:14px;background:var(--sol-soft);border:1px solid #F1DC8F;border-radius:18px;padding:16px 18px;font-size:16.5px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
-.vagas .cont{font-family:var(--display);font-weight:800;font-size:22px;color:#6B4E00}
-.curto{display:none}
-@media (max-width:400px){.bar .curto{display:inline}.bar .longo{display:none}}
-@media (max-width:345px){.logo{font-size:14.5px;gap:6px}.logo svg{width:22px;height:22px}.bar .btn{font-size:13px;padding:8px 9px}}
-@media (max-width:640px){
-  table.mat{font-size:14px}.mat col.f{width:31%}
-  .mat th,.mat td{padding:10px 5px}
-  .mat .nome{font-size:15px}.mat .dia{font-size:11.5px;line-height:1.25}
-  .mat .preco{font-size:17px;white-space:normal}
-  .mat .preco small{display:block;margin-top:3px;font-size:12px}
-  .mat .fita{font-size:11px;padding:2px 6px}
-  .mat tfoot td{padding:12px 4px}
-  .mat tfoot .btn{font-size:14px;padding:11px 4px;border-radius:11px}
-  .curto{display:inline}.longo{display:none}
-}
+/* conta */
+.conta{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;margin-top:36px}
+.lista-conta{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:8px 22px}
+.lista-conta div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--line);font-size:17px}
+.lista-conta div:first-child{border-top:0}
+.lista-conta b{white-space:nowrap}
+.lista-conta .riscado b{text-decoration:line-through;color:var(--muted);font-weight:600}
+.lista-conta .nosso{font-family:var(--display);font-size:22px;font-weight:800}
+.lista-conta .nosso b{color:var(--mint-ink)}
+@media (max-width:820px){.conta{grid-template-columns:1fr}}
 
-/* 6. dúvidas e formulário */
-.fim{background:var(--deep);color:#EAF6F4}
-.fim .wrap{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
-.fim .wrap>*{min-width:0}
-.fim h2{color:#fff}
-.faq{margin-top:26px;display:grid;gap:10px}
-.faq details{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:15px 18px}
-.faq summary{cursor:pointer;font-weight:700;font-size:17.5px;list-style:none;display:flex;justify-content:space-between;gap:12px;color:#fff}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";font-weight:800;color:var(--mint);font-size:22px;line-height:1}
-.faq details[open] summary::after{content:"–"}
-.faq p{margin-top:10px;font-size:16.5px;color:#CFE6E2}
-.faq a{color:#fff}
-form.f{background:var(--paper);color:var(--ink);border-radius:24px;padding:26px;display:grid;gap:14px;position:sticky;top:84px}
-form.f h3{font-size:25px;color:var(--deep)}
-form.f label{display:grid;gap:6px;font-weight:600;font-size:15.5px}
-form.f input,form.f select{width:100%;min-width:0;font:inherit;font-size:17px;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
-form.f fieldset{border:0;display:grid;gap:8px}
-form.f legend{font-weight:600;font-size:15.5px;margin-bottom:6px}
-form.f .opc{display:flex;gap:10px;flex-wrap:wrap}
-form.f .opc label{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:600;cursor:pointer}
-form.f .opc input{width:auto;accent-color:var(--mint-ink)}
-form.f .btn{width:100%}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.plano-escolhido{display:none;background:var(--sol-soft);border-radius:12px;padding:10px 12px;font-size:15.5px;font-weight:600}
-.erro{display:none;background:var(--tomate-soft);color:#B5301B;border-radius:10px;padding:10px 12px;font-size:15px}
-.erro a{color:#B5301B;font-weight:700}
-.recebido{background:var(--mint-soft);color:var(--deep);border-radius:24px;padding:26px}
-.recebido h3{font-size:26px;margin-bottom:8px}
-@media (max-width:900px){.fim .wrap{grid-template-columns:1fr}form.f{position:static}}
+/* preço */
+.preco{background:var(--deep);color:#fff;border-radius:28px;padding:44px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;margin-top:36px}
+.preco .valor{font-family:var(--display);font-weight:800;font-size:clamp(56px,8vw,84px);line-height:1;letter-spacing:-.03em}
+.preco .valor small{font-size:24px;letter-spacing:0;color:#9FD3CB}
+.preco .dia{color:var(--sol);font-weight:700;margin-top:8px}
+.preco ul{list-style:none;display:grid;gap:9px;color:#E2F3F0;font-size:17px}
+.preco li::before{content:"✓  ";color:var(--mint);font-weight:800}
+.preco .acoes{display:flex;flex-direction:column;gap:12px;margin-top:26px;max-width:380px}
+.preco .btn.claro{color:#fff;border-color:rgba(255,255,255,.3)}
+@media (max-width:860px){.preco{grid-template-columns:1fr;padding:28px}}
 
-/* barra fixa no celular */
-.fixa{display:none}
-@media (max-width:700px){
-  .fixa{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(14,59,60,.97);padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:10px;align-items:center;transform:translateY(110%);transition:transform .25s;visibility:hidden}
-  .fixa.mostra{transform:none;visibility:visible}
-  .fixa span{color:#DDF1EE;font-size:14px;font-weight:600;line-height:1.25;flex:1}
-  .fixa .btn{font-size:15px;padding:11px 14px;box-shadow:0 3px 0 #C99A00;white-space:nowrap}
-  body{padding-bottom:72px}
-}
-.zap{position:fixed;right:20px;bottom:20px;z-index:41;width:58px;height:58px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);text-decoration:none}
-.zap svg{width:32px;height:32px}
-@media (max-width:700px){.zap{bottom:84px;right:14px;width:52px;height:52px;transform:scale(0);transition:transform .2s}.zap.mostra{transform:none}}
+/* perguntas */
+.perguntas{margin-top:30px;max-width:820px}
+details{background:var(--paper);border:1px solid var(--line);border-radius:16px;margin-top:10px}
+summary{cursor:pointer;padding:18px 22px;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font-family:var(--display);font-size:24px;line-height:1;color:var(--mint-ink)}
+details[open] summary::after{content:"−"}
+details p{padding:0 22px 18px;color:var(--muted)}
 
-footer{background:#082829;color:#A9CDC8;padding:44px 0 34px;font-size:15px}
-footer .cols{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:28px}
-footer h4{font-family:var(--display);color:#fff;font-size:17px;margin-bottom:10px}
+.fim{background:var(--sol-soft);text-align:center}
+.fim h2{margin:0 auto}.fim p{margin:14px auto 0}
+
+footer{background:#0A2C2D;color:#B9D9D4;padding:48px 0 30px;font-size:15.5px}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:28px}
+footer h4{color:#fff;font-family:var(--display);font-size:17px;margin-bottom:10px}
 footer ul{list-style:none;display:grid;gap:6px}
-footer a{color:#DDF1EE}
-footer .legal{margin-top:30px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);font-size:14px}
+footer a{color:#B9D9D4}
+footer .legal{margin-top:30px;font-size:13.5px;color:#89AFA9}
 @media (max-width:760px){footer .cols{grid-template-columns:1fr}}
+
+/* botão fixo no celular */
+.fixa{position:fixed;left:12px;right:12px;bottom:12px;z-index:40;display:none}
+.fixa .btn{width:100%}
+@media (max-width:760px){.fixa.mostra{display:block}}
 </style>
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Micro no Controle","url":"https://micronocontrole.com/","logo":"https://micronocontrole.com/img/favicon.svg","email":"contato@micronocontrole.com","telephone":"+55-61-98225-4407","sameAs":["https://www.instagram.com/solucoesmicronocontrole/"]},
-{"@context":"https://schema.org","@type":"Service","name":"Conferência de maquininha, iFood e banco","serviceType":"Conferência de recebimentos para pequenos negócios","provider":{"@type":"Organization","name":"Micro no Controle"},"areaServed":"BR","url":"https://micronocontrole.com/",
-"offers":[{"@type":"Offer","name":"Primeira conferência","price":"0","priceCurrency":"BRL"},
-{"@type":"Offer","name":"Essencial (mensal)","price":"29.99","priceCurrency":"BRL","priceSpecification":{"@type":"UnitPriceSpecification","price":"29.99","priceCurrency":"BRL","billingDuration":"P1M","unitText":"mês"}},
-{"@type":"Offer","name":"Essencial (anual)","price":"299.90","priceCurrency":"BRL","priceSpecification":{"@type":"UnitPriceSpecification","price":"299.90","priceCurrency":"BRL","billingDuration":"P1Y","unitText":"ano"}},
-{"@type":"Offer","name":"Completo (mensal)","price":"49.90","priceCurrency":"BRL","priceSpecification":{"@type":"UnitPriceSpecification","price":"49.90","priceCurrency":"BRL","billingDuration":"P1M","unitText":"mês"}},
-{"@type":"Offer","name":"Completo (anual)","price":"499.00","priceCurrency":"BRL","priceSpecification":{"@type":"UnitPriceSpecification","price":"499.00","priceCurrency":"BRL","billingDuration":"P1Y","unitText":"ano"}}]},
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"Preciso passar a senha do banco?","acceptedAnswer":{"@type":"Answer","text":"Nunca. Você mesmo baixa os arquivos no celular. Não pedimos senha de banco, de maquininha nem do iFood."}},
-{"@type":"Question","name":"Quais arquivos eu mando?","acceptedAnswer":{"@type":"Answer","text":"As vendas do mês da maquininha, o relatório financeiro do iFood e o extrato do banco do mesmo mês, em Excel, CSV, OFX ou PDF. Não usa iFood? Manda só os outros dois. Se preferir, confira sozinho no navegador: o arquivo não sai do seu celular."}},
-{"@type":"Question","name":"Vocês substituem o meu contador?","acceptedAnswer":{"@type":"Answer","text":"Não. O contador cuida de impostos, declarações e folha. A gente cuida do caixa: o que entrou, o que ficou para trás e o que vence. Para o DAS e a declaração anual do MEI, use o app MEI oficial da Receita Federal."}},
-{"@type":"Question","name":"Como eu pago e como cancelo?","acceptedAnswer":{"@type":"Answer","text":"Pela Hotmart, no Pix, cartão ou boleto, por mês ou por ano. Cancele quando quiser, sem multa. Desistiu em até 7 dias da primeira compra? Devolvemos o valor."}},
-{"@type":"Question","name":"Meus dados ficam seguros?","acceptedAnswer":{"@type":"Answer","text":"Usamos os arquivos só para a conferência, seguindo a LGPD, e não vendemos dados. Os arquivos chegam pelo WhatsApp (da Meta) e passam por Google, Cloudflare, Hotmart e Supabase, todos listados na política. Na conferência grátis, apagamos tudo em até 30 dias depois do relatório."}},
-{"@type":"Question","name":"Vocês usam inteligência artificial?","acceptedAnswer":{"@type":"Answer","text":"Só para escrever textos, como a mensagem de cobrança. As contas de dinheiro seguem regras fixas e são revisadas, e nada é enviado ou publicado sem a sua aprovação."}},
-{"@type":"Question","name":"E se a conferência não achar nada?","acceptedAnswer":{"@type":"Answer","text":"Ótimo: o seu caixa está em dia, e você não paga nada por isso."}}]}]</script>
-<script src="assets/origem.js"></script>
-<script src="assets/lead.js"></script>
 </head>
 <body>
-
 <header class="bar">
   <div class="wrap">
     <a class="logo" href="/" aria-label="Micro no Controle, início">
@@ -238,10 +157,10 @@ footer .legal{margin-top:30px;padding-top:18px;border-top:1px solid rgba(255,255
       Micro no Controle
     </a>
     <nav class="nav" aria-label="Principal">
+      <a class="l" href="#faz">O que ele faz</a>
       <a class="l" href="#como">Como funciona</a>
-      <a class="l" href="#planos">Planos</a>
-      <a class="l" href="ferramentas/">Ferramentas grátis</a>
-      <a class="btn" href="#conferencia" data-cta="topo"><span class="longo">Conferência grátis</span><span class="curto">Conferir grátis</span></a>
+      <a class="l" href="#preco">Preço</a>
+      <a class="btn zap" href="https://wa.me/5561982254407?text=Oi%2C%20quero%20testar%20o%20Micro%20no%20Controle" data-cta="topo">Testar grátis</a>
     </nav>
   </div>
 </header>
@@ -250,242 +169,193 @@ footer .legal{margin-top:30px;padding-top:18px;border-top:1px solid rgba(255,255
 <section class="hero" aria-labelledby="titulo">
   <div class="wrap">
     <div>
-      <span class="selo">Para lanchonete, restaurante e delivery</span>
-      <h1 id="titulo">A maquininha e o iFood pagaram tudo? A gente confere grátis.</h1>
-      <span class="giro" aria-hidden="true">O que mais some: <b id="giro">repasse da maquininha que não caiu</b></span>
-      <p class="lead">No meio de centenas de vendas, ninguém vê o repasse que não caiu. Você manda 3 arquivos que baixa no celular e recebe o que faltou, com data, valor e o texto pronto para cobrar.</p>
-      <a class="btn" href="#conferencia" data-cta="hero">Quero a conferência grátis</a>
-      <br><span class="so">Prefere fazer sozinho? <a href="conferir/">Confira no navegador, sem enviar nada</a></span>
-      <ul class="garantias"><li>Sem senha</li><li>Sem cartão</li><li>Relatório em até 2 dias úteis</li></ul>
+      <h1 id="titulo">Um funcionário no seu WhatsApp por <em>R$ 29,90</em>.</h1>
+      <p class="sub">Manda um áudio do jeito que você fala. Ele anota o caixa, lê seus boletos, cobra o fiado com Pix, marca horário e recebe pedido pela mesa. Para MEI e pequeno negócio.</p>
+      <div class="acoes">
+        <a class="btn zap" href="https://wa.me/5561982254407?text=Oi%2C%20quero%20testar%20o%20Micro%20no%20Controle" data-cta="hero">Testar 7 dias grátis no WhatsApp</a>
+      </div>
+      <p class="garantia">Sem baixar app, sem senha, sem cartão para testar. Funciona com qualquer banco e qualquer maquininha.</p>
     </div>
-    <div class="slot" id="exemplo" aria-label="Exemplo fictício de relatório de conferência">
-      <div class="receipt">
-        <div class="faixa-ex">EXEMPLO FICTÍCIO</div>
-        <div class="corpo">
-          <div class="c"><b>CONFERÊNCIA DE OUTUBRO</b><br>Lanchonete fictícia</div>
-          <hr>
-          <div class="row"><span>Vendas no cartão e Pix</span><span>30.258,32</span></div>
-          <div class="row"><span>Vendas no iFood</span><span>15.575,26</span></div>
-          <hr>
-          <div class="row"><span>Repasse de 08/10 não caiu</span><span class="neg">−951,01</span><small class="ok">✓ Confirmada</small></div>
-          <div class="row"><span>Repasse de 21/10 não caiu</span><span class="neg">−1.052,12</span><small class="ok">✓ Confirmada</small></div>
-          <div class="row"><span>iFood pagou a menos</span><span class="neg">−86,40</span><small class="ok">✓ Confirmada</small></div>
-          <div class="sub-t"><span>Pronto para cobrar</span><span>2.089,53</span></div>
-          <div class="row"><span>Taxa acima do contrato</span><span class="neg">−43,14</span><small class="ver">? A verificar: depende da taxa do seu contrato</small></div>
-          <div class="tot"><span>Total que ficou para trás</span><span>R$ 2.132,67</span></div>
-          <div class="note">Números fictícios, só para mostrar como o relatório chega.</div>
+    <div class="cel" aria-label="Exemplo de conversa com o assistente">
+      <div class="tela">
+        <div class="cab"><span class="av" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10.5" fill="none" stroke="#fff" stroke-width="3"/><circle cx="13" cy="13" r="4" fill="#FFCF3A"/></svg></span><div><b>Micro no Controle</b><small>assistente do seu negócio</small></div></div>
+        <div class="msgs" id="msgs">
+          <div class="b eu"><div class="audio">🎤 <i></i> 0:06</div><small>18:42</small></div>
+          <div class="b">Anotei assim:<br>💰 Venda: 3 cortes R$ 120,00 no Pix<br>🧾 Gasto: Gás R$ 80,00<br><br>Está certo?<small>18:42</small></div>
+          <div class="botoes"><span>✅ Está certo</span><span>✏️ Corrigir</span></div>
+          <div class="b eu">📄 boleto-distribuidora.pdf<small>18:43</small></div>
+          <div class="b">📅 Conta a pagar: Distribuidora R$ 187,45 🟡 vence em 3 dias<br>🔎 Conferi pelos números do boleto. 📁 Guardei o arquivo.<small>18:43</small></div>
+          <div class="b">☀️ Pedro não volta há 36 dias (costumava vir a cada 20). Quer chamar ele de volta?<small>18:43</small></div>
+          <div class="botoes"><span>📲 Chamar Pedro</span></div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="sec" id="como" aria-labelledby="t-como">
+<section class="sec" id="faz" aria-labelledby="t-faz">
   <div class="wrap">
-    <h2 id="t-como">Você gasta 15 minutos. O resto é com a gente.</h2>
-    <ol class="passos">
-      <li>
-        <h3>Baixe 3 arquivos no celular</h3>
+    <h2 id="t-faz">Tudo o que um pequeno negócio precisa, numa conversa só.</h2>
+    <p class="sub">Você não aprende sistema nenhum. Fala ou manda foto, e ele faz o resto e te avisa do que importa.</p>
+    <div class="tipos">
+      <article class="tipo todos">
+        <div class="q"><h3>Para qualquer negócio</h3><p>Comércio, serviço, revenda, delivery: o caixa e as contas em ordem sem planilha.</p></div>
         <ul>
-          <li>Vendas do mês, no app da maquininha</li>
-          <li>Relatório financeiro do iFood (não usa? pule)</li>
-          <li>Extrato do banco do mesmo mês</li>
+          <li><b>Caixa por áudio</b><span>"vendi 80 no pix, gastei 30 de gás"</span></li>
+          <li><b>Boleto por foto ou PDF</b><span>lê, confere os números e avisa antes de vencer</span></li>
+          <li><b>Comprovantes guardados</b><span>"me manda o boleto da luz" e ele devolve</span></li>
+          <li><b>Extrato do banco conferido</b><span>marca o que já foi pago e acha o que você esqueceu</span></li>
+          <li><b>Fiado com Pix</b><span>quem deve, há quanto tempo, e a cobrança pronta com o Pix do valor</span></li>
+          <li><b>Painel do mês</b><span>quanto sobrou, para onde foi o dinheiro e a planilha para baixar</span></li>
         </ul>
-        <p style="margin-top:10px">Excel, CSV, OFX ou PDF. A gente te mostra onde fica cada um.</p>
-      </li>
-      <li>
-        <h3>Receba o relatório</h3>
-        <p>Em até 2 dias úteis. Cada diferença vem marcada pelo grau de certeza, para você não cobrar o que não deve.</p>
-        <div class="niveis"><span class="n1">Confirmada</span><span class="n2">Provável</span><span class="n3">Estimativa</span></div>
-      </li>
-      <li>
-        <h3>Cobre com o texto pronto</h3>
-        <p>Data, valor e a mensagem para mandar à maquininha ou ao iFood. Quem cobra é você: apontamos a diferença, mas não garantimos que o valor volte.</p>
-      </li>
-    </ol>
-  </div>
-</section>
-
-<section class="sec" id="quem" style="padding-top:8px" aria-labelledby="t-quem">
-  <div class="wrap quem">
-    <div class="texto">
-      <h2 id="t-quem">Feito por quem confere caixa de restaurante todo dia</h2>
-      <p>O Micro no Controle nasceu dentro da rotina de restaurante: fechar o caixa, conferir cartão por cartão e bater o iFood com o extrato. É a tarefa que quase todo dono deixa para depois, e é ali que o dinheiro some.</p>
-      <p>Somos uma operação pequena e de perto. Cada conferência passa por regras automáticas e é revisada por uma pessoa antes de chegar ao seu WhatsApp.</p>
-      <div class="casos"><b>Primeiros resultados:</b> estamos fazendo as primeiras conferências agora. Com autorização e sem nomes, os resultados reais vão aparecer aqui.</div>
+      </article>
+      <article class="tipo beleza">
+        <div class="q"><h3>Barbearia, salão, manicure</h3><p>Agenda que se enche sozinha e cliente que volta.</p></div>
+        <ul>
+          <li><b>Link de agendamento</b><span>o cliente marca sozinho, ninguém marca em cima de outro</span></li>
+          <li><b>Confirmar ou recusar no WhatsApp</b><span>um toque, e a mensagem para o cliente já sai pronta</span></li>
+          <li><b>Sinal no Pix</b><span>menos falta: a confirmação vai com o Pix do sinal</span></li>
+          <li><b>Cliente sumido</b><span>avisa quem passou do tempo de voltar e escreve o convite</span></li>
+          <li><b>Avaliação no Google</b><span>depois de cada atendimento, o pedido pronto para enviar</span></li>
+          <li><b>Tabela de preços por foto</b><span>manda a foto e os serviços entram na agenda</span></li>
+        </ul>
+      </article>
+      <article class="tipo comida">
+        <div class="q"><h3>Lanchonete, restaurante, distribuidora</h3><p>O cardápio digital e o pedido na mesa, sem taxa por pedido.</p></div>
+        <ul>
+          <li><b>Cardápio digital</b><span>manda a foto do cardápio e o link fica pronto</span></li>
+          <li><b>QR code em cada mesa</b><span>o cliente pede pelo celular, sem atendente</span></li>
+          <li><b>Painel da cozinha</b><span>pedido com mesa e observação, com aviso sonoro</span></li>
+          <li><b>Pedido de entrega no seu WhatsApp</b><span>com total, endereço e o Pix copia e cola</span></li>
+          <li><b>Venda no caixa com um toque</b><span>"Anotar venda" e o pedido entra nas contas do dia</span></li>
+          <li><b>Abrir e fechar pedidos</b><span>"fechar cardápio" quando acabar o expediente</span></li>
+        </ul>
+      </article>
     </div>
-    <ul class="comp" aria-label="Nossos compromissos">
-      <li><span aria-hidden="true">🔒</span><div><b>Nunca pedimos senha</b>Nem do banco, nem da maquininha, nem do iFood.</div></li>
-      <li><span aria-hidden="true">🗑️</span><div><b>Apagamos os arquivos</b>Na conferência grátis, em até 30 dias depois do relatório.</div></li>
-      <li><span aria-hidden="true">🧮</span><div><b>Conta de dinheiro é regra, não chute</b>A inteligência artificial só escreve textos. Os valores seguem regras fixas.</div></li>
-      <li><span aria-hidden="true">✋</span><div><b>Nada sai sem você aprovar</b>Nenhuma mensagem é enviada em seu nome.</div></li>
-    </ul>
   </div>
 </section>
 
-<section class="sec" id="planos" style="padding-top:8px" aria-labelledby="t-planos">
+<section class="sec" id="como" style="padding-top:8px" aria-labelledby="t-como">
   <div class="wrap">
-    <h2 id="t-planos">Comece grátis. Assine se valer a pena.</h2>
-    <p class="sub">A primeira conferência é grátis em qualquer plano.</p>
-    <div class="toggle" role="group" aria-label="Forma de pagamento">
-      <button type="button" data-ciclo="mes" aria-pressed="true">Mensal</button>
-      <button type="button" data-ciclo="ano" aria-pressed="false">Anual <small>2 meses grátis</small></button>
+    <h2 id="t-como">Começa em um minuto.</h2>
+    <div class="passos">
+      <div class="passo"><h3>Chame no WhatsApp</h3><p>Toque em "Testar grátis". Abre a conversa com o assistente. São 7 dias para usar tudo, sem cartão.</p></div>
+      <div class="passo"><h3>Fale do seu jeito</h3><p>Áudio, texto, foto do boleto ou do cardápio. Ele mostra o que entendeu e pergunta "Está certo?" antes de guardar.</p></div>
+      <div class="passo"><h3>Ele trabalha sozinho</h3><p>Todo dia te mostra o que pede atenção: conta vencendo, fiado parado, cliente sumido. Você só toca no botão.</p></div>
     </div>
-    <div class="tab">
-      <table class="mat">
-        <caption class="hp">Comparação dos planos</caption>
-        <colgroup><col class="f"><col><col><col></colgroup>
-        <thead>
-          <tr>
-            <th scope="col"><span class="hp">Recurso</span></th>
-            <th scope="col"><span class="nome">Grátis</span><span class="preco">R$ 0</span><span class="dia">&nbsp;</span></th>
-            <th scope="col" data-p="essencial"><span class="nome">Essencial</span><span class="preco" data-mes="R$ 29,99|/mês" data-ano="R$ 299,90|/ano">R$ 29,99 <small>/mês</small></span><span class="dia" data-mes="cerca de R$ 1 por dia" data-ano="R$ 0,82 por dia">cerca de R$ 1 por dia</span></th>
-            <th scope="col" class="top" data-p="completo"><span class="fita">Fundador</span><span class="nome">Completo</span><span class="preco" data-mes="R$ 49,90|/mês" data-ano="R$ 499|/ano">R$ 49,90 <small>/mês</small></span><span class="dia" data-mes="R$ 1,66 por dia" data-ano="R$ 1,37 por dia">R$ 1,66 por dia</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>Primeira conferência completa</td><td><span class="s" aria-label="Sim">✓</span></td><td><span class="s" aria-label="Sim">✓</span></td><td class="top"><span class="s" aria-label="Sim">✓</span></td></tr>
-          <tr><td>App: vendas, fiado com Pix, contas e agenda</td><td><span class="s" aria-label="Sim">✓</span></td><td><span class="s" aria-label="Sim">✓</span></td><td class="top"><span class="s" aria-label="Sim">✓</span></td></tr>
-          <tr><td>Conferência no navegador e planilhas</td><td><span class="s" aria-label="Sim">✓</span></td><td><span class="s" aria-label="Sim">✓</span></td><td class="top"><span class="s" aria-label="Sim">✓</span></td></tr>
-          <tr><td>Conferência todo mês: maquininha, iFood e banco</td><td><span class="n" aria-label="Não">—</span></td><td><span class="s" aria-label="Sim">✓</span></td><td class="top"><span class="s" aria-label="Sim">✓</span></td></tr>
-          <tr><td>Texto pronto para cobrar cada diferença</td><td><span class="n" aria-label="Não">—</span></td><td><span class="s" aria-label="Sim">✓</span></td><td class="top"><span class="s" aria-label="Sim">✓</span></td></tr>
-          <tr><td>Alertas de vencimento, limite do MEI e DAS</td><td><span class="n" aria-label="Não">—</span></td><td><span class="s" aria-label="Sim">✓</span></td><td class="top"><span class="s" aria-label="Sim">✓</span></td></tr>
-          <tr><td>Relatório revisado por uma pessoa</td><td><span class="n" aria-label="Não">—</span></td><td><span class="n" aria-label="Não">—</span></td><td class="top"><span class="s" aria-label="Sim">✓</span></td></tr>
-          <tr><td>Atendimento e ajuda para cobrar no WhatsApp</td><td><span class="n" aria-label="Não">—</span></td><td><span class="n" aria-label="Não">—</span></td><td class="top"><span class="s" aria-label="Sim">✓</span></td></tr>
-          <tr><td>1 arte de promoção por mês, feita com as suas vendas</td><td><span class="n" aria-label="Não">—</span></td><td><span class="n" aria-label="Não">—</span></td><td class="top"><span class="s" aria-label="Sim">✓</span></td></tr>
-          <tr><td>Respostas prontas para as avaliações do Google</td><td><span class="n" aria-label="Não">—</span></td><td><span class="n" aria-label="Não">—</span></td><td class="top"><span class="s" aria-label="Sim">✓</span></td></tr>
-        </tbody>
-        <tfoot>
-          <tr>
-            <td><span class="hp">Assinar</span></td>
-            <td><a class="btn escuro" href="app/"><span class="longo">Abrir o app</span><span class="curto">App</span></a></td>
-            <td><a class="btn escuro" data-p="essencial" href="https://pay.hotmart.com/B108619350I?off=k9v7dqdz"><span class="longo">Assinar o Essencial</span><span class="curto">Assinar</span></a></td>
-            <td class="top"><a class="btn" data-p="completo" href="https://pay.hotmart.com/V108619812C?off=ov4r6qln"><span class="longo">Assinar o Completo</span><span class="curto">Assinar</span></a></td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-    <div class="garantia"><span>🛡️ 7 dias para desistir, com o dinheiro de volta</span><span>💳 Pix, cartão ou boleto pela Hotmart</span><span>↩️ Cancele quando quiser, sem multa</span></div>
-    <div class="vagas"><span>Preço de fundador para as 30 primeiras assinaturas, até 31/12/2026:</span><span class="cont">30 de 30 vagas livres</span><span class="fine">Atualizado em 24/11/2026. Quem entra mantém o preço enquanto continuar assinando.</span></div>
   </div>
 </section>
 
-<section class="sec fim" id="conferencia" aria-labelledby="t-fim">
+<section class="sec" style="padding-top:8px" aria-labelledby="t-conta">
   <div class="wrap">
-    <div>
-      <h2 id="t-fim">Perguntas antes de mandar os arquivos</h2>
-      <div class="faq">
-        <details><summary>Preciso passar a senha do banco?</summary><p>Nunca. Você mesmo baixa os arquivos no celular. Não pedimos senha de banco, de maquininha nem do iFood.</p></details>
-        <details><summary>Quais arquivos eu mando?</summary><p>As vendas do mês da maquininha, o relatório financeiro do iFood e o extrato do banco do mesmo mês, em Excel, CSV, OFX ou PDF. Não usa iFood? Manda só os outros dois. Se preferir, <a href="conferir/">confira sozinho no navegador</a>: o arquivo não sai do seu celular.</p></details>
-        <details><summary>Vocês substituem o meu contador?</summary><p>Não. O contador cuida de impostos, declarações e folha. A gente cuida do caixa: o que entrou, o que ficou para trás e o que vence. Para o DAS e a declaração anual do MEI, use o app MEI oficial da Receita Federal.</p></details>
-        <details><summary>Como eu pago e como cancelo?</summary><p>Pela Hotmart, no Pix, cartão ou boleto, por mês ou por ano. Cancele quando quiser, sem multa. Desistiu em até 7 dias da primeira compra? Devolvemos o valor.</p></details>
-        <details><summary>Meus dados ficam seguros?</summary><p>Usamos os arquivos só para a conferência, seguindo a LGPD, e não vendemos dados. Os arquivos chegam pelo WhatsApp (da Meta) e passam por Google, Cloudflare, Hotmart e Supabase, todos listados na <a href="privacidade/">política de privacidade</a>. Na conferência grátis, apagamos tudo em até 30 dias depois do relatório.</p></details>
-        <details><summary>Vocês usam inteligência artificial?</summary><p>Só para escrever textos, como a mensagem de cobrança. As contas de dinheiro seguem regras fixas e são revisadas, e nada é enviado ou publicado sem a sua aprovação.</p></details>
-        <details><summary>E se a conferência não achar nada?</summary><p>Ótimo: o seu caixa está em dia, e você não paga nada por isso.</p></details>
+    <h2 id="t-conta">Uma ferramenta no lugar de várias.</h2>
+    <div class="conta">
+      <p class="sub" style="margin-top:0">Agenda online, cardápio digital e controle financeiro costumam ser assinaturas separadas, cada uma com seu app e sua senha. Aqui é tudo no WhatsApp que você já usa.</p>
+      <div class="lista-conta">
+        <div class="riscado"><span>Sistema de agenda para salão ou barbearia</span><b>R$ 30 a 110/mês</b></div>
+        <div class="riscado"><span>Cardápio digital com pedido</span><b>pago à parte</b></div>
+        <div class="riscado"><span>Controle financeiro e contas a pagar</span><b>pago à parte</b></div>
+        <div class="nosso"><span>Micro no Controle, tudo junto</span><b>R$ 29,90/mês</b></div>
       </div>
     </div>
-    <div>
-      <form class="f" id="form-conf" novalidate>
-        <h3>Peça a sua conferência grátis</h3>
-        <div class="plano-escolhido" id="planoEscolhido"></div>
-        <label>Seu nome<input name="nome" autocomplete="name" required></label>
-        <label>WhatsApp com DDD<input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(61) 90000-0000" data-zap required></label>
-        <label>Qual a sua maquininha?
-          <select name="maq"><option value="">Escolha (opcional)</option><option>Stone ou Ton</option><option>Cielo</option><option>PagBank</option><option>Mercado Pago</option><option>InfinitePay</option><option>Rede</option><option>Getnet</option><option>SumUp</option><option>Sicredi ou Sicoob</option><option>Mais de uma</option><option>Outra</option></select>
-        </label>
-        <fieldset><legend>Vende pelo iFood?</legend>
-          <div class="opc"><label><input type="radio" name="ifood" value="sim" checked> Sim</label><label><input type="radio" name="ifood" value="nao"> Não tenho</label></div>
-        </fieldset>
-        <div class="hp" aria-hidden="true"><label>Não preencha<input name="site" tabindex="-1" autocomplete="off"></label></div>
-        <div class="erro" id="erro" role="alert"></div>
-        <button class="btn" type="submit">Quero minha conferência</button>
-        <p class="fine">A gente te chama no WhatsApp em até 1 dia útil com o passo a passo da sua maquininha. Ao enviar, você concorda em ser contatado. Veja a <a href="privacidade/">privacidade</a>.</p>
-      </form>
-      <div class="recebido" id="ok" hidden tabindex="-1">
-        <h3>Recebido!</h3>
-        <p>Vamos te chamar no WhatsApp em até 1 dia útil. Enquanto isso, já pode baixar as vendas do mês passado no app da maquininha.</p>
-        <p style="margin-top:10px">Quer adiantar? <a href="conferir/">Confira sozinho no navegador</a> ou baixe as <a href="planilhas/">planilhas grátis</a>.</p>
+  </div>
+</section>
+
+<section class="sec" id="preco" style="padding-top:8px" aria-labelledby="t-preco">
+  <div class="wrap">
+    <h2 id="t-preco">Um plano só. Tudo incluído.</h2>
+    <div class="preco">
+      <div>
+        <div class="valor">R$ 29,90 <small>/mês</small></div>
+        <p class="dia">Menos de R$ 1 por dia.</p>
+        <div class="acoes">
+          <a class="btn zap" href="https://wa.me/5561982254407?text=Oi%2C%20quero%20testar%20o%20Micro%20no%20Controle" data-cta="preco">Testar 7 dias grátis</a>
+          <a class="btn claro" href="/assinar" data-cta="assinar">Já quero assinar</a>
+        </div>
+        <p class="fine" style="color:#9FD3CB;margin-top:14px">Cancele quando quiser, pela Hotmart. Na assinatura, use o mesmo número do WhatsApp: o acesso é liberado sozinho.</p>
       </div>
+      <ul>
+        <li>Caixa por áudio, texto e foto</li>
+        <li>Boletos lidos, conferidos e guardados</li>
+        <li>Extrato do banco conferido</li>
+        <li>Fiado e cobrança com Pix</li>
+        <li>Agenda online com sinal no Pix</li>
+        <li>Cardápio digital, QR na mesa e painel da cozinha</li>
+        <li>Pedidos de avaliação no Google</li>
+        <li>Resumo do dia e painel do mês</li>
+        <li>Atendimento de gente de verdade quando precisar</li>
+      </ul>
     </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:8px" aria-labelledby="t-perg">
+  <div class="wrap">
+    <h2 id="t-perg">Perguntas de quem está começando</h2>
+    <div class="perguntas">
+      <details><summary>Preciso baixar algum aplicativo?</summary><p>Não. Tudo funciona no WhatsApp que você já usa. As páginas (agenda, cardápio, painel) abrem no navegador do celular, sem instalar nada.</p></details>
+      <details><summary>Funciona com o meu banco e a minha maquininha?</summary><p>Sim. Você conta as vendas por áudio ou manda o extrato do banco (OFX, Excel ou PDF) e ele confere. Não pedimos senha de banco, nunca.</p></details>
+      <details><summary>Meus clientes precisam fazer alguma coisa?</summary><p>Só abrir o link que você manda: a agenda para marcar horário ou o cardápio para pedir. Sem cadastro e sem baixar nada.</p></details>
+      <details><summary>E se ele entender errado?</summary><p>Ele sempre mostra o que entendeu e pergunta "Está certo?" antes de guardar. Um toque em "Corrigir" e você manda de novo.</p></details>
+      <details><summary>Ele emite nota fiscal?</summary><p>Ainda não. A emissão de nota de serviço está sendo preparada e vai entrar na mesma assinatura.</p></details>
+      <details><summary>Meus dados ficam seguros?</summary><p>Ficam num arquivo privado, só para você. Quer apagar tudo? Mande "apagar meus dados" e ele apaga. Não vendemos dados e o site não usa pixel de anúncios. Veja a <a href="/privacidade/">política de privacidade</a>.</p></details>
+      <details><summary>Como cancelo?</summary><p>Pela própria Hotmart, a qualquer momento, sem multa. O que você anotou continua lá para consultar.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="sec fim" aria-labelledby="t-fim">
+  <div class="wrap">
+    <h2 id="t-fim">Teste hoje. Em 7 dias você sabe se vale.</h2>
+    <p class="sub">Mande um "oi" e conte a primeira venda do dia por áudio.</p>
+    <p style="margin-top:28px"><a class="btn escuro zap" href="https://wa.me/5561982254407?text=Oi%2C%20quero%20testar%20o%20Micro%20no%20Controle" data-cta="fim">Testar grátis no WhatsApp</a></p>
   </div>
 </section>
 </main>
 
-<a class="zap" href="https://wa.me/5561982254407?text=Oi!%20Vim%20pelo%20site%20do%20Micro%20no%20Controle%20e%20quero%20saber%20mais." target="_blank" rel="noopener" aria-label="Falar no WhatsApp" data-cta="zap-flutuante"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8 1 3.9.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.1-.3-.2-.7-.4z"/></svg></a>
-<div class="fixa" id="fixa" aria-hidden="true"><span>Descubra o que ficou para trás no último mês</span><a class="btn" href="#conferencia" data-cta="barra" tabindex="-1">Conferência grátis</a></div>
+<div class="fixa" id="fixa" aria-hidden="true"><a class="btn zap" tabindex="-1" href="https://wa.me/5561982254407?text=Oi%2C%20quero%20testar%20o%20Micro%20no%20Controle" data-cta="fixa">Testar grátis no WhatsApp</a></div>
 
 <footer>
   <div class="wrap">
     <div class="cols">
       <div>
         <h4>Micro no Controle</h4>
-        <p>Conferência de maquininha, iFood e banco para pequenos negócios. Não substitui contador nem advogado.</p>
+        <p>Assistente no WhatsApp para MEI e pequeno negócio. Organiza, avisa e cobra; não substitui contador nem advogado.</p>
       </div>
       <div>
         <h4>Grátis</h4>
-        <ul><li><a href="conferir/">Conferir no navegador</a></li><li><a href="ferramentas/">Todas as ferramentas</a></li><li><a href="planilhas/">Planilhas</a></li><li><a href="app/">App no celular</a></li></ul>
+        <ul><li><a href="/conferencia-gratis">Conferência de maquininha e iFood</a></li><li><a href="/conferir/">Conferir no navegador</a></li><li><a href="/ferramentas/">Ferramentas</a></li><li><a href="/planilhas/">Planilhas</a></li></ul>
       </div>
       <div>
         <h4>Contato</h4>
-        <ul><li><a href="https://wa.me/5561982254407?text=Oi!%20Vim%20pelo%20site%20do%20Micro%20no%20Controle%20e%20quero%20saber%20mais." target="_blank" rel="noopener">WhatsApp (61) 98225-4407</a></li><li><a href="mailto:contato@micronocontrole.com">contato@micronocontrole.com</a></li><li><a href="https://www.instagram.com/solucoesmicronocontrole/" rel="noopener">Instagram @solucoesmicronocontrole</a></li><li>Atendimento em dias úteis, das 9h às 18h</li></ul>
+        <ul><li><a href="https://wa.me/5561982254407?text=Oi%2C%20quero%20falar%20com%20um%20atendente" target="_blank" rel="noopener">WhatsApp (61) 98225-4407</a></li><li><a href="mailto:micronocontrole@gmail.com">micronocontrole@gmail.com</a></li></ul>
       </div>
     </div>
-    <p class="legal">© 2026 Micro no Controle · <a href="privacidade/">Privacidade</a> · <a href="termos/">Termos de uso</a> · Sem pixel de anúncios e sem cookies de rastreamento.</p>
+    <p class="legal">© 2026 Micro no Controle · <a href="/privacidade/">Privacidade</a> · <a href="/termos/">Termos de uso</a> · Sem pixel de anúncios e sem cookies de rastreamento.</p>
   </div>
 </footer>
 
 <script>
-(function(){
-  var HOTMART={
-    essencial:{mes:'https://pay.hotmart.com/B108619350I?off=k9v7dqdz',ano:'https://pay.hotmart.com/B108619350I?off=d3ab9sgb'},
-    completo:{mes:'https://pay.hotmart.com/V108619812C?off=ov4r6qln',ano:'https://pay.hotmart.com/V108619812C?off=5jdorg3p'}
-  };
-  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* frase que gira no topo: só dinheiro que fica para trás */
-  var frases=['repasse da maquininha que não caiu','iFood pagando a menos','taxa acima do contrato','venda estornada sem aviso','antecipação cobrada sem você pedir'];
-  var g=document.getElementById('giro'),i=0;
-  if(g&&!reduz){setInterval(function(){if(document.hidden)return;i=(i+1)%frases.length;var b=document.createElement('b');b.id='giro';b.textContent=frases[i];g.replaceWith(b);g=b;},2800);}
-
-  /* mensal × anual */
-  function marca(novo,velho){try{var u=new URL(novo),v=new URL(velho);['src','sck'].forEach(function(k){if(v.searchParams.get(k))u.searchParams.set(k,v.searchParams.get(k));});return u.toString();}catch(e){return novo;}}
-  function ciclo(c){
-    document.querySelectorAll('.mat thead th[data-p]').forEach(function(th){
-      var pr=th.querySelector('.preco'),dia=th.querySelector('.dia'),p=pr.getAttribute('data-'+c).split('|');
-      pr.innerHTML=p[0]+' <small>'+p[1]+'</small>';dia.textContent=dia.getAttribute('data-'+c);
-    });
-    document.querySelectorAll('.mat tfoot a[data-p]').forEach(function(a){a.href=marca(HOTMART[a.getAttribute('data-p')][c],a.href);});
+(function () {
+  var reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* a conversa do topo aparece mensagem por mensagem, uma vez */
+  var cel = document.querySelector('.cel'), itens = Array.prototype.slice.call(document.querySelectorAll('#msgs > *'));
+  if (!reduz && 'IntersectionObserver' in window) {
+    cel.classList.add('anima'); itens.forEach(function (el) { el.classList.add('esconde'); });
+    var io = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return; io.disconnect();
+      itens.forEach(function (el, i) { setTimeout(function () { el.classList.remove('esconde'); }, 350 + i * 650); });
+    }, { threshold: 0.35 });
+    io.observe(cel);
   }
-  document.querySelectorAll('.toggle button').forEach(function(b){b.addEventListener('click',function(){
-    document.querySelectorAll('.toggle button').forEach(function(x){x.setAttribute('aria-pressed','false');});
-    b.setAttribute('aria-pressed','true');ciclo(b.getAttribute('data-ciclo'));});});
-
-  /* barra fixa no celular: aparece depois do topo e some perto do formulário */
-  var fixa=document.getElementById('fixa'),conf=document.getElementById('conferencia'),hero=document.querySelector('.hero');
-  function barra(){var c=conf.getBoundingClientRect(),mostra=window.scrollY>hero.offsetHeight*0.8&&!(c.top<window.innerHeight&&c.bottom>0);
-    fixa.classList.toggle('mostra',mostra);document.querySelector('.zap').classList.toggle('mostra',window.scrollY>hero.offsetHeight*0.6);fixa.setAttribute('aria-hidden',mostra?'false':'true');fixa.querySelector('a').tabIndex=mostra?0:-1;}
-  window.addEventListener('scroll',barra,{passive:true});barra();
-
-  /* formulário: só mostra "recebido" quando o servidor confirma */
-  var plano='',cta='';
-  try{var qp=new URLSearchParams(location.search).get('plano');if(qp&&/^[\wÀ-ú ]{3,40}$/.test(qp)){plano=qp;var av=document.getElementById('planoEscolhido');av.textContent='Plano escolhido: '+plano+'. Começamos pela conferência grátis.';av.style.display='block';}}catch(e){}
-  document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[data-cta]');if(a)cta=a.getAttribute('data-cta');});
-  var f=document.getElementById('form-conf'),erro=document.getElementById('erro'),bt=f.querySelector('button[type=submit]');
-  f.addEventListener('submit',function(ev){
-    ev.preventDefault();erro.style.display='none';
-    var nome=f.nome.value.trim(),zap=f.whatsapp.value.trim(),maq=f.maq.value,ifood=(f.querySelector('input[name=ifood]:checked')||{}).value||'sim';
-    var dig=zap.replace(/\D/g,'');
-    var msg=nome.length<2?'Digite seu nome.':(dig.length<10||dig.length>13)?'Confira o WhatsApp com DDD.':'';
-    if(msg){erro.textContent=msg;erro.style.display='block';return;}
-    var origem='SITE conferencia'+(plano?' | plano '+plano:'')+(maq?' | maquininha '+maq:'')+' | ifood '+ifood+(cta?' | botao '+cta:'');
-    bt.disabled=true;bt.textContent='Enviando...';
-    MNCLead.enviar({nome:nome,whatsapp:zap,tipo:'Lanchonete, restaurante ou delivery',origem:origem,site:f.site.value}).then(function(r){
-      bt.disabled=false;bt.textContent='Quero minha conferência';
-      if(r.ok){f.hidden=true;var ok=document.getElementById('ok');ok.hidden=false;ok.focus();ok.scrollIntoView({behavior:reduz?'auto':'smooth',block:'center'});return;}
-      erro.innerHTML=(r.status===400&&r.erro?r.erro+' ':'Não conseguimos registrar agora. ')+'Se preferir, <a href="'+MNCLead.linkZap(nome)+'" target="_blank" rel="noopener">chame a gente no WhatsApp</a>.';
-      erro.style.display='block';
-    });
-  });
+  /* origem do clique vai junto na mensagem do WhatsApp (sem rastreador) */
+  var ref = ''; try { ref = new URLSearchParams(location.search).get('src') || ''; } catch (e) { ref = ''; }
+  if (ref && /^[\w-]{2,30}$/.test(ref)) document.querySelectorAll('a.zap').forEach(function (a) { a.href = a.href.replace('Controle', 'Controle%20(' + encodeURIComponent(ref) + ')'); });
+  /* botão fixo no celular depois do topo */
+  var fixa = document.getElementById('fixa'), hero = document.querySelector('.hero'), fim = document.querySelector('.fim');
+  function barra() { var f = fim.getBoundingClientRect(), mostra = window.scrollY > hero.offsetHeight * 0.8 && !(f.top < window.innerHeight && f.bottom > 0);
+    fixa.classList.toggle('mostra', mostra); fixa.setAttribute('aria-hidden', mostra ? 'false' : 'true'); fixa.querySelector('a').tabIndex = mostra ? 0 : -1; }
+  window.addEventListener('scroll', barra, { passive: true }); barra();
 })();
 </script>
 </body>
