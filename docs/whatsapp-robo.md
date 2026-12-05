@@ -128,3 +128,17 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - "painel de pedidos" → /pedidos/#t=<link assinado 'pedidos', 30 dias>; API /api/pedidos (GET últimas 24 h; POST recebido|pronto|entregue|anotar). Atualiza a cada 8 s, toca aviso (após "Ativar som"), mantém a tela acesa quando o navegador deixa.
 - Pedidos agora ficam em wa_mensagens pedido:<tel>:<uuid> (status novo|recebido|pronto|entregue, anotado), somem em 7 dias.
 - Custo: nenhum uso de IA por pedido; avisos no robô grátis dentro da janela (o dono manda "abrir cardápio" de manhã; cada toque em botão renova).
+
+## Segurança e conta do cliente (05/12/2026, lib/conta.js, lib/link.js)
+- **A conta é o número do WhatsApp.** Só a Meta entrega mensagens assinadas (WA_APP_SECRET); cada consulta filtra pelo número de quem mandou. Um cliente nunca vê dados de outro.
+- **Links pessoais** (painel, painel de pedidos, escanear, planilha) são assinados com HMAC e levam a versão `links` do perfil. O cliente manda **"cancelar meus links"** e todos os links antigos param na hora. Links de agenda e cardápio (para os clientes dele) não mudam.
+- **Pedidos falsos no cardápio:** no máximo 6 pedidos por aparelho e 80 por cardápio a cada 15 minutos (o IP vira um resumo com o segredo, não é guardado). A agenda já tem limite no banco (3 pedidos em aberto por telefone, 20 por negócio).
+- **Trocou ou perdeu o número:** do número novo, o cliente manda "troquei de número, o antigo era 61 9…". O atendente (ADMIN_WHATSAPP) recebe o resumo do número antigo e o comando pronto. Depois de conferir com a pessoa, manda **"mover ANTIGO NOVO"** e toca em *Mover agora*: vão lançamentos, comprovantes, perfil, agenda, cardápio, pedidos, conferências e o plano. Renovações da Hotmart no número antigo passam a ativar o novo (linha `migrou:<antigo>`). Também existe **"número 61 9…"** para ver o resumo de um cadastro.
+- **Número reciclado:** a operadora repassa número parado para outra pessoa. Se um número com dados guardados volta depois de 90 dias sem falar com o robô, ele trava e pede o nome do negócio. Errou 3 vezes ou não sabe: atendente. "Sou novo aqui" arquiva os dados antigos (número com 0 na frente) e começa do zero.
+- **"ativar e-mail"** liga uma compra a um número só. Se o número do checkout já usa o robô, a compra é dele.
+
+## Contas semana a semana e conferências guardadas (05/12/2026, lib/semana.js, lib/xlsx.js)
+- **"contas da semana"** (ou o botão 📅): vencidas, esta semana, próxima, as duas seguintes, sem data e pagas na semana (segunda a domingo).
+- **"planilha de contas"**: manda um Excel de verdade (.xlsx) pelo WhatsApp, com as contas por semana e o total de cada semana. O arquivo sai de `/api/planilha` com um link de 1 dia.
+- **Conferência do banco:** cada extrato conferido fica guardado para sempre (`conciliacao:<tel>:<início>_<fim>`), com todos os movimentos e a situação de cada um (conta paga, já anotada, não anotada, entrada). **"conferência de novembro"** devolve o resumo e a planilha do mês.
+- **Painel:** contas agrupadas por semana com botão "Baixar contas por semana (Excel)" e a seção "Conferências do banco" com a planilha de cada mês.

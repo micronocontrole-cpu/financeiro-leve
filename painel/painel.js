@@ -18,6 +18,31 @@
   function doMes() { return dados.lancamentos.filter(function (l) { return dataL(l).slice(0, 7) === mes; }).sort(function (a, b) { return dataL(a) < dataL(b) ? 1 : -1; }); }
   function ehEntrada(l) { return (l.tipo === 'venda' && l.forma !== 'fiado') || l.tipo === 'receb'; }
   function ehSaida(l) { return l.tipo === 'despesa' || l.tipo === 'retirada' || (l.tipo === 'conta' && l.pago); }
+  function mais(iso, n) { var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function segunda(iso) { var d = new Date(iso + 'T12:00:00Z'); return mais(iso, -((d.getUTCDay() + 6) % 7)); }
+  function soma(l) { return l.reduce(function (a, x) { return a + Number(x.valor); }, 0); }
+  var DSEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  function grupo(cls, titulo, periodo, lista, tag) {
+    return '<div class="grupo ' + cls + '"><h3>' + esc(titulo) + '<span>' + esc(periodo) + '</span>' + (lista.length ? '<b>' + brl(soma(lista)) + '</b>' : '') + '</h3>' +
+      (lista.length ? '<ul>' + lista.map(function (l) {
+        var dia = l.data && !l.sem_data ? DSEM[new Date(l.data + 'T12:00:00Z').getUTCDay()] + ' ' + dm(l.data) : '';
+        return '<li class="it">' + (tag ? '' : '<span class="dia">' + dia + '</span>') + '<div class="q"><b>' + esc(nomeL(l)) + '</b>' + (tag ? tag(l) : '') + link(l) + '</div><div class="val">' + brl(l.valor) + '</div></li>';
+      }).join('') + '</ul>' : '<p class="nada">Nada a pagar.</p>') + '</div>';
+  }
+  function conferencias() {
+    var c = dados.conferencias || [];
+    if (!c.length) { $('confs').innerHTML = '<p class="vazio">Mande o extrato do banco no WhatsApp (OFX, Excel ou PDF). Eu confiro com o que você anotou, marco as contas pagas e guardo a conferência de cada mês aqui.</p>'; return; }
+    var feitos = {};
+    $('confs').innerHTML = c.map(function (x) {
+      var p = x.mes.split('-'), primeiro = !feitos[x.mes]; feitos[x.mes] = 1;
+      var nm = MESES[+p[1] - 1]; return '<div class="conf"><b>' + nm.charAt(0).toUpperCase() + nm.slice(1) + ' de ' + p[0] + '</b><p>Extrato de ' + dm(x.inicio) + ' a ' + dm(x.fim) + ' · ' + x.total + ' movimentos · entradas ' + brl(x.entradas) + ' · saídas ' + brl(x.saidas) + '</p>' +
+        '<div class="n">' + (x.pagas ? '<span class="tag ok">' + x.pagas + (x.pagas === 1 ? ' conta paga encontrada' : ' contas pagas encontradas') + '</span>' : '') +
+        (x.jaAnotadas ? '<span class="tag ok">' + x.jaAnotadas + ' já anotadas</span>' : '') +
+        (x.naoAnotadas ? '<span class="tag logo">' + x.naoAnotadas + ' não anotadas · ' + brl(x.somaNaoAnotadas) + (x.aplicado === 'tudo' ? ' (anotadas depois)' : '') + '</span>' : '') +
+        (!x.pagas && !x.naoAnotadas ? '<span class="tag ok">tudo batendo</span>' : '') + '</div>' +
+        (primeiro ? '<a href="/api/planilha?t=' + encodeURIComponent(t) + '&tipo=conciliacao&mes=' + x.mes + '" download>Baixar planilha de ' + MESES[+p[1] - 1] + ' (Excel)</a>' : '') + '</div>';
+    }).join('');
+  }
 
   function mostrar() {
     var p = mes.split('-'); $('mesNome').textContent = MESES[+p[1] - 1] + ' ' + p[0];
@@ -28,14 +53,26 @@
     $('sobrou').textContent = (sob < 0 ? '− ' : '') + brl(Math.abs(sob)); $('sobrou').className = 'v' + (sob < 0 ? ' neg' : '');
     $('vendas').textContent = brl(vendas); $('receb').textContent = brl(receb); $('gastos').textContent = brl(gastos); $('casa').textContent = brl(casa);
 
-    // contas em aberto (todas, não só do mês)
-    var hoje = dados.hoje, sete = new Date(hoje + 'T12:00:00'); sete.setDate(sete.getDate() + 7); sete = sete.toISOString().slice(0, 10);
-    var abertas = dados.lancamentos.filter(function (l) { return l.tipo === 'conta' && !l.pago; }).sort(function (a, b) { return (a.data || '9999') < (b.data || '9999') ? -1 : 1; });
-    $('contasTot').textContent = abertas.length ? brl(abertas.reduce(function (a, l) { return a + Number(l.valor); }, 0)) : '';
-    $('contas').innerHTML = abertas.length ? abertas.slice(0, 30).map(function (l) {
-      var tag = !l.data ? '<span class="tag logo">sem data</span>' : l.data < hoje ? '<span class="tag venc">venceu ' + dm(l.data) + '</span>' : l.data <= sete ? '<span class="tag logo">vence ' + dm(l.data) + '</span>' : '<span class="tag ok">vence ' + dm(l.data) + '</span>';
-      return '<li class="it"><div class="q"><b>' + esc(nomeL(l)) + '</b>' + tag + link(l) + '</div><div class="val">' + brl(l.valor) + '</div></li>';
-    }).join('') : '<li class="vazio">Nenhuma conta em aberto. 🙌</li>';
+    // contas a pagar, semana a semana (segunda a domingo)
+    var hoje = dados.hoje, seg = segunda(hoje), contas = dados.lancamentos.filter(function (l) { return l.tipo === 'conta'; });
+    var abertas = contas.filter(function (l) { return !l.pago; }), comData = abertas.filter(function (l) { return l.data && !l.sem_data; });
+    var porD = function (a, b) { return a.data < b.data ? -1 : 1; }, html = [];
+    $('contasTot').textContent = abertas.length ? brl(soma(abertas)) + ' em aberto' : '';
+    var vencidas = comData.filter(function (l) { return l.data < hoje; }).sort(porD);
+    if (vencidas.length) html.push(grupo('venc', 'Vencidas', '', vencidas, function (l) { return '<span class="tag venc">venceu ' + dm(l.data) + '</span>'; }));
+    for (var i = 0; i < 4; i++) {
+      var ini = mais(seg, 7 * i), fim = mais(ini, 6);
+      var lista = comData.filter(function (l) { return l.data >= (i === 0 ? hoje : ini) && l.data <= fim; }).sort(porD);
+      html.push(grupo('', i === 0 ? 'Esta semana' : i === 1 ? 'Próxima semana' : 'Semana', dm(ini) + ' a ' + dm(fim), lista, null));
+    }
+    var depois = comData.filter(function (l) { return l.data > mais(seg, 27); }).sort(porD);
+    if (depois.length) html.push(grupo('', 'Depois', 'a partir de ' + dm(mais(seg, 28)), depois, null));
+    var semData = abertas.filter(function (l) { return !l.data || l.sem_data; });
+    if (semData.length) html.push(grupo('', 'Sem data', 'mande "vence dia 10" no WhatsApp', semData, function () { return '<span class="tag logo">sem data</span>'; }));
+    var pagas = contas.filter(function (l) { return l.pago && l.data && l.data >= seg && l.data <= hoje; }).sort(porD);
+    if (pagas.length) html.push(grupo('paga', 'Pagas nesta semana', '', pagas, function (l) { return '<span class="tag ok">paga ' + dm(l.data) + '</span>'; }));
+    $('contas').innerHTML = abertas.length || pagas.length ? html.join('') : '<p class="vazio">Nenhuma conta em aberto. 🙌 Mande a foto do boleto no WhatsApp que eu anoto e te lembro.</p>';
+    $('baixarContas').hidden = !contas.length;
 
     // fiado
     var por = {};
@@ -80,7 +117,8 @@
     if (j.negocio) $('titulo').textContent = j.negocio;
     if (j.plano && j.plano.nome === 'teste') $('aviso').innerHTML = '<div class="teste">' + (j.plano.ativo ? '🎁 Teste grátis: falta' + (j.plano.resta > 1 ? 'm ' + j.plano.resta + ' dias' : ' 1 dia') + '. ' : '⏰ Seu teste grátis terminou. ') + '<a href="' + esc(j.plano.assinar) + '">Assinar por R$ 29,90/mês</a></div>';
     else if (j.plano && !j.plano.ativo) $('aviso').innerHTML = '<div class="teste">Sua assinatura não está ativa. <a href="' + esc(j.plano.assinar) + '">Reativar</a></div>';
-    $('carregando').hidden = true; $('app').hidden = false; mostrar();
+    $('carregando').hidden = true; $('app').hidden = false; mostrar(); conferencias();
+    $('baixarContas').href = '/api/planilha?t=' + encodeURIComponent(t) + '&tipo=contas';
   }).catch(function () { erro('Sem conexão. Tente de novo em instantes.'); });
 
   $('ant').onclick = function () { var d = new Date(mes + '-15T12:00:00'); d.setMonth(d.getMonth() - 1); mes = d.toISOString().slice(0, 7); mostrar(); };

@@ -1,10 +1,9 @@
 /* Micro no Controle — recebe o papel escaneado na página /escanear/ e responde no WhatsApp do cliente.
    O link da página é pessoal e assinado (lib/link.js): sem login, vale 2 dias. */
-import { validarLink } from '../../lib/link.js';
 import { lerBoletoTolerante, nomeDoBoleto } from '../../lib/boleto.js';
 import { lerDocumento } from '../../lib/documento.js';
 import { guardarTemporario } from '../../lib/arquivos.js';
-import { comConfig, sb, texto, registrar, limiteTeste, pedirConfirmacao, hojeSP, GUIA_SCANNER, reservarMuse } from './whatsapp.js';
+import { comConfig, sb, texto, registrar, limiteTeste, pedirConfirmacao, hojeSP, GUIA_SCANNER, reservarMuse, linkDoCliente } from './whatsapp.js';
 
 const LIMITE = 6 * 1024 * 1024;
 const json = function (o, status) { return new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } }); };
@@ -20,7 +19,7 @@ function bytesDeDataUrl(d) {
 export async function onRequestPost({ request, env }) {
   if (+(request.headers.get('content-length') || 0) > LIMITE * 1.4) return json({ ok: false, msg: 'Arquivo grande demais.' }, 413);
   let dados; try { dados = await request.json(); } catch (e) { return json({ ok: false, msg: 'Envio inválido.' }, 400); }
-  const tel = await validarLink(env.WA_APP_SECRET, dados.t, 'escanear');
+  const tel = await linkDoCliente(env, dados.t, 'escanear');
   if (!tel) return json({ ok: false, msg: 'Esse link venceu. Peça outro ao robô mandando "boleto" no WhatsApp.' }, 401);
   env = await comConfig(env);
   const hoje = hojeSP();

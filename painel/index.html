@@ -56,6 +56,18 @@ li.it:first-child{border-top:0}
 .teste a{color:var(--ink);font-weight:800}
 .erro{background:var(--tomate-soft);color:#8A2414;border-radius:14px;padding:16px;margin-top:16px;font-weight:600}
 .rod{color:var(--muted);font-size:13.5px;text-align:center;margin-top:18px}
+.grupo{margin-top:14px}.grupo:first-child{margin-top:0}
+.grupo h3{display:flex;align-items:baseline;gap:8px;font-family:var(--display);font-size:16px;font-weight:800;padding-bottom:4px;border-bottom:2px solid var(--line)}
+.grupo h3 span{font-family:var(--body);font-weight:600;font-size:13.5px;color:var(--muted);flex:1}
+.grupo h3 b{font-family:var(--body);font-size:15px}
+.grupo.venc h3{border-color:#F3B7AA;color:#8A2414}.grupo.paga h3{border-color:var(--mint-soft);color:var(--mint-ink)}
+.grupo .nada{color:var(--muted);font-size:14.5px;padding:8px 0 2px}
+.it .dia{font-size:13px;color:var(--muted);font-weight:600;min-width:62px}
+.conf{padding:12px 0;border-top:1px solid var(--line)}.conf:first-child{border-top:0;padding-top:0}
+.conf b{display:block;font-family:var(--display);font-size:16px}
+.conf p{font-size:14.5px;color:var(--muted);margin-top:2px}
+.conf .n{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.conf a{display:inline-block;margin-top:8px;font-weight:700;color:var(--mint-ink);text-decoration:none}
 :focus-visible{outline:3px solid var(--sol);outline-offset:2px}
 #carregando{padding:40px 0;text-align:center;color:var(--muted)}
 </style>
@@ -77,7 +89,9 @@ li.it:first-child{border-top:0}
         <div><span>Pra casa</span><b id="casa"></b></div>
       </div>
     </div>
-    <section><h2>Contas a pagar <small id="contasTot"></small></h2><ul id="contas"></ul></section>
+    <section><h2>Contas a pagar <small id="contasTot"></small></h2><div id="contas"></div>
+      <a class="btn s" id="baixarContas" href="#" download>Baixar contas por semana (Excel)</a></section>
+    <section><h2>Conferências do banco</h2><div id="confs"></div></section>
     <section><h2>Quem me deve <small id="fiadoTot"></small></h2><ul id="fiado"></ul></section>
     <section><h2>Para onde foi o dinheiro</h2><div id="cats"></div></section>
     <section>
@@ -91,7 +105,7 @@ li.it:first-child{border-top:0}
       <button class="btn s" id="baixarTudo">Baixar planilha completa</button>
     </section>
     <a class="btn p" href="https://wa.me/5561982254407" id="voltar">Voltar ao WhatsApp</a>
-    <p class="rod">Mostra só o que você anotou com o robô. Este link é pessoal: não compartilhe.</p>
+    <p class="rod">Mostra só o que você anotou com o robô. Este link é pessoal: não compartilhe.<br>Se alguém pegou seu link, mande <b>cancelar meus links</b> no WhatsApp.</p>
   </div>
 </main>
 <script src="/painel/painel.js"></script>

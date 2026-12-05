@@ -5,6 +5,7 @@
    Cancelamento, reembolso ou chargeback → "cancelado". Atraso → "atrasado".
    Se o número do checkout não for o do WhatsApp, o cliente manda "ativar seu@email.com" para o robô. */
 import { sb, registrar, numeroBR, salvarPerfil } from './whatsapp.js';
+import { destinoAtual } from '../../lib/conta.js';
 
 const json = function (o, status) { return new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } }); };
 
@@ -49,9 +50,10 @@ export async function onRequestPost({ request, env }) {
   if (email) {
     try { const l = ((await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('compra:' + email) + '&select=telefone')) || [])[0]; anterior = l ? JSON.parse(l.telefone) : null; } catch (e) { anterior = null; }
     await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: [{ id: 'compra:' + email, telefone: JSON.stringify({ plano: plano, status: evento, tel: tel || (anterior && anterior.tel) || '', assinatura: assinatura, transacao: transacao, quando: new Date().toISOString() }), criado_em: '2099-01-01T00:00:00Z' }] });
+      body: [{ id: 'compra:' + email, telefone: JSON.stringify({ plano: plano, status: evento, tel: tel || (anterior && anterior.tel) || '', ativadoPor: (anterior && anterior.ativadoPor) || '', assinatura: assinatura, transacao: transacao, quando: new Date().toISOString() }), criado_em: '2099-01-01T00:00:00Z' }] });
   }
-  const alvo = tel || (anterior && anterior.tel) || '';
+  // se o cliente trocou de número (comando "mover" do atendimento), a assinatura segue para o número novo
+  const alvo = await destinoAtual(env, sb, (anterior && anterior.ativadoPor) || tel || (anterior && anterior.tel) || '');
   if (!alvo) return json({ ok: true, guardado: 'email' });
   // cria o cliente se ainda não falou com o robô (comprou direto pelo site) e aplica o plano
   await sb(env, 'wa_clientes', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates' }, body: [{ telefone: alvo, nome: String((d.buyer || d.subscriber || {}).name || '').slice(0, 60) }] });

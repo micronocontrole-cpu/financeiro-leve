@@ -5,7 +5,10 @@
      WA_VERIFY_TOKEN, WA_APP_SECRET, WA_TOKEN, WA_PHONE_ID, SUPABASE_URL, SUPABASE_SERVICE_KEY
    Ligação de IA (Pages › Settings › Bindings › Workers AI): AI */
 import { lerDocumento, lerTabelaPrecos } from '../../lib/documento.js';
-import { assinarLink } from '../../lib/link.js';
+import { assinarLink, lerLink } from '../../lib/link.js';
+import { moverNumero, resumoDoNumero, conferirRetorno, normalizarTel, telNoTexto, destinoAtual } from '../../lib/conta.js';
+import { contasPorSemana, textoSemanas, planilhaContas, conferenciaParaGuardar, idConferencia, resumoConferencia, textoConferencias, planilhaConferencias, conferenciasDoMes, mesPedido, nomeMes } from '../../lib/semana.js';
+import { MIME_XLSX } from '../../lib/xlsx.js';
 import { chavePix, pixCopiaECola } from '../../lib/pix.js';
 import { resumoDoDia, mensagemDeVolta } from '../../lib/agentes.js';
 import { lerProdutos, salvarCardapio, mostrarCardapio, abrirFecharCardapio, anotarPedido, mudarPedido, qrMesas } from '../../lib/cardapio.js';
@@ -135,11 +138,30 @@ export async function janelaAberta(env, tel) {
 }
 export const ctxRobo = { sb: sb, texto: function (e, p, c) { return texto(e, p, c); }, botoes: function (e, p, c, l) { return botoes(e, p, c, l); },
   modelo: function (e, p, n, a, b) { return modelo(e, p, n, a, b); }, janelaAberta: function (e, t) { return janelaAberta(e, t); },
-  lerPerfil: function (e, t) { return lerPerfil(e, t); }, salvarPerfil: function (e, t, n) { return salvarPerfil(e, t, n); } };
+  lerPerfil: function (e, t) { return lerPerfil(e, t); }, salvarPerfil: function (e, t, n) { return salvarPerfil(e, t, n); },
+  registrar: function (e, t, i) { return registrar(e, t, i); } };
+
+/* Links pessoais (painel, pedidos, escanear): assinados com a versão "links" do perfil.
+   "cancelar meus links" sobe a versão e derruba todos os links antigos de uma vez. */
+export async function linkPessoal(env, tel, finalidade, dias) {
+  const p = await lerPerfil(env, numeroBR(tel));
+  return assinarLink(env.WA_APP_SECRET, numeroBR(tel), finalidade, dias, +p.links || 0);
+}
+export async function linkDoCliente(env, token, finalidade) {
+  const l = await lerLink(env.WA_APP_SECRET, token, finalidade);
+  if (!l) return null;
+  const p = await lerPerfil(env, l.tel);
+  return (+p.links || 0) === l.versao ? l.tel : null;
+}
+async function cancelarLinks(env, tel) {
+  const p = await lerPerfil(env, tel);
+  await salvarPerfil(env, tel, { links: (+p.links || 0) + 1 });
+  return texto(env, tel, '🔒 Pronto: todos os seus links antigos (painel, painel de pedidos e escanear) pararam de funcionar agora, em qualquer celular ou computador.\n\nPara abrir de novo, peça um link novo: *relatório* (painel) ou *painel de pedidos*.\n\nOs links da sua agenda e do seu cardápio, que são para os seus clientes, continuam iguais.');
+}
 
 export async function botaoPainel(env, para, corpo) {
   if (!env.WA_APP_SECRET) return texto(env, para, 'O painel ainda não está disponível.');
-  const t = await assinarLink(env.WA_APP_SECRET, numeroBR(para), 'painel', 30);
+  const t = await linkPessoal(env, para, 'painel', 30);
   return wa(env, para, { type: 'interactive', interactive: { type: 'cta_url', body: { text: corpo.slice(0, 1024) },
     action: { name: 'cta_url', parameters: { display_text: '📊 Abrir meu painel', url: SITE + '/painel/#t=' + t } } } });
 }
@@ -154,7 +176,7 @@ async function comandoConfig(env, tel, cli, fala) {
   let mQr = t.match(/^(?:gerar |quero |meu |os |o )?(?:qr ?codes?|qrcodes?|qr)(?: (?:das|para as|pras|de) mesas| mesas?)?\s*(\d{1,2})?(?: mesas)?$/);
   if (mQr) return qrMesas(env, ctxRobo, tel, mQr[1] ? +mQr[1] : 10);
   if (/^(painel (de|dos) pedidos|meus pedidos|pedidos|tela da cozinha|cozinha)$/.test(t)) {
-    const tk = await assinarLink(env.WA_APP_SECRET, numeroBR(tel), 'pedidos', 30);
+    const tk = await linkPessoal(env, tel, 'pedidos', 30);
     return wa(env, tel, { type: 'interactive', interactive: { type: 'cta_url', body: { text: '📟 Painel de pedidos: deixe aberto no celular ou tablet da cozinha. Cada pedido novo toca um aviso, com a mesa e as observações. O link é só seu e vale 30 dias.' },
       action: { name: 'cta_url', parameters: { display_text: '📟 Abrir painel', url: SITE + '/pedidos/#t=' + tk } } } });
   }
@@ -168,6 +190,12 @@ async function comandoConfig(env, tel, cli, fala) {
     base.setUTCDate(base.getUTCDate() + (qual === 'amanha' ? 1 : qual === 'depois de amanha' ? 2 : 0));
     return agendaDoDia(env, ctxRobo, tel, base.toISOString().slice(0, 10));
   }
+  if (/^(cancelar|sair de|desligar|bloquear|trocar|invalidar) (todos )?(os )?(meus )?links?$|^(sair de todos os links|alguem pegou meu link)$/.test(t)) return cancelarLinks(env, tel);
+  if (/^(minhas )?contas (por|da|desta|dessa|de|na) semana$|^contas semana a semana$|^semana das contas$/.test(t)) return contasDaSemana(env, tel, false);
+  if (/^(planilha|tabela|excel) (de |das |dos )?(contas|boletos|contas a pagar|vencimentos)( (da|por|de) semana)?$/.test(t)) return contasDaSemana(env, tel, true);
+  if (/^(minhas |as )?(conciliac(ao|oes)|conferencias?( do banco)?|extratos conferidos)( d[oae]s?\b.*| \d{1,2}\/\d{2,4})?$/.test(t)) return conferencias(env, tel, fala);
+  if (/\b(troquei|mudei|perdi|roubaram|clonaram|bloquearam)\b.{0,25}\b(numero|chip|celular|whatsapp|telefone|linha)\b|\bnumero antigo\b|^(trocar|mudar) (de |o |meu )?(numero|whatsapp|chip)/.test(t) && !/\d+ ?(reais|conto|pila)|r\$/.test(t))
+    return pedirTrocaNumero(env, tel, cli, fala);
   if (/^(meu |o )?(relatorio|relatorios|painel|planilha|minha planilha|ver tudo|dashboard|extrato do mes|meus numeros)$/.test(t))
     return botaoPainel(env, tel, '📊 Seu painel: resumo do mês, contas, fiado, comprovantes e planilha para baixar. O link é só seu, vale 30 dias, e não precisa de senha.');
   if (/^(minha assinatura|meu plano|assinatura|plano|assinar|quero assinar|pagar assinatura|como assino|quanto custa|preco|valor)$/.test(t)) {
@@ -217,6 +245,54 @@ async function comandoConfig(env, tel, cli, fala) {
   return undefined;
 }
 
+/* ---------- contas por semana e conferências guardadas ---------- */
+async function enviarPlanilha(env, tel, tipo, extra, nomeArquivo, legendaTxt) {
+  if (!env.WA_APP_SECRET) return null;
+  const t = await linkPessoal(env, tel, 'planilha', 1);
+  const url = SITE + '/api/planilha?t=' + encodeURIComponent(t) + '&tipo=' + tipo + (extra || '');
+  return wa(env, tel, { type: 'document', document: { link: url, filename: nomeArquivo, caption: legendaTxt } });
+}
+async function contasDaSemana(env, tel, planilha) {
+  const hoje = hojeSP(), lanc = await lancamentosDe(env, tel), r = contasPorSemana(lanc, hoje, 4);
+  await texto(env, tel, textoSemanas(r) + (planilha ? '' : '\n\n📎 Quer em planilha (Excel)? Mande *planilha de contas*.'));
+  if (!planilha) return null;
+  if (!lanc.some(function (l) { return l.tipo === 'conta'; })) return null;
+  return enviarPlanilha(env, tel, 'contas', '', 'contas-a-pagar-' + hoje + '.xlsx', '📎 Contas a pagar por semana (abre no Excel ou no Google Planilhas). Também dá para baixar no painel: mande "relatório".');
+}
+export async function conferenciasDe(env, tel) {
+  const l = (await sb(env, 'wa_mensagens?id=like.' + encodeURIComponent('conciliacao:' + tel + ':') + '*&select=id,telefone')) || [];
+  return l.map(function (r) { try { return Object.assign(JSON.parse(r.telefone), { _id: r.id }); } catch (e) { return null; } }).filter(Boolean)
+    .sort(function (a, b) { return a.inicio < b.inicio ? 1 : -1; });
+}
+async function conferencias(env, tel, fala) {
+  const hoje = hojeSP(), todas = await conferenciasDe(env, tel);
+  if (!todas.length) return texto(env, tel, '🏦 Você ainda não me mandou nenhum extrato do banco. ' + COMO_EXTRATO + '\n\nEu confiro com o que você anotou, marco as contas que já foram pagas e guardo a conferência de cada mês para você.');
+  const mes = mesPedido(fala, hoje) || todas[0].mes;
+  const doMes = conferenciasDoMes(todas, mes);
+  if (!doMes.length) {
+    const meses = Array.from(new Set(todas.map(function (c) { return c.mes; }))).slice(0, 8);
+    return texto(env, tel, 'Não tenho conferência de ' + nomeMes(mes) + '. Tenho de: ' + meses.map(nomeMes).join(', ') + '.\n\nMande, por exemplo, "conferência de ' + nomeMes(meses[0]).split(' ')[0] + '". Ou me mande o extrato desse mês que eu confiro agora.');
+  }
+  await texto(env, tel, textoConferencias(doMes, mes));
+  return enviarPlanilha(env, tel, 'conciliacao', '&mes=' + mes, 'conferencia-banco-' + mes + '.xlsx', '📎 Conferência de ' + nomeMes(mes) + ': resumo e todos os movimentos, com o que já estava anotado e o que não estava.');
+}
+
+/* ---------- troca de número ---------- */
+async function pedirTrocaNumero(env, tel, cli, fala) {
+  const antigo = telNoTexto(fala.replace(new RegExp(tel.slice(2)), ''));
+  if (!antigo || antigo === tel) return texto(env, tel, '📱 Trocou de número? Sem problema: seus dados não se perdem.\n\nMe mande assim: *meu número antigo era 61 99999-0000* (com DDD). Se tiver, mande também o e-mail que você usou na assinatura ou o nome do seu negócio.\n\nUm atendente confere e passa tudo para este número em até 1 dia útil.');
+  await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: [{ id: 'suporte:' + tel, telefone: JSON.stringify({ quando: new Date().toISOString(), nome: cli.nome || '', texto: 'TROCA DE NÚMERO: ' + String(fala).slice(0, 260), antigo: antigo }), criado_em: '2099-01-01T00:00:00Z' }] });
+  if (env.ADMIN_WHATSAPP) {
+    const r = await resumoDoNumero(env, ctxRobo, antigo).catch(function () { return { existe: false }; });
+    const info = r.existe ? 'Antigo ' + antigo + ': ' + (r.negocio || r.nome || 'sem nome') + ', plano ' + r.plano + ', ' + r.lancamentos + ' lançamentos, ' + r.arquivos + ' comprovantes' + (r.email ? ', e-mail ' + r.email : '') + '.'
+      : 'O número ' + antigo + ' não tem cadastro.';
+    await texto(env, telAdmin(env), '📱 Pedido de troca de número de ' + (cli.nome || 'cliente') + ' (' + tel + '): "' + String(fala).slice(0, 200) + '"\n' + info +
+      (r.existe ? '\n\nConfira com a pessoa (nome do negócio, e-mail, últimos lançamentos). Para mover: mover ' + antigo + ' ' + tel : '')).catch(function () {});
+  }
+  return texto(env, tel, '📱 Recebi! Um atendente confere se o número ' + antigo.slice(2, 4) + ' ' + antigo.slice(4, -4) + '-' + antigo.slice(-4) + ' é seu e passa tudo para este número em até 1 dia útil. Ele pode te fazer uma ou duas perguntas por aqui para confirmar.\n\nEnquanto isso, pode usar normalmente.');
+}
+
 async function pedirAvaliacao(env, tel, cli, nome) {
   const perfil = await lerPerfil(env, tel);
   if (!perfil.google) return texto(env, tel, '⭐ Eu ajudo você a ganhar avaliações no Google, que fazem seu negócio aparecer primeiro no Maps.\n\n1. Abra o Google, pesquise o nome do seu negócio e toque em *Pedir avaliações* (ou, no app Perfil da Empresa: *Clientes → Avaliações → Compartilhar perfil*).\n2. Copie o link.\n3. Me mande assim: *meu link do google é* e cole o link.\n\nDepois disso, a cada cliente atendido eu já entrego a mensagem pronta para você encaminhar.');
@@ -247,6 +323,21 @@ async function comandoAdmin(env, tel, fala) {
     const l = (await sb(env, 'wa_mensagens?id=like.suporte:*&select=id,telefone')) || [];
     if (!l.length) return texto(env, tel, 'Ninguém pediu atendimento. 🙌');
     return texto(env, tel, l.slice(0, 15).map(function (r) { let x = {}; try { x = JSON.parse(r.telefone); } catch (e) { x = {}; } return '• ' + r.id.slice(8) + ' ' + (x.nome || '') + ': "' + (x.texto || '') + '"'; }).join('\n') + '\n\nResponda com: responder NUMERO mensagem. Para fechar: fechar NUMERO');
+  }
+  m = fala.match(/^\s*mover\s+([\d\s()+-]{10,22}?)\s+(?:para\s+|pra\s+|->\s*)?([\d\s()+-]{10,22})\s*$/i);
+  if (m) {
+    const de = normalizarTel(m[1]), para = normalizarTel(m[2]);
+    if (!de || !para || de === para) return texto(env, tel, 'Use assim: mover NUMERO_ANTIGO NUMERO_NOVO (com DDD). Ex.: mover 61999990000 61988887777');
+    const [a, b] = await Promise.all([resumoDoNumero(env, ctxRobo, de), resumoDoNumero(env, ctxRobo, para)]);
+    if (!a.existe) return texto(env, tel, 'O número ' + de + ' não tem cadastro.');
+    return botoes(env, tel, '📱 Mover tudo de ' + de + ' para ' + para + '?\n\nAntigo: ' + (a.negocio || a.nome || 'sem nome') + ' · plano ' + a.plano + ' · ' + a.lancamentos + ' lançamentos · ' + a.arquivos + ' comprovantes' + (a.email ? ' · ' + a.email : '') +
+      '\nNovo: ' + (b.existe ? (b.negocio || b.nome || 'sem nome') + ' · plano ' + b.plano + ' · ' + b.lancamentos + ' lançamentos (vão se juntar)' : 'ainda sem cadastro') +
+      '\n\nSó confirme depois de conferir que a pessoa é mesmo a dona do número antigo.', [{ id: 'mover:' + de + ':' + para, titulo: '✅ Mover agora' }, { id: 'cancelar:x', titulo: '✖️ Cancelar' }]);
+  }
+  m = fala.match(/^\s*n[uú]mero\s+([\d\s()+-]{10,22})\s*$/i);
+  if (m) {
+    const n = normalizarTel(m[1]); const r = n ? await resumoDoNumero(env, ctxRobo, n) : { existe: false };
+    return texto(env, tel, r.existe ? n + ': ' + (r.negocio || r.nome || 'sem nome') + ' · plano ' + r.plano + ' · desde ' + String(r.criado || '').slice(0, 10) + ' · ' + r.lancamentos + ' lançamentos · ' + r.arquivos + ' comprovantes' + (r.email ? ' · ' + r.email : '') : 'Sem cadastro: ' + (n || m[1]));
   }
   m = fala.match(/^\s*fechar\s+(\d{10,13})\s*$/i);
   if (m) { await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('suporte:' + numeroBR(m[1])), { method: 'DELETE' }); return texto(env, tel, '✅ Atendimento fechado.'); }
@@ -286,6 +377,16 @@ async function ativarPorEmail(env, tel, email) {
   let c = null; try { c = l ? JSON.parse(l.telefone) : null; } catch (e) { c = null; }
   if (!c) return texto(env, tel, 'Ainda não achei compra com o e-mail ' + email + '. Se acabou de pagar, espere uns minutos e mande de novo. Pagamento por boleto leva até 2 dias úteis.');
   if (c.plano !== 'ativo') return texto(env, tel, 'Achei a compra de ' + email + ', mas ela está como "' + c.status + '". Assim que o pagamento for aprovado, eu libero.');
+  // uma compra libera um número só (evita alguém usar o e-mail de outra pessoa)
+  let dono = c.ativadoPor || '';
+  if (!dono && c.tel) {
+    // o número do checkout já usa o robô? então a compra é dele (o "ativar e-mail" é para quem pagou com outro número)
+    const doCheckout = await destinoAtual(env, sb, c.tel);
+    if (doCheckout !== tel && ((await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('visto:' + doCheckout) + '&select=id')) || []).length) dono = doCheckout;
+  }
+  if (dono && dono !== tel) return texto(env, tel, 'Essa compra já está ligada a outro número de WhatsApp. Se você trocou de número, mande *troquei de número* que um atendente passa tudo para cá.');
+  c.ativadoPor = tel;
+  await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('compra:' + email), { method: 'PATCH', body: { telefone: JSON.stringify(c) } });
   await sb(env, 'wa_clientes?telefone=eq.' + encodeURIComponent(tel), { method: 'PATCH', body: { plano: 'ativo' } });
   await salvarPerfil(env, tel, { email: email, assinatura: c.assinatura || '' });
   return texto(env, tel, '✅ Assinatura ativada! Obrigado por assinar o Micro no Controle. É só continuar me mandando suas vendas, gastos e boletos. 🚀');
@@ -293,7 +394,7 @@ async function ativarPorEmail(env, tel, email) {
 
 export async function botaoEscanear(env, para, corpo) {
   if (!env.WA_APP_SECRET) return null;
-  const t = await assinarLink(env.WA_APP_SECRET, numeroBR(para), 'escanear', 2);
+  const t = await linkPessoal(env, para, 'escanear', 2);
   return wa(env, para, { type: 'interactive', interactive: { type: 'cta_url', body: { text: corpo.slice(0, 1024) },
     action: { name: 'cta_url', parameters: { display_text: '📄 Escanear conta', url: SITE + '/escanear/#t=' + t } } } });
 }
@@ -330,6 +431,14 @@ export async function tratar(env, m, contato, agora) {
   await sb(env, 'wa_clientes', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates' }, body: [{ telefone: tel, nome: (contato && contato.profile && contato.profile.name) || '' }] });
   const cli = (await sb(env, 'wa_clientes?telefone=eq.' + encodeURIComponent(tel) + '&limit=1'))[0] || { plano: 'teste' };
 
+  // número parado há mais de 90 dias com dados guardados: confirma o dono antes de mostrar qualquer coisa
+  const volta = await conferirRetorno(env, ctxRobo, tel, cli, m, hoje);
+  if (volta) {
+    if (volta.suporte) await pedirAtendente(env, tel, cli, 'Número travado (parado há mais de 3 meses) pediu atendente para confirmar que é o dono.');
+    if (volta.novo) { await texto(env, tel, '👋 Bem-vindo! Comecei do zero para você, com ' + DIAS_TESTE + ' dias grátis.'); await botoes(env, tel, MENU.texto, MENU.botoes); }
+    return 'travado';
+  }
+
   // botões e listas
   // resposta a botão de modelo (mensagem fora da janela) vira o mesmo caminho dos botões normais
   if (m.type === 'button' && m.button) m = Object.assign({}, m, { type: 'interactive', interactive: { button_reply: { id: m.button.payload || '' } } });
@@ -365,13 +474,24 @@ export async function tratar(env, m, contato, agora) {
     }
     if (acao === 'avaliar') return pedirAvaliacao(env, tel, cli, decodeURIComponent(ref || ''));
     if (acao === 'apagartudo') return apagarTudo(env, tel);
+    if (acao === 'mover') {
+      if (!env.ADMIN_WHATSAPP || telAdmin(env) !== tel) return texto(env, tel, 'Não entendi esse botão. Manda "menu" para ver as opções.');
+      const p = id.split(':'), r = await moverNumero(env, ctxRobo, p[1], p[2]);
+      if (!r.ok) return texto(env, tel, '❌ ' + r.msg);
+      await registrar(env, 'mover', p[1].slice(0, 6) + '… → ' + p[2].slice(0, 6) + '… ' + r.lancamentos + ' lançamentos');
+      await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('suporte:' + p[2]), { method: 'DELETE' }).catch(function () {});
+      await texto(env, p[2], '✅ Pronto! Trouxe para este número tudo o que você tinha no Micro no Controle: ' + r.lancamentos + ' lançamentos' + (r.arquivos ? ', ' + r.arquivos + ' comprovantes' : '') +
+        (r.agenda ? ', sua agenda online' : '') + (r.cardapio ? ', seu cardápio' : '') + '. Seus links de agenda e cardápio continuam os mesmos.\n\nPor segurança, os links antigos do painel pararam de funcionar: mande *relatório* para receber um novo.').catch(function () {});
+      return texto(env, tel, '✅ Movido: ' + r.lancamentos + ' lançamentos, ' + r.arquivos + ' comprovantes, ' + r.linhas + ' registros, plano ' + r.plano + (r.agenda ? ', agenda' : '') + (r.cardapio ? ', cardápio' : '') + '.' + (r.avisos.length ? '\n⚠️ ' + r.avisos.join('\n⚠️ ') : '') + '\nAvisei o cliente no número novo.');
+    }
     if (acao === 'naoapagar') return texto(env, tel, 'Tudo certo, não apaguei nada. 👍');
+    if (acao === 'cancelar') return texto(env, tel, 'Ok, cancelado. Nada foi mudado.');
     const pend = ref ? (await sb(env, 'wa_pendentes?id=eq.' + ref + '&telefone=eq.' + encodeURIComponent(tel) + '&limit=1'))[0] : null;
     if (!pend) return texto(env, tel, 'Esse pedido já foi resolvido. Se quiser anotar de novo, é só mandar.');
     await sb(env, 'wa_pendentes?id=eq.' + ref, { method: 'DELETE' });
     if (acao === 'corrigir') {
       if (Array.isArray(pend.itens)) await apagarArquivos(env, pend.itens.map(function (i) { return i.arq; })).catch(function () {});
-      if (pend.origem === 'extrato') return texto(env, tel, 'Tudo bem, não mexi em nada. Quando quiser, é só mandar o extrato de novo.');
+      if (pend.origem === 'extrato') { await marcarConferencia(env, tel, pend.itens && pend.itens.conc, 'nada'); return texto(env, tel, 'Tudo bem, não mexi em nada. A conferência ficou guardada mesmo assim. Quando quiser, é só mandar o extrato de novo.'); }
       if (pend.origem === 'tabela') return texto(env, tel, 'Tudo bem, não salvei. Você pode mandar a lista digitada, um serviço por linha:\n\nserviços:\ncorte 40 30min\nbarba 30 20min');
       return texto(env, tel, 'Sem problema, não anotei nada. Manda de novo do seu jeito, com o valor. Ex.: "paguei 320 pro fornecedor de bebida".');
     }
@@ -523,7 +643,7 @@ export async function pedirConfirmacao(env, tel, itens, origem, ouvido, extra) {
 async function responderConsulta(env, tel, qual, hoje) {
   const lanc = await lancamentosDe(env, tel);
   if (qual === 'contas') {
-    await texto(env, tel, textoContas(lanc, hoje));
+    await texto(env, tel, textoSemanas(contasPorSemana(lanc, hoje, 2)) + '\n\n📎 Em planilha (Excel): mande *planilha de contas*.');
     const abertas = lanc.filter(function (l) { return l.tipo === 'conta' && !l.pago; })
       .sort(function (a, b) { return (a.data || '9999') < (b.data || '9999') ? -1 : 1; });
     if (!abertas.length) return null;
@@ -600,8 +720,16 @@ async function responderExtrato(env, tel, movs) {
   const r = conciliar(movs, lanc);
   if (!r) return texto(env, tel, 'Não achei movimentos nesse extrato. ' + COMO_EXTRATO);
   const corpo = textoConciliacao(r);
-  if (!r.pagas.length && !r.naoAnotadas.length) return texto(env, tel, corpo + '\n\nEstá tudo batendo com o que você me contou. 🙌');
-  const itens = {
+  // guarda a conferência (fica para sempre: "conferência de novembro" no robô e no painel)
+  let conc = '';
+  try {
+    const c = conferenciaParaGuardar(movs, r); conc = idConferencia(tel, c);
+    if (!r.pagas.length && !r.naoAnotadas.length) c.aplicado = 'nada';
+    await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: [{ id: conc, telefone: JSON.stringify(c), criado_em: '2099-01-01T00:00:00Z' }] });
+  } catch (e) { await registrar(env, 'conferencia', 'não guardou: ' + String(e && e.message || e).slice(0, 200)); conc = ''; }
+  const guardada = conc ? '\n\n🗂️ Guardei esta conferência. Para ver depois: "conferência de ' + nomeMes(r.fim.slice(0, 7)).split(' ')[0] + '".' : '';
+  if (!r.pagas.length && !r.naoAnotadas.length) return texto(env, tel, corpo + '\n\nEstá tudo batendo com o que você me contou. 🙌' + guardada);
+  const itens = { conc: conc,
     quitar: r.pagas.slice(0, 20).map(function (p) { return { id: p.lanc.id, data: p.data }; }),
     novas: r.naoAnotadas.slice(0, 40).map(function (s) { return { tipo: 'despesa', valor: s.v, desc: limparDesc(s.desc), data: s.data, cat: /tarifa|cesta|pacote de servi/i.test(s.desc) ? 'tarifa do banco' : 'extrato', texto: s.desc }; })
   };
@@ -624,8 +752,18 @@ async function responderExtrato(env, tel, movs) {
   return botoes(env, tel, msg, lista);
 }
 
+async function marcarConferencia(env, tel, id, aplicado) {
+  if (!id || id.indexOf('conciliacao:' + tel + ':') !== 0) return;
+  try {
+    const l = ((await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent(id) + '&select=telefone')) || [])[0];
+    if (!l) return;
+    const c = JSON.parse(l.telefone); c.aplicado = aplicado;
+    await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: { telefone: JSON.stringify(c) } });
+  } catch (e) { /* a conferência não depende disso */ }
+}
 async function aplicarExtrato(env, tel, cli, x, anotar) {
   const quitar = x.quitar || [], novas = anotar ? (x.novas || []) : [];
+  await marcarConferencia(env, tel, x.conc, anotar ? 'tudo' : 'contas');
   for (const q of quitar) await sb(env, 'wa_lancamentos?id=eq.' + encodeURIComponent(q.id) + '&telefone=eq.' + encodeURIComponent(tel) + '&pago=eq.false', { method: 'PATCH', body: { pago: true, data: q.data, sem_data: false } });
   let resp = quitar.length ? '✅ ' + quitar.length + (quitar.length === 1 ? ' conta marcada como paga.' : ' contas marcadas como pagas.') : '';
   if (novas.length) {
@@ -858,7 +996,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
         const contato = (v.contacts || []).find(function (c) { return c.wa_id === m.from; });
         tarefas.push(registrar(env, 'recebida', 'de ' + String(m.from).slice(0, 6) + '… (' + String(m.from).length + ' dígitos), tipo ' + m.type)
           .then(function () { return tratar(env, m, contato); })
-          .then(function (r) { if (r !== 'repetida') return agenteDoDia(env, numeroBR(m.from)); })
+          .then(function (r) { if (r !== 'repetida' && r !== 'travado') return agenteDoDia(env, numeroBR(m.from)); })
           .catch(function (e) { console.log('erro robo', e && e.message); return registrar(env, 'erro', String(e && e.message || e)); }));
       });
     });

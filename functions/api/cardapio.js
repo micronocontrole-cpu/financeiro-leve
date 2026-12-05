@@ -17,6 +17,13 @@ export async function onRequestPost({ request, env }) {
   if (+(request.headers.get('content-length') || 0) > 20000) return json({ ok: false }, 413);
   let d; try { d = await request.json(); } catch (e) { return json({ ok: false, msg: 'Pedido inválido.' }, 400); }
   env = await comConfig(env);
-  try { return json(await receberPedido(env, ctxRobo, d, pixCopiaECola)); }
+  // identifica o aparelho sem guardar o IP: resumo (hash) com o segredo do robô
+  const ip = request.headers.get('cf-connecting-ip') || '';
+  d._ip = '';
+  if (ip) {
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip + '|' + (env.WA_APP_SECRET || 'mnc')));
+    d._ip = Array.from(new Uint8Array(h)).slice(0, 8).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+  try { const r = await receberPedido(env, ctxRobo, d, pixCopiaECola); return json(r, r && r.limite ? 429 : 200); }
   catch (e) { await registrar(env, 'cardapio', 'pedido falhou: ' + String(e && e.message || e).slice(0, 200)); return json({ ok: false, msg: 'Não deu para enviar agora. Tente de novo.' }, 500); }
 }
