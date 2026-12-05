@@ -6,7 +6,7 @@
    Ligação de IA (Pages › Settings › Bindings › Workers AI): AI */
 import { lerDocumento } from '../../lib/documento.js';
 import { assinarLink } from '../../lib/link.js';
-import { interpretar, resumoPendente, MENU, ehMenu, comando, textoContas, textoFiado, textoResumo, devedores, brl } from '../../lib/robo.js';
+import { contaVencida, interpretar, resumoPendente, MENU, ehMenu, comando, textoContas, textoFiado, textoResumo, devedores, brl } from '../../lib/robo.js';
 
 const GRAPH = 'https://graph.facebook.com/';
 const LIMITE_TESTE = 30;
@@ -140,9 +140,9 @@ export async function tratar(env, m, contato, agora) {
     if (acao === 'corrigir') return texto(env, tel, 'Sem problema, não anotei nada. Manda de novo do seu jeito, com o valor. Ex.: "paguei 320 pro fornecedor de bebida".');
     if (acao === 'ok' || acao === 'pago' || acao === 'apagar') {
       const itens = pend.itens.filter(function (i) { return i.tipo && (i.valor || i.tipo === 'horario'); }).map(function (i) {
-        const pagoAgora = acao === 'pago' && i.tipo === 'conta' && i.semData;
+        const pagoAgora = acao === 'pago' && i.tipo === 'conta' && (i.semData || contaVencida(i));
         return { telefone: tel, tipo: pagoAgora ? 'despesa' : i.tipo, valor: i.valor, nome: i.nome || null, descricao: i.desc || null,
-          data: (i.tipo === 'conta' && i.semData && !pagoAgora) ? null : i.data, hora: i.hora || null, forma: i.forma || null, categoria: i.cat || null,
+          data: pagoAgora ? hoje : ((i.tipo === 'conta' && i.semData) ? null : i.data), hora: i.hora || null, forma: i.forma || null, categoria: i.cat || null,
           sem_data: i.tipo === 'conta' && i.semData && !pagoAgora, pago: false, recorrencia: i.rec || 'nao', origem: pend.origem || 'texto', texto: i.texto };
       });
       if (itens.length) await sb(env, 'wa_lancamentos', { method: 'POST', body: itens });
