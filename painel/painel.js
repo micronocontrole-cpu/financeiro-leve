@@ -26,7 +26,7 @@
     return '<div class="grupo ' + cls + '"><h3>' + esc(titulo) + '<span>' + esc(periodo) + '</span>' + (lista.length ? '<b>' + brl(soma(lista)) + '</b>' : '') + '</h3>' +
       (lista.length ? '<ul>' + lista.map(function (l) {
         var dia = l.data && !l.sem_data ? DSEM[new Date(l.data + 'T12:00:00Z').getUTCDay()] + ' ' + dm(l.data) : '';
-        return '<li class="it">' + (tag ? '' : '<span class="dia">' + dia + '</span>') + '<div class="q"><b>' + esc(nomeL(l)) + '</b>' + (tag ? tag(l) : '') + link(l) + '</div><div class="val">' + brl(l.valor) + '</div></li>';
+        return '<li class="it ed" data-id="' + l.id + '" tabindex="0">' + (tag ? '' : '<span class="dia">' + dia + '</span>') + '<div class="q"><b>' + esc(nomeL(l)) + '</b>' + (tag ? tag(l) : '') + link(l) + '</div><div class="val">' + brl(l.valor) + '</div></li>';
       }).join('') + '</ul>' : '<p class="nada">Nada a pagar.</p>') + '</div>';
   }
   function conferencias() {
@@ -94,7 +94,7 @@
     $('lista').innerHTML = l2.length ? l2.map(function (l) {
       var ent = ehEntrada(l), extra = l.tipo === 'venda' && l.forma === 'fiado' ? ' · fiado' : (l.forma ? ' · ' + l.forma : '');
       var st = l.tipo === 'conta' ? (l.pago ? ' · paga' : ' · em aberto') : '';
-      return '<li class="it"><div class="q"><b>' + esc(nomeL(l)) + '</b><span>' + dm(l.data) + ' · ' + (TIPOS[l.tipo] || l.tipo) + extra + st + '</span>' + link(l) + '</div><div class="val ' + (ent ? 'ent' : 'sai') + '">' + (ent ? '+ ' : '') + brl(l.valor) + '</div></li>';
+      return '<li class="it ed" data-id="' + l.id + '" tabindex="0"><div class="q"><b>' + esc(nomeL(l)) + '</b><span>' + dm(l.data) + ' · ' + (TIPOS[l.tipo] || l.tipo) + extra + st + '</span>' + link(l) + '</div><div class="val ' + (ent ? 'ent' : 'sai') + '">' + (ent ? '+ ' : '') + brl(l.valor) + '</div></li>';
     }).join('') : '<li class="vazio">Nada anotado aqui ainda. Mande um áudio para o robô, tipo "vendi 50 no pix".</li>';
   }
 
@@ -117,7 +117,7 @@
     if (j.negocio) $('titulo').textContent = j.negocio;
     if (j.plano && j.plano.nome === 'teste') $('aviso').innerHTML = '<div class="teste">' + (j.plano.ativo ? '🎁 Teste grátis: falta' + (j.plano.resta > 1 ? 'm ' + j.plano.resta + ' dias' : ' 1 dia') + '. ' : '⏰ Seu teste grátis terminou. ') + '<a href="' + esc(j.plano.assinar) + '">Assinar por R$ 29,90/mês</a></div>';
     else if (j.plano && !j.plano.ativo) $('aviso').innerHTML = '<div class="teste">Sua assinatura não está ativa. <a href="' + esc(j.plano.assinar) + '">Reativar</a></div>';
-    $('carregando').hidden = true; $('app').hidden = false; mostrar(); conferencias();
+    $('carregando').hidden = true; $('app').hidden = false; mostrar(); conferencias(); configuracoes();
     $('baixarContas').href = '/api/planilha?t=' + encodeURIComponent(t) + '&tipo=contas';
   }).catch(function () { erro('Sem conexão. Tente de novo em instantes.'); });
 
@@ -127,4 +127,116 @@
     filtro = b.dataset.f; Array.prototype.forEach.call(document.querySelectorAll('[data-f]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); mostrar(); }; });
   $('baixarMes').onclick = function () { csv(doMes(), 'micro-no-controle-' + mes + '.csv'); };
   $('baixarTudo').onclick = function () { csv(dados.lancamentos, 'micro-no-controle-completo.csv'); };
+
+  /* ---------- portal: editar sem gastar mensagem ---------- */
+  function post(corpo) {
+    corpo.t = t;
+    return fetch('/api/painel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, msg: 'Erro ' + r.status }; }); })
+      .catch(function () { return { ok: false, msg: 'Sem conexão. Tente de novo.' }; });
+  }
+  function aviso(el, ok, msg) { el.className = 'msg ' + (ok ? 'ok' : 'erro'); el.textContent = msg; el.hidden = false; if (ok) setTimeout(function () { el.hidden = true; }, 2600); }
+  function contador() {
+    var p = mes.split('-'), nm = MESES[+p[1] - 1];
+    $('pacote').href = '/api/planilha?t=' + encodeURIComponent(t) + '&tipo=pacote&mes=' + mes; $('pacote').textContent = 'Baixar pacote de ' + nm + ' (Excel)';
+    var temArq = doMes().some(function (l) { return l.arquivo; });
+    $('zip').hidden = !temArq; $('zip').href = '/api/planilha?t=' + encodeURIComponent(t) + '&tipo=comprovantes&mes=' + mes; $('zip').textContent = 'Baixar comprovantes de ' + nm + ' (.zip)';
+  }
+  var mostrarOriginal = mostrar;
+  mostrar = function () { mostrarOriginal(); contador(); };
+
+  // editar lançamento
+  var dlg = $('editar'), atual = null, confirmaApagar = false;
+  document.addEventListener('click', function (e) {
+    var li = e.target.closest && e.target.closest('li[data-id]');
+    if (!li || e.target.closest('a')) return;
+    abrir(li.dataset.id);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('li[data-id]')) abrir(e.target.dataset.id); });
+  function abrir(id) {
+    atual = dados.lancamentos.find(function (l) { return l.id === id; }); if (!atual) return;
+    confirmaApagar = false; $('eApagar').textContent = 'Apagar';
+    $('eTipo').value = atual.tipo === 'horario' ? 'venda' : atual.tipo; $('eDesc').value = atual.descricao || ''; $('eNome').value = atual.nome || '';
+    $('eValor').value = Number(atual.valor || 0).toFixed(2).replace('.', ','); $('eData').value = atual.sem_data ? '' : (atual.data || '');
+    $('eForma').value = atual.forma || ''; $('ePago').checked = !!atual.pago; tipoMudou();
+    $('eMsg').hidden = true; $('eArq').innerHTML = link(atual);
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+  function tipoMudou() { var c = $('eTipo').value === 'conta'; $('lPago').hidden = !c; $('ePagar').hidden = !c || !!(atual && atual.pago); $('lData').firstChild.textContent = c ? 'Vencimento (ou data em que pagou)' : 'Data'; }
+  $('eTipo').onchange = tipoMudou;
+  function fechar() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+  $('eFechar').onclick = fechar;
+  function aplicar(r) {
+    if (!r.ok) return aviso($('eMsg'), false, r.msg || 'Não deu certo.');
+    if (r.apagado) dados.lancamentos = dados.lancamentos.filter(function (l) { return l.id !== r.apagado; });
+    else Object.assign(atual, r.lancamento);
+    fechar(); mostrar();
+  }
+  $('eSalvar').onclick = function () {
+    var campos = { tipo: $('eTipo').value, descricao: $('eDesc').value, nome: $('eNome').value, valor: $('eValor').value, data: $('eData').value, forma: $('eForma').value };
+    if (campos.tipo === 'conta') campos.pago = $('ePago').checked;
+    this.disabled = true; var b = this;
+    post({ acao: 'editar', id: atual.id, campos: campos }).then(function (r) { b.disabled = false; aplicar(r); });
+  };
+  $('ePagar').onclick = function () { var b = this; b.disabled = true; post({ acao: 'pagar', id: atual.id }).then(function (r) { b.disabled = false; aplicar(r); }); };
+  $('eApagar').onclick = function () {
+    if (!confirmaApagar) { confirmaApagar = true; this.textContent = 'Toque de novo para apagar'; return; }
+    var b = this; b.disabled = true; post({ acao: 'apagar', id: atual.id }).then(function (r) { b.disabled = false; aplicar(r); });
+  };
+
+  // meu negócio, cardápio e serviços
+  function configuracoes() {
+    var p = dados.perfil || {};
+    $('pNeg').value = p.negocio || ''; $('pCid').value = p.cidade || ''; $('pPix').value = p.pix || ''; $('pGoo').value = p.google || '';
+    var s = p.sinal || null; $('pSinTipo').value = s && s.pct ? 'pct' : s && s.valor ? 'valor' : ''; $('pSinVal').value = s ? String(s.pct || s.valor).replace('.', ',') : ''; sinal();
+    if (dados.cardapio) { $('secCard').hidden = false; $('cLink').href = dados.cardapio.link; $('cLink').textContent = dados.cardapio.link.replace(/^https?:\/\//, ''); $('cAberto').checked = !dados.cardapio.fechado; linhas('cItens', dados.cardapio.itens, ['nome', 'preco', 'cat']); }
+    if (dados.agenda) { $('secServ').hidden = false; $('sLink').href = dados.agenda.link; $('sLink').textContent = dados.agenda.link.replace(/^https?:\/\//, ''); linhas('sItens', dados.agenda.servicos, ['nome', 'preco', 'minutos']); }
+  }
+  function sinal() { $('pSinVal').hidden = !$('pSinTipo').value; $('pSinVal').placeholder = $('pSinTipo').value === 'pct' ? 'Ex.: 30' : 'Ex.: 15,00'; }
+  $('pSinTipo').onchange = sinal;
+  $('pSalvar').onclick = function () {
+    var b = this, st = $('pSinTipo').value, v = $('pSinVal').value, sin = st === 'pct' ? { pct: v } : st === 'valor' ? { valor: v } : null;
+    b.disabled = true;
+    post({ acao: 'perfil', perfil: { negocio: $('pNeg').value, cidade: $('pCid').value, pix: $('pPix').value, google: $('pGoo').value, sinal: sin } }).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) return aviso($('pMsg'), false, r.msg || 'Não deu certo.');
+      dados.perfil = r.perfil; if (r.perfil.negocio) $('titulo').textContent = r.perfil.negocio; configuracoes(); aviso($('pMsg'), true, 'Salvo.');
+    });
+  };
+  var ROT = { nome: 'Nome', preco: 'Preço', cat: 'Categoria', minutos: 'Min' };
+  function linhas(id, lista, campos) {
+    $(id).innerHTML = '';
+    (lista || []).forEach(function (x) { addLinha(id, campos, x); });
+    if (!(lista || []).length) addLinha(id, campos, {});
+  }
+  function addLinha(id, campos, x) {
+    var d = document.createElement('div'); d.className = 'lin';
+    d.innerHTML = campos.map(function (c) {
+      var v = x[c] == null ? '' : (c === 'preco' ? Number(x[c]).toFixed(2).replace('.', ',') : x[c]);
+      return '<input aria-label="' + ROT[c] + '" placeholder="' + ROT[c] + '" data-c="' + c + '" class="c-' + c + '" value="' + esc(v) + '"' + (c === 'preco' || c === 'minutos' ? ' inputmode="decimal"' : '') + '>';
+    }).join('') + '<button type="button" class="x" aria-label="Remover">×</button>';
+    d.querySelector('.x').onclick = function () { d.remove(); };
+    $(id).appendChild(d);
+  }
+  function ler(id) {
+    return Array.prototype.map.call($(id).querySelectorAll('.lin'), function (d) {
+      var o = {}; Array.prototype.forEach.call(d.querySelectorAll('input'), function (i) { o[i.dataset.c] = i.value.trim(); }); return o;
+    }).filter(function (o) { return o.nome; });
+  }
+  $('cMais').onclick = function () { addLinha('cItens', ['nome', 'preco', 'cat'], {}); };
+  $('sMais').onclick = function () { addLinha('sItens', ['nome', 'preco', 'minutos'], {}); };
+  $('cSalvar').onclick = function () {
+    var b = this; b.disabled = true;
+    post({ acao: 'cardapio', itens: ler('cItens'), fechado: !$('cAberto').checked }).then(function (r) {
+      b.disabled = false; if (!r.ok) return aviso($('cMsg'), false, r.msg || 'Não deu certo.');
+      dados.cardapio = r.cardapio; configuracoes(); aviso($('cMsg'), true, 'Cardápio salvo. Já está no seu link.');
+    });
+  };
+  $('sSalvar').onclick = function () {
+    var b = this; b.disabled = true;
+    post({ acao: 'servicos', servicos: ler('sItens') }).then(function (r) {
+      b.disabled = false; if (!r.ok) return aviso($('sMsg'), false, r.msg || 'Não deu certo.');
+      dados.agenda = r.agenda; configuracoes(); aviso($('sMsg'), true, 'Serviços salvos. Já aparecem no seu link.');
+    });
+  };
 })();

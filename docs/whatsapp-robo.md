@@ -156,3 +156,10 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - Quem recebe: plano ativo ou no teste, com conta vencida ou vencendo em até 3 dias, ou com horário marcado hoje.
 - Dentro das 24 h: o resumo do dia completo (contas, fiado parado, clientes sumidos e a agenda de hoje), com botões. Fora das 24 h: o modelo `resumo_contas` (precisa estar aprovado; a Meta cobra como utilidade).
 - Capacidade hoje: 30 chamadas × 8 = 240 clientes por manhã. Para mais, aumentar `?max=` (até 20) ou a frequência, ou passar a Cloudflare para o plano pago.
+
+## Portal completo (05/12/2026, /painel/, functions/api/painel.js)
+- **Entrar:** /entrar/ abre o WhatsApp com "relatório"; o robô devolve o link do painel (sem senha; a conta é o número).
+- **Editar sem gastar mensagem:** tocar num lançamento abre a edição (tipo, valor, descrição, cliente, data, forma, conta paga), com "Marcar paga hoje" e "Apagar" (apaga o comprovante junto). POST /api/painel {t, acao: editar|apagar|pagar|perfil|cardapio|servicos}; sempre filtrado pelo número do link.
+- **Meu negócio:** nome, cidade, chave Pix, link do Google (só domínios do Google) e sinal (R$ ou %).
+- **Cardápio e serviços da agenda:** editar itens, preços, categorias, abrir/fechar o cardápio; serviços com preço e minutos.
+- **Para o contador:** "pacote do mês" em Excel (resumo com "Sobrou no mês" em fórmula, lançamentos, conferência do banco) e os comprovantes do mês num .zip (até 40 por vez; GET /api/planilha?tipo=pacote|comprovantes&mes=).

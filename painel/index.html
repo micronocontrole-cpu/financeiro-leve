@@ -68,6 +68,24 @@ li.it:first-child{border-top:0}
 .conf p{font-size:14.5px;color:var(--muted);margin-top:2px}
 .conf .n{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .conf a{display:inline-block;margin-top:8px;font-weight:700;color:var(--mint-ink);text-decoration:none}
+li.ed{cursor:pointer;border-radius:8px}li.ed:hover .q b{text-decoration:underline;text-decoration-color:var(--line)}
+.dica{font-size:14px;color:var(--muted);margin:-4px 0 8px}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-top:10px}
+label.f input,label.f select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper)}
+label.f input:focus,label.f select:focus,.lin input:focus{border-color:var(--mint);outline:none}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600}.chk input{width:22px;height:22px;accent-color:var(--mint-ink)}
+.lin{display:flex;gap:6px;margin-top:6px}.lin input{min-width:0;font:inherit;font-size:15px;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px}
+.lin .c-nome{flex:2.2}.lin .c-preco{flex:1}.lin .c-cat{flex:1.3}.lin .c-minutos{flex:.7}
+.cab{display:flex;gap:6px;margin-top:10px;font-size:13px;font-weight:700;color:var(--muted)}.cab span{min-width:0;padding-left:4px}.cab .c-nome{flex:2.2}.cab .c-preco{flex:1}.cab .c-cat{flex:1.3}.cab .c-minutos{flex:.7}.cab .x{width:40px;flex:none}
+.lin .x{width:40px;flex:none;border:0;background:var(--bg);border-radius:10px;font-size:20px;color:var(--muted);cursor:pointer}
+.btn.mini{min-height:42px;font-size:15px;margin-top:8px}
+.msg{margin-top:10px;border-radius:10px;padding:10px 12px;font-weight:600;font-size:15px}.msg.ok{background:var(--mint-soft);color:var(--mint-ink)}.msg.erro{background:var(--tomate-soft);color:#8A2414}
+.linkp{font-weight:700;color:var(--mint-ink);word-break:break-all;text-decoration:none}
+dialog{border:0;border-radius:18px;padding:18px;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;color:var(--ink)}
+dialog::backdrop{background:rgba(14,59,60,.45)}
+dialog h2{margin-bottom:4px}.acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.acoes .btn{margin-top:0}
+.btn.perigo{background:var(--tomate-soft);color:#8A2414}
 :focus-visible{outline:3px solid var(--sol);outline-offset:2px}
 #carregando{padding:40px 0;text-align:center;color:var(--muted)}
 </style>
@@ -92,6 +110,8 @@ li.it:first-child{border-top:0}
     <section><h2>Contas a pagar <small id="contasTot"></small></h2><div id="contas"></div>
       <a class="btn s" id="baixarContas" href="#" download>Baixar contas por semana (Excel)</a></section>
     <section><h2>Conferências do banco</h2><div id="confs"></div></section>
+    <section><h2>Para o contador</h2><p class="dica">Tudo do mês escolhido lá em cima: resumo, lançamentos e conferência do banco numa planilha, e os comprovantes num arquivo só.</p>
+      <a class="btn s" id="pacote" href="#" download>Baixar pacote do mês (Excel)</a><a class="btn s" id="zip" href="#" download hidden>Baixar comprovantes do mês (.zip)</a></section>
     <section><h2>Quem me deve <small id="fiadoTot"></small></h2><ul id="fiado"></ul></section>
     <section><h2>Para onde foi o dinheiro</h2><div id="cats"></div></section>
     <section>
@@ -104,10 +124,39 @@ li.it:first-child{border-top:0}
       <button class="btn s" id="baixarMes">Baixar planilha do mês</button>
       <button class="btn s" id="baixarTudo">Baixar planilha completa</button>
     </section>
+    <section id="secNeg"><h2>Meu negócio</h2><p class="dica">Esses dados vão nas cobranças com Pix, nos pedidos de avaliação e na sua agenda.</p>
+      <label class="f">Nome do negócio<input id="pNeg" maxlength="40" autocomplete="organization"></label>
+      <label class="f">Cidade<input id="pCid" maxlength="30" autocomplete="address-level2"></label>
+      <label class="f">Chave Pix<input id="pPix" maxlength="80" placeholder="CPF, CNPJ, celular, e-mail ou aleatória"></label>
+      <label class="f">Link de avaliação do Google<input id="pGoo" maxlength="300" inputmode="url" placeholder="https://g.page/r/…/review"></label>
+      <label class="f" for="pSinTipo">Sinal para confirmar horário</label>
+      <div class="dois"><label class="f" style="margin-top:4px"><select id="pSinTipo" aria-label="Tipo de sinal"><option value="">Sem sinal</option><option value="valor">Valor em R$</option><option value="pct">Em %</option></select></label>
+      <label class="f" style="margin-top:4px"><input id="pSinVal" inputmode="decimal" aria-label="Valor do sinal" hidden></label></div>
+      <button class="btn p mini" id="pSalvar">Salvar</button><div id="pMsg" class="msg" hidden role="status"></div></section>
+    <section id="secCard" hidden><h2>Cardápio</h2><p class="dica">Link para seus clientes: <a class="linkp" id="cLink" target="_blank" rel="noopener"></a></p>
+      <label class="chk"><input type="checkbox" id="cAberto"> Aberto para pedidos</label>
+      <div class="cab"><span class="c-nome">Item</span><span class="c-preco">Preço</span><span class="c-cat">Categoria</span><span class="x"></span></div><div id="cItens"></div><button class="btn s mini" id="cMais" type="button">+ Adicionar item</button>
+      <button class="btn p mini" id="cSalvar">Salvar cardápio</button><div id="cMsg" class="msg" hidden role="status"></div></section>
+    <section id="secServ" hidden><h2>Serviços da agenda</h2><p class="dica">Link para seus clientes marcarem: <a class="linkp" id="sLink" target="_blank" rel="noopener"></a></p>
+      <div class="cab"><span class="c-nome">Serviço</span><span class="c-preco">Preço</span><span class="c-minutos">Min</span><span class="x"></span></div><div id="sItens"></div><button class="btn s mini" id="sMais" type="button">+ Adicionar serviço</button>
+      <button class="btn p mini" id="sSalvar">Salvar serviços</button><div id="sMsg" class="msg" hidden role="status"></div></section>
     <a class="btn p" href="https://wa.me/5561982254407" id="voltar">Voltar ao WhatsApp</a>
-    <p class="rod">Mostra só o que você anotou com o robô. Este link é pessoal: não compartilhe.<br>Se alguém pegou seu link, mande <b>cancelar meus links</b> no WhatsApp.</p>
+    <p class="rod">Toque num lançamento para corrigir ou apagar. Mostra só o que você anotou com o robô. Este link é pessoal: não compartilhe.<br>Se alguém pegou seu link, mande <b>cancelar meus links</b> no WhatsApp.</p>
   </div>
 </main>
+<dialog id="editar" aria-labelledby="eTit">
+  <h2 id="eTit">Editar lançamento</h2><div id="eArq"></div>
+  <div class="dois"><label class="f">Tipo<select id="eTipo"><option value="venda">Venda</option><option value="receb">Fiado recebido</option><option value="despesa">Gasto</option><option value="conta">Conta a pagar</option><option value="retirada">Pra casa</option></select></label>
+  <label class="f">Valor (R$)<input id="eValor" inputmode="decimal"></label></div>
+  <label class="f">Descrição<input id="eDesc" maxlength="80"></label>
+  <label class="f">Cliente ou fornecedor<input id="eNome" maxlength="60"></label>
+  <div class="dois"><label class="f" id="lData">Data<input id="eData" type="date"></label>
+  <label class="f">Forma<select id="eForma"><option value="">—</option><option value="pix">Pix</option><option value="dinheiro">Dinheiro</option><option value="cartao">Cartão</option><option value="fiado">Fiado</option><option value="boleto">Boleto</option><option value="banco">Banco</option></select></label></div>
+  <label class="chk" id="lPago"><input type="checkbox" id="ePago"> Conta já paga</label>
+  <div id="eMsg" class="msg" hidden role="alert"></div>
+  <div class="acoes"><button class="btn p" id="eSalvar">Salvar</button><button class="btn s" id="eFechar" type="button">Cancelar</button>
+  <button class="btn s" id="ePagar" type="button">Marcar paga hoje</button><button class="btn perigo" id="eApagar" type="button">Apagar</button></div>
+</dialog>
 <script src="/painel/painel.js"></script>
 </body>
 </html>
