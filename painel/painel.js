@@ -140,7 +140,7 @@
     var p = mes.split('-'), nm = MESES[+p[1] - 1], base = '/api/planilha?t=' + encodeURIComponent(t);
     $('pacote').href = base + '&tipo=pacote&mes=' + mes; $('pacoteNome').textContent = 'Pacote de ' + nm + ' para o contador';
     $('zipLi').hidden = !doMes().some(function (l) { return l.arquivo; }); $('zip').href = base + '&tipo=comprovantes&mes=' + mes; $('zipNome').textContent = 'Comprovantes de ' + nm;
-    $('plContas').href = base + '&tipo=contas'; $('plFiado').href = base + '&tipo=fiado';
+    $('plContas').href = base + '&tipo=contas'; $('plFiado').href = base + '&tipo=fiado'; $('plPbi').href = base + '&tipo=powerbi';
     $('plAno').href = base + '&tipo=ano&ano=' + p[0]; $('plAnoNome').textContent = 'Seu ' + p[0] + ' mês a mês';
   }
   var mostrarOriginal = mostrar;

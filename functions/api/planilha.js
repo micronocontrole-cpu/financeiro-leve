@@ -5,11 +5,12 @@
    GET ?t=…&tipo=comprovantes&mes=AAAA-MM → .zip com os comprovantes do mês (até 40 arquivos por vez)
    GET ?t=…&tipo=fiado                  → quem me deve, com os movimentos do fiado
    GET ?t=…&tipo=ano&ano=AAAA           → o ano mês a mês (vendido, entrou, gastos, pra casa, sobrou)
+   GET ?t=…&tipo=powerbi                → todos os lançamentos numa tabela simples, para o curso de Power BI
    O link vem do painel (t do painel, 30 dias) ou do robô (t "planilha", 1 dia, para o WhatsApp buscar o arquivo).
    Os dois param de valer se o cliente mandar "cancelar meus links". */
 import { lerLink } from '../../lib/link.js';
 import { arquivosDe, baixarArquivo } from '../../lib/arquivos.js';
-import { planilhaContas, planilhaConferencias, conferenciasDoMes, planilhaPacote, planilhaFiado, planilhaAno, dataDe } from '../../lib/semana.js';
+import { planilhaContas, planilhaConferencias, conferenciasDoMes, planilhaPacote, planilhaFiado, planilhaAno, planilhaPowerBI, dataDe } from '../../lib/semana.js';
 import { MIME_XLSX, zip } from '../../lib/xlsx.js';
 import { sb, lerPerfil, hojeSP, conferenciasDe } from './whatsapp.js';
 
@@ -42,6 +43,9 @@ export async function onRequestGet({ request, env }) {
     const lista = conferenciasDoMes(await conferenciasDe(env, tel), mes);
     if (!lista.length) return erro('Não há conferência do banco para esse mês.', 404);
     bytes = planilhaConferencias(lista, mes, negocio); nome = 'conferencia-banco-' + mes + '.xlsx';
+  } else if (tipo === 'powerbi') {
+    const lanc = (await sb(env, 'wa_lancamentos?telefone=eq.' + encodeURIComponent(tel) + '&select=id,tipo,valor,nome,descricao,data,forma,categoria,pago,criado_em&limit=10000')) || [];
+    bytes = planilhaPowerBI(lanc); nome = 'meus-dados-power-bi.xlsx';
   } else if (tipo === 'fiado' || tipo === 'ano') {
     const lanc = (await sb(env, 'wa_lancamentos?telefone=eq.' + encodeURIComponent(tel) + '&select=id,tipo,valor,nome,descricao,data,forma,pago,criado_em&limit=5000')) || [];
     if (tipo === 'fiado') { bytes = planilhaFiado(lanc, hoje, negocio); nome = 'fiado-' + hoje + '.xlsx'; }

@@ -223,6 +223,9 @@ async function comandoConfig(env, tel, cli, fala) {
   if (/^(cancelar|sair de|desligar|bloquear|trocar|invalidar) (todos )?(os )?(meus )?links?$|^(sair de todos os links|alguem pegou meu link)$/.test(t)) return cancelarLinks(env, tel);
   if (/^(minhas )?contas (por|da|desta|dessa|de|na) semana$|^contas semana a semana$|^semana das contas$/.test(t)) return contasDaSemana(env, tel, false);
   if (/^(planilha|tabela|excel) (de |das |dos )?(contas|boletos|contas a pagar|vencimentos)( (da|por|de) semana)?$/.test(t)) return contasDaSemana(env, tel, true);
+  if (/^(o |um |quero (o )?|ver (o )?)?(curso|cursos|power ?bi|curso de power ?bi|curso power ?bi)$/.test(t))
+    return wa(env, tel, { type: 'interactive', interactive: { type: 'cta_url', body: { text: '📊 *Curso grátis: Power BI do zero para o pequeno negócio*\n\nVocê monta um painel de vendas, lucro e metas com uma planilha de prática e, no fim, com os seus números daqui. Aulas curtas, fórmulas prontas para copiar e um módulo de inteligência artificial.\n\nPrecisa de um computador com Windows (o Power BI Desktop é grátis).' },
+      action: { name: 'cta_url', parameters: { display_text: 'Abrir o curso', url: SITE + '/cursos/power-bi/' } } } });
   if (/^(minhas |as |ver |quero (as )?)?(planilhas|modelos( de planilhas?)?|planilhas prontas)$/.test(t))
     return botaoPainel(env, tel, '📊 Suas planilhas ficam no painel, na parte *Planilhas*:\n• já preenchidas com o que você anotou aqui: contas por semana, quem me deve, seu ano mês a mês e o pacote do mês para o contador;\n• e 7 modelos prontos (Gestão do Mês, Preço e Margem, Estoque, MEI em Dia, Fechamento de Caixa e mais).\n\nPor aqui também mando: *planilha de contas*, *planilha do fiado* ou *planilha do ano*.');
   if (/^(planilha|tabela|excel) (do |de |dos )?(fiado|fiados|quem me deve|devedores)$/.test(t)) {

@@ -168,3 +168,10 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - **Preenchidas com os números do cliente** (o diferencial contra planilha vazia de marketplace): contas por semana, quem me deve (fiado), o ano mês a mês, pacote do mês para o contador e comprovantes do mês (.zip). GET /api/planilha?tipo=contas|fiado|ano|pacote|comprovantes.
 - **Modelos prontos:** as 7 planilhas premium de /planilhas/arquivo/ (Gestão do Mês, Preço e Margem, Estoque, MEI em Dia, Conferência de Recebimentos, Fechamento de Caixa, Contas e Fiado) e o kit .zip.
 - No robô: "planilhas" (manda o painel), "planilha de contas", "planilha do fiado", "planilha do ano".
+
+## Curso grátis: Power BI do zero (06/12/2026, /cursos/power-bi/)
+- 7 módulos, 21 aulas e 7 testes, numa página só (navegação por #id, progresso salvo no navegador). Público: dono de MEI ou micro que nunca abriu o Power BI. Serve também de isca no site (está no rodapé e no sitemap).
+- Base de prática inventada: `cursos/power-bi/arquivos/lanche-da-praca.xlsx` (Vendas, Produtos, Despesas, Metas, Pedidos), gerada por `tools/gerar-base-powerbi.py` (semente fixa: os números de "Confira" das aulas batem com ela; se mudar o gerador, refazer os números).
+- Histórias escondidas para as aulas de IA: bebidas caem quase pela metade em julho (conserto do freezer nas despesas); pedido do app de entrega é maior (R$ 41,40 contra ~R$ 32).
+- IA no curso (conferido em dez/2026): Copilot exige capacidade paga Fabric F2+ ou Premium P1+ (não ensinado); Q&A aposentado até o fim de dez/2026 (não ensinado); grátis: Árvore de decomposição, Principais influenciadores e IA de conversa para escrever DAX.
+- Módulo 7 usa os dados do cliente: GET /api/planilha?tipo=powerbi (aba Lancamentos: Data, Tipo, Descricao, Cliente, Forma, Categoria, Situacao, Valor, Entrada, Saida). No portal: Planilhas → "Seus dados para o Power BI" e "Abrir o curso". No robô: "curso" ou "power bi".

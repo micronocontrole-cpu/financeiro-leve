@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Power BI do zero para o pequeno negócio — curso grátis | Micro no Controle</title>
+<meta name="description" content="Curso grátis de Power BI do zero, feito para MEI e pequeno negócio: monte o painel de vendas, lucro e metas com uma planilha de prática e depois com os seus números. Inclui DAX passo a passo e os recursos de IA do Power BI.">
+<meta name="theme-color" content="#0E3B3C">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://micronocontrole.com/cursos/power-bi/">
+<meta property="og:title" content="Power BI do zero para o pequeno negócio — curso grátis">
+<meta property="og:description" content="Monte o painel do seu negócio no Power BI: vendas, lucro, metas e IA, passo a passo.">
+<meta property="og:image" content="https://micronocontrole.com/img/og.png">
+<link rel="stylesheet" href="/assets/fontes.css">
+<style>
+:root{--deep:#0E3B3C;--deep-2:#14504F;--mint:#22C3A6;--mint-ink:#0A6B5E;--mint-soft:#DDF5EF;--sol:#FFCF3A;--sol-soft:#FFF4CC;--tomate:#E5482F;--tomate-soft:#FDE6E1;
+--bg:#F2F7F6;--paper:#fff;--ink:#152224;--muted:#4D6063;--line:#D3DFDD;--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif;--mono:ui-monospace,'Cascadia Code','Consolas',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-padding-top:80px}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--mint-ink)}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px;border-radius:4px}
+.topo{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff;display:flex;align-items:center;gap:14px;padding:12px 18px}
+.topo .marca{color:#fff;text-decoration:none;font-family:var(--display);font-weight:800;font-size:17px;white-space:nowrap}
+.topo .nome{color:#CDE9E5;font-size:15px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topo .prog{font-size:14px;font-weight:700;color:var(--sol);white-space:nowrap}
+.topo .menu{display:none;background:transparent;border:1.5px solid #3C6B6B;color:#fff;border-radius:10px;padding:6px 12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.curso{display:grid;grid-template-columns:300px minmax(0,1fr);max-width:1240px;margin:0 auto}
+nav.aulas{position:sticky;top:58px;align-self:start;max-height:calc(100vh - 58px);overflow:auto;padding:22px 14px 40px 18px;border-right:1px solid var(--line)}
+nav.aulas .mod{margin-top:18px}
+nav.aulas .mod:first-child{margin-top:0}
+nav.aulas h3{font-family:var(--display);font-size:14.5px;font-weight:800;color:var(--deep);padding:0 8px 4px}
+nav.aulas a{display:flex;gap:8px;align-items:flex-start;text-decoration:none;color:var(--ink);font-size:15px;line-height:1.35;padding:7px 8px;border-radius:8px}
+nav.aulas a:hover{background:#E4EEEC}
+nav.aulas a[aria-current]{background:var(--deep);color:#fff}
+nav.aulas a .ok{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);margin-top:1px;display:grid;place-items:center;font-size:11px;font-weight:800;color:transparent}
+nav.aulas a.feito .ok{background:var(--mint);border-color:var(--mint);color:#06302A}
+nav.aulas a[aria-current] .ok{border-color:#5E8C8B}
+main{padding:30px 32px 80px;min-width:0}
+section.aula{display:none;max-width:72ch}
+section.aula.ver{display:block}
+.trilha{font-size:14.5px;font-weight:700;color:var(--mint-ink)}
+section.aula h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,4vw,38px);line-height:1.08;letter-spacing:-.02em;margin:6px 0 10px}
+section.aula .lead{font-size:19px;color:var(--muted);margin-bottom:6px}
+section.aula h2{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.2;margin:30px 0 8px}
+section.aula p{margin-top:12px}
+section.aula ul,section.aula ol{margin:12px 0 0 22px}
+section.aula li{margin-top:6px}
+section.aula li::marker{color:var(--mint-ink);font-weight:700}
+section.aula ol.passos{list-style:none;margin-left:0;counter-reset:p}
+ol.passos>li{counter-increment:p;position:relative;padding-left:44px;margin-top:14px}
+ol.passos>li::before{content:counter(p);position:absolute;left:0;top:1px;width:30px;height:30px;border-radius:50%;background:var(--deep);color:#fff;font-weight:800;font-size:15px;display:grid;place-items:center}
+b.ui{font-weight:700;background:#E4EEEC;border-radius:5px;padding:0 5px;white-space:nowrap}
+.fx{margin-top:14px;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;display:grid;grid-template-columns:auto 1fr auto;align-items:stretch;overflow:hidden}
+.fx .f{background:#E4EEEC;color:var(--deep);font-family:var(--mono);font-style:italic;font-weight:700;font-size:15px;padding:12px 12px;border-right:1.5px solid var(--line)}
+.fx code{font-family:var(--mono);font-size:15px;line-height:1.55;padding:11px 14px;white-space:pre-wrap;word-break:break-word;color:#123}
+.fx button{border:0;border-left:1.5px solid var(--line);background:transparent;font:inherit;font-size:14px;font-weight:700;color:var(--mint-ink);padding:0 14px;cursor:pointer}
+.fx button:hover{background:var(--mint-soft)}
+.caixa{margin-top:18px;border-radius:14px;padding:14px 16px}
+.caixa>strong{display:block;font-family:var(--display);font-size:16px;margin-bottom:2px}
+.caixa p:first-of-type{margin-top:0}
+.confira{background:var(--mint-soft)}.confira>strong{color:var(--mint-ink)}
+.cuidado{background:var(--sol-soft)}.cuidado>strong{color:#6B4E00}
+.pratica{background:var(--paper);border:1.5px dashed #9DBDB8}.pratica>strong{color:var(--deep)}
+section.aula h1:focus{outline:none}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px;padding-top:20px;border-top:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;font:inherit;font-weight:800;font-size:16px;text-decoration:none;cursor:pointer;border:0}
+.btn.p{background:var(--mint);color:#06302A}.btn.p:hover{background:#1DB197}
+.btn.s{background:var(--paper);color:var(--deep);border:2px solid var(--line)}.btn.s:hover{border-color:var(--mint)}
+.btn.feito{background:var(--deep);color:#fff}
+.acoes .esp{flex:1}
+/* painel-modelo (o que a pessoa vai construir) */
+.painel{margin-top:24px;background:var(--deep);border-radius:18px;padding:16px;color:#fff;box-shadow:0 18px 40px -24px rgba(14,59,60,.7)}
+.painel .tit{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;color:#A9D3CC;margin-bottom:12px}
+.painel .tit b{font-family:var(--display);font-size:18px;color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:var(--deep-2);border-radius:12px;padding:10px 12px}
+.kpi span{display:block;font-size:13px;color:#A9D3CC}
+.kpi b{font-family:var(--display);font-size:clamp(17px,2.2vw,24px);font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.kpi.sol b{color:var(--sol)}
+.graf{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;margin-top:10px}
+.graf>div{background:var(--deep-2);border-radius:12px;padding:10px 12px}
+.graf h4{font-size:13px;font-weight:600;color:#A9D3CC;margin-bottom:8px}
+.barras{display:flex;align-items:flex-end;gap:5px;height:120px}
+.barras i{flex:1;background:var(--mint);border-radius:4px 4px 0 0;position:relative}
+.barras i.baixo{background:var(--sol)}
+.meses{display:flex;gap:5px;font-size:11px;color:#A9D3CC;margin-top:4px}.meses span{flex:1;text-align:center}
+.canal{margin-top:6px}.canal div{display:flex;justify-content:space-between;font-size:13px}.canal em{font-style:normal;color:#A9D3CC}
+.canal .b{height:8px;border-radius:4px;background:#0B3333;margin:3px 0 8px;overflow:hidden}.canal .b i{display:block;height:100%;background:var(--mint)}
+.legenda{font-size:13.5px;color:var(--muted);margin-top:8px}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.grade>div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.grade h3{font-family:var(--display);font-size:17px;font-weight:800}
+.grade p{margin-top:4px;font-size:15.5px;color:var(--muted)}
+.mods{margin:14px 0 0;list-style:none;counter-reset:m}
+.mods li{counter-increment:m;display:grid;grid-template-columns:34px 1fr;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.mods li::before{content:counter(m);grid-row:1/span 2;width:30px;height:30px;border-radius:9px;background:var(--mint-soft);color:var(--mint-ink);font-weight:800;display:grid;place-items:center}
+.mods b{font-weight:700}.mods span{font-size:15px;color:var(--muted)}
+table.cola{width:100%;border-collapse:collapse;margin-top:14px;font-size:15.5px;background:var(--paper);border-radius:12px;overflow:hidden}
+table.cola th,table.cola td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.cola th{background:var(--deep);color:#fff;font-weight:700}
+table.cola code{font-family:var(--mono);font-size:14.5px;color:var(--deep);font-weight:700}
+fieldset.q{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px 12px;margin-top:16px;background:var(--paper)}
+fieldset.q legend{font-weight:700;padding:0 6px;font-size:16.5px}
+fieldset.q label{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;border-radius:8px;cursor:pointer;font-size:16px}
+fieldset.q label:hover{background:#F0F6F5}
+fieldset.q input{width:20px;height:20px;margin-top:3px;accent-color:var(--mint-ink);flex:none}
+fieldset.q .resp{display:none;margin-top:8px;padding:10px 12px;border-radius:10px;font-size:15.5px}
+fieldset.q.certo .resp{display:block;background:var(--mint-soft)}
+fieldset.q.errado .resp{display:block;background:var(--tomate-soft)}
+.nota{font-weight:800;margin-top:14px;font-size:17px}
+@media (max-width:980px){
+  .curso{grid-template-columns:1fr}
+  .topo .menu{display:inline-flex}
+  nav.aulas{display:none;position:fixed;top:56px;left:0;right:0;bottom:0;max-height:none;background:var(--bg);z-index:15;border:0}
+  body.abre nav.aulas{display:block}
+  main{padding:22px 18px 70px}
+}
+@media (max-width:640px){.fx{grid-template-columns:auto 1fr}.fx button{grid-column:1/-1;border-left:0;border-top:1.5px solid var(--line);padding:8px}.kpis{grid-template-columns:1fr 1fr}.graf,.grade{grid-template-columns:1fr}body{font-size:16.5px}.topo .nome{display:none}}
+@media (prefers-reduced-motion:no-preference){section.aula.ver{animation:entra .25s ease-out}@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="/">Micro no Controle</a>
+  <span class="nome">Power BI do zero para o pequeno negócio</span>
+  <span class="prog" id="prog" aria-live="polite"></span>
+  <button class="menu" id="menu" aria-expanded="false" aria-controls="aulas">Aulas</button>
+</header>
+<div class="curso">
+<nav class="aulas" id="aulas" aria-label="Aulas do curso"></nav>
+<main id="conteudo">
+
+<!-- ================= INÍCIO ================= -->
+<section class="aula" id="inicio" data-modulo="Comece aqui" data-titulo="Apresentação" data-extra="1">
+  <p class="trilha">Curso grátis · do zero · 7 módulos curtos</p>
+  <h1>Power BI do zero, com os números do seu negócio</h1>
+  <p class="lead">Você vai pegar uma planilha de vendas com 14 mil linhas e transformar num painel que responde, numa tela só: quanto vendi, quanto sobrou, o que mais vende e o que caiu.</p>
+  <div class="painel" role="img" aria-label="Exemplo do painel que você vai montar: faturamento de R$ 264.935, lucro de R$ 54.487, margem de 20,6% e ticket médio de R$ 34,63, com o faturamento de cada mês e a divisão por canal de venda.">
+    <div class="tit"><b>Lanche da Praça · 2026</b><span>o painel que você monta no curso</span></div>
+    <div class="kpis">
+      <div class="kpi"><span>Faturamento</span><b>R$ 264.935</b></div>
+      <div class="kpi"><span>Lucro</span><b>R$ 54.487</b></div>
+      <div class="kpi sol"><span>Margem</span><b>20,6%</b></div>
+      <div class="kpi"><span>Ticket médio</span><b>R$ 34,63</b></div>
+    </div>
+    <div class="graf">
+      <div><h4>Faturamento por mês <span style="color:var(--sol)">· fevereiro foi o mais fraco</span></h4>
+        <div class="barras" id="barras"></div>
+        <div class="meses"><span>jan</span><span>fev</span><span>mar</span><span>abr</span><span>mai</span><span>jun</span><span>jul</span><span>ago</span><span>set</span><span>out</span><span>nov</span></div>
+      </div>
+      <div><h4>Por onde vende</h4>
+        <div class="canal">
+          <div><span>Balcão</span><em>51%</em></div><div class="b"><i style="width:51.3%"></i></div>
+          <div><span>App de entrega</span><em>30%</em></div><div class="b"><i style="width:30.4%"></i></div>
+          <div><span>WhatsApp</span><em>18%</em></div><div class="b"><i style="width:18.3%"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="legenda">Números da planilha de prática (um negócio inventado). No fim do curso você monta o mesmo painel com o que anotou no Micro no Controle.</p>
+
+  <h2>O que você precisa</h2>
+  <div class="grade">
+    <div><h3>Um computador com Windows</h3><p>O Power BI Desktop é grátis e roda no Windows 10 e no Windows 11. No Mac ele não funciona.</p></div>
+    <div><h3>A planilha de prática</h3><p>O Lanche da Praça: vendas, produtos, despesas e metas de 2026. <a href="/cursos/power-bi/arquivos/lanche-da-praca.xlsx" download>Baixar a planilha</a>.</p></div>
+    <div><h3>Uns 20 minutos por módulo</h3><p>Aulas curtas para fazer junto, com o número certo para você conferir no fim de cada uma.</p></div>
+    <div><h3>Nada de pagar</h3><p>Tudo é feito no Power BI Desktop, que é grátis. Só publicar na internet para outras pessoas verem exige a licença paga.</p></div>
+  </div>
+
+  <h2>O caminho</h2>
+  <ol class="mods">
+    <li><b>Primeiros passos</b><span>Instalar, conhecer a tela e fazer o primeiro gráfico.</span></li>
+    <li><b>Arrumar os dados</b><span>O Power Query: tipos de coluna, coluna de valor e atualização.</span></li>
+    <li><b>Ligar as tabelas</b><span>Produtos, calendário e os erros mais comuns.</span></li>
+    <li><b>As fórmulas (DAX)</b><span>Faturamento, ticket, lucro, margem, mês anterior e metas.</span></li>
+    <li><b>O painel</b><span>Montar a página, filtros, formato em reais, celular e PDF.</span></li>
+    <li><b>Inteligência artificial</b><span>O que tem de IA no Power BI hoje e como usar de graça.</span></li>
+    <li><b>O seu negócio</b><span>O painel com os seus números do Micro no Controle e a rotina do mês.</span></li>
+  </ol>
+  <div class="acoes"><a class="btn p" href="#m1a1">Começar a primeira aula</a><a class="btn s" href="/cursos/power-bi/arquivos/lanche-da-praca.xlsx" download>Baixar a planilha de prática</a></div>
+</section>
+
+<!-- ================= MÓDULO 1 ================= -->
+<section class="aula" id="m1a1" data-modulo="1. Primeiros passos" data-titulo="Para que serve o Power BI">
+  <p class="trilha">Módulo 1 · Aula 1</p>
+  <h1>Para que serve o Power BI no pequeno negócio</h1>
+  <p class="lead">Planilha guarda os números. O Power BI mostra o que eles querem dizer.</p>
+  <p>Numa planilha de vendas, cada venda é uma linha. Depois de alguns meses são milhares de linhas, e responder "quanto vendi em julho?" ou "qual produto caiu?" vira um trabalho de filtro e soma toda vez.</p>
+  <p>O Power BI é um programa da Microsoft que lê essa planilha e monta um <strong>painel</strong>: uma tela com os números principais e gráficos que se atualizam sozinhos quando a planilha muda. Você monta uma vez e usa todo mês.</p>
+  <h2>O que ele responde para quem tem um negócio pequeno</h2>
+  <ul>
+    <li>Quanto entrou e quanto sobrou no mês, e se foi melhor que o mês passado.</li>
+    <li>Quais produtos ou serviços vendem mais e quais dão mais lucro.</li>
+    <li>Por onde o cliente compra: balcão, WhatsApp, aplicativo.</li>
+    <li>Se a meta do mês vai ser batida.</li>
+    <li>Onde está o problema quando o número cai.</li>
+  </ul>
+  <h2>Quanto custa</h2>
+  <p>O <strong>Power BI Desktop</strong>, o programa onde você monta os painéis, é grátis. A Microsoft cobra pelo <strong>Power BI Pro</strong>, que serve para publicar o painel na internet e compartilhar com outras pessoas: no site da Microsoft, em dezembro de 2026, custa R$ 80,20 por usuário por mês no plano anual, sem impostos.</p>
+  <p>Neste curso você não precisa do Pro. Tudo é feito no Desktop, e para mostrar o painel a alguém (sócio, contador) você exporta em PDF e manda no WhatsApp.</p>
+  <div class="caixa cuidado"><strong>Usa Mac?</strong><p>O Power BI Desktop só roda no Windows 10 e no Windows 11. Se você só tem Mac, faça o curso num computador com Windows.</p></div>
+  <div class="caixa pratica"><strong>Antes da próxima aula</strong><p>Baixe a <a href="/cursos/power-bi/arquivos/lanche-da-praca.xlsx" download>planilha de prática do Lanche da Praça</a> e salve numa pasta fácil de achar, como Documentos. Abra no Excel e dê uma olhada nas abas: é com ela que vamos trabalhar.</p></div>
+</section>
+
+<section class="aula" id="m1a2" data-modulo="1. Primeiros passos" data-titulo="Instalar e conhecer a tela">
+  <p class="trilha">Módulo 1 · Aula 2</p>
+  <h1>Instalar o Power BI e conhecer a tela</h1>
+  <p class="lead">Cinco minutos para instalar e três lugares da tela que você vai usar o tempo todo.</p>
+  <h2>Instalar</h2>
+  <ol class="passos">
+    <li>No Windows, abra a <b class="ui">Microsoft Store</b> (procure "Store" no menu Iniciar).</li>
+    <li>Busque <b class="ui">Power BI Desktop</b> e clique em <b class="ui">Obter</b>. A Microsoft também oferece o instalador direto no site dela; os dois servem.</li>
+    <li>Abra o programa. Se aparecer uma janela pedindo para entrar com uma conta, você pode fechar: para montar painéis no seu computador, não precisa de conta.</li>
+  </ol>
+  <h2>Os três lugares da tela</h2>
+  <ol class="passos">
+    <li><strong>A faixa de cima</strong> (Página Inicial, Inserir, Modelagem, Exibição…). É onde ficam os botões de buscar dados e criar fórmulas.</li>
+    <li><strong>A barra da esquerda</strong>, com três ícones principais: <b class="ui">Relatório</b> (onde você monta os gráficos), <b class="ui">Tabela</b> (onde vê os dados linha por linha) e <b class="ui">Modelo</b> (onde liga uma tabela na outra).</li>
+    <li><strong>Os painéis da direita</strong>: <b class="ui">Visualizações</b> (os tipos de gráfico), <b class="ui">Dados</b> (as tabelas e colunas que você trouxe) e <b class="ui">Filtros</b>.</li>
+  </ol>
+  <div class="caixa cuidado"><strong>Os nomes mudam um pouco</strong><p>A Microsoft atualiza o Power BI todo mês. Se um botão estiver com outro nome ou em outro lugar, procure pelo ícone parecido ou pela palavra principal. A lógica do curso não muda.</p></div>
+</section>
+
+<section class="aula" id="m1a3" data-modulo="1. Primeiros passos" data-titulo="O primeiro gráfico em 10 minutos">
+  <p class="trilha">Módulo 1 · Aula 3</p>
+  <h1>O primeiro gráfico em 10 minutos</h1>
+  <p class="lead">Trazer a planilha para o Power BI e ver, de cara, o que mais vende.</p>
+  <ol class="passos">
+    <li>Na <b class="ui">Página Inicial</b>, clique em <b class="ui">Obter dados</b> e escolha <b class="ui">Pasta de trabalho do Excel</b>.</li>
+    <li>Escolha o arquivo <strong>lanche-da-praca.xlsx</strong>. Abre a janela <b class="ui">Navegador</b>, com as abas da planilha.</li>
+    <li>Marque só a aba <strong>Vendas</strong> e clique em <b class="ui">Carregar</b>. Em alguns segundos ela aparece no painel <b class="ui">Dados</b>, à direita.</li>
+    <li>Em <b class="ui">Visualizações</b>, clique no ícone de <b class="ui">Cartão</b>. Depois, no painel Dados, arraste a coluna <strong>Quantidade</strong> para dentro do cartão.</li>
+    <li>Clique num espaço vazio da página. Agora escolha o <b class="ui">Gráfico de colunas clusterizado</b>, arraste <strong>Produto</strong> para o eixo X e <strong>Quantidade</strong> para o eixo Y.</li>
+    <li>Salve: <b class="ui">Arquivo</b> → <b class="ui">Salvar como</b> → <strong>lanche-da-praca.pbix</strong>. É nesse arquivo que você vai trabalhar o curso todo.</li>
+  </ol>
+  <div class="caixa confira"><strong>Confira</strong><p>O cartão deve mostrar <strong>17.427</strong> itens vendidos (ou "17,43 mil", que é o mesmo número resumido). No gráfico, os três mais vendidos em quantidade são Pastel de queijo (1.451), Suco natural (1.423) e Pastel de carne (1.409).</p></div>
+  <div class="caixa pratica"><strong>Experimente</strong><p>Clique numa das barras do gráfico: o cartão muda e mostra só a quantidade daquele produto. Clique de novo para voltar. Essa conversa entre os gráficos é o que faz o Power BI ser diferente de uma planilha.</p></div>
+</section>
+
+<section class="aula" id="m1q" data-modulo="1. Primeiros passos" data-titulo="Teste do módulo 1" data-quiz="1">
+  <p class="trilha">Módulo 1 · Teste</p>
+  <h1>Teste rápido do módulo 1</h1>
+  <p class="lead">Três perguntas. Não vale nota: é para você ver se ficou claro.</p>
+  <fieldset class="q" data-certa="b"><legend>1. O que é grátis no Power BI?</legend>
+    <label><input type="radio" name="q11" value="a"> Publicar painéis na internet para a equipe</label>
+    <label><input type="radio" name="q11" value="b"> Montar painéis no Power BI Desktop, no seu computador</label>
+    <label><input type="radio" name="q11" value="c"> Nada, tudo é pago</label>
+    <p class="resp">O Desktop é grátis. Publicar e compartilhar online é o que pede a licença Pro.</p></fieldset>
+  <fieldset class="q" data-certa="c"><legend>2. Onde você vê os dados linha por linha?</legend>
+    <label><input type="radio" name="q12" value="a"> Em Relatório</label>
+    <label><input type="radio" name="q12" value="b"> Em Visualizações</label>
+    <label><input type="radio" name="q12" value="c"> Em Tabela</label>
+    <p class="resp">A visão de Tabela mostra os dados; a de Relatório é onde ficam os gráficos.</p></fieldset>
+  <fieldset class="q" data-certa="a"><legend>3. Você clicou numa barra do gráfico e o cartão mudou. Por quê?</legend>
+    <label><input type="radio" name="q13" value="a"> Os gráficos da página se filtram entre si</label>
+    <label><input type="radio" name="q13" value="b"> O Power BI apagou os outros produtos</label>
+    <label><input type="radio" name="q13" value="c"> O arquivo foi salvo de novo</label>
+    <p class="resp">Clicar num gráfico filtra os outros da página. Nada é apagado.</p></fieldset>
+  <button class="btn s conferir" type="button">Conferir respostas</button><p class="nota" aria-live="polite"></p>
+</section>
+
+<!-- ================= MÓDULO 2 ================= -->
+<section class="aula" id="m2a1" data-modulo="2. Arrumar os dados" data-titulo="Por que arrumar antes de analisar">
+  <p class="trilha">Módulo 2 · Aula 1</p>
+  <h1>Por que arrumar os dados antes de analisar</h1>
+  <p class="lead">Data que virou texto e número com vírgula no lugar errado estragam qualquer painel.</p>
+  <p>O Power BI tem uma oficina para arrumar os dados antes de usar: o <strong>Power Query</strong>. Tudo o que você faz nele vira uma receita, e a receita é repetida sozinha toda vez que você atualiza a planilha.</p>
+  <ol class="passos">
+    <li>Na <b class="ui">Página Inicial</b>, clique em <b class="ui">Transformar dados</b>. Abre o editor do Power Query.</li>
+    <li>À esquerda ficam as consultas (por enquanto, só <strong>Vendas</strong>). No meio, os dados.</li>
+    <li>Olhe o ícone ao lado do nome de cada coluna. Um calendário quer dizer <strong>data</strong>; "1.2" quer dizer <strong>número decimal</strong>; "123", <strong>número inteiro</strong>; "ABC", <strong>texto</strong>.</li>
+    <li>Confira: <strong>Data</strong> deve ser data; <strong>Quantidade</strong>, número inteiro; <strong>Preco</strong>, número decimal. Se alguma estiver errada, clique no ícone e escolha o tipo certo.</li>
+  </ol>
+  <h2>As três regras da planilha boa</h2>
+  <ul>
+    <li><strong>Uma linha por acontecimento</strong>: cada venda, cada despesa, numa linha.</li>
+    <li><strong>Sem linha de total</strong> no meio ou no fim. Quem soma é o Power BI.</li>
+    <li><strong>Cabeçalho na primeira linha</strong>, com nomes que não mudam de um mês para o outro.</li>
+  </ul>
+  <div class="caixa cuidado"><strong>Erro comum</strong><p>Data como texto: a coluna aparece com "ABC" e os meses ficam em ordem alfabética (abril antes de janeiro). Trocar o tipo para Data resolve.</p></div>
+</section>
+
+<section class="aula" id="m2a2" data-modulo="2. Arrumar os dados" data-titulo="Criar a coluna de valor">
+  <p class="trilha">Módulo 2 · Aula 2</p>
+  <h1>Criar a coluna Valor e o dia da semana</h1>
+  <p class="lead">A planilha tem quantidade e preço, mas não o valor de cada linha. Vamos criar.</p>
+  <ol class="passos">
+    <li>Ainda no Power Query, com <strong>Vendas</strong> selecionada, vá em <b class="ui">Adicionar Coluna</b> → <b class="ui">Coluna Personalizada</b>.</li>
+    <li>Em nome, escreva <strong>Valor</strong>. Na fórmula, escreva (ou clique duas vezes nas colunas da lista à direita):</li>
+  </ol>
+  <div class="fx"><span class="f">=</span><code>[Quantidade] * [Preco]</code><button type="button">Copiar</button></div>
+  <ol class="passos" start="3" style="counter-reset:p 2">
+    <li>Clique em <b class="ui">OK</b>. A coluna nova aparece no fim. Clique no ícone do tipo dela e escolha <b class="ui">Número decimal</b>.</li>
+    <li>Agora o dia da semana: clique no título da coluna <strong>Data</strong>, vá em <b class="ui">Adicionar Coluna</b> → <b class="ui">Data</b> → <b class="ui">Dia</b> → <b class="ui">Nome do Dia</b>.</li>
+    <li>Clique em <b class="ui">Fechar e Aplicar</b>, no canto de cima à esquerda.</li>
+  </ol>
+  <div class="caixa confira"><strong>Confira</strong><p>No relatório, troque a coluna do cartão de Quantidade para <strong>Valor</strong>. Deve aparecer <strong>R$ 264.935,00</strong> (ou "264,94 mil"). Esse é o faturamento do Lanche da Praça de janeiro a novembro.</p></div>
+  <div class="caixa cuidado"><strong>Se der erro na fórmula</strong><p>Os nomes das colunas têm que ser escritos igualzinho ao cabeçalho, entre colchetes. "Preço" com cedilha é diferente de "Preco".</p></div>
+</section>
+
+<section class="aula" id="m2a3" data-modulo="2. Arrumar os dados" data-titulo="Trazer o resto e atualizar">
+  <p class="trilha">Módulo 2 · Aula 3</p>
+  <h1>Trazer as outras tabelas e atualizar</h1>
+  <p class="lead">Produtos, despesas e metas vêm da mesma planilha. E quando a planilha mudar, um clique atualiza tudo.</p>
+  <ol class="passos">
+    <li><b class="ui">Página Inicial</b> → <b class="ui">Obter dados</b> → <b class="ui">Pasta de trabalho do Excel</b> → o mesmo arquivo.</li>
+    <li>No Navegador, marque <strong>Produtos</strong>, <strong>Despesas</strong> e <strong>Metas</strong> (deixe a aba Pedidos para o módulo 6). Clique em <b class="ui">Carregar</b>.</li>
+    <li>Na visão de <b class="ui">Tabela</b>, clique em cada uma e confira os tipos: datas como data, valores como número decimal.</li>
+  </ol>
+  <h2>Atualizar</h2>
+  <p>Quando você colocar vendas novas na planilha, não precisa refazer nada: salve a planilha, volte ao Power BI e clique em <b class="ui">Atualizar</b> na Página Inicial. Ele repete toda a receita do Power Query e os gráficos mudam sozinhos.</p>
+  <div class="caixa cuidado"><strong>Para a atualização não quebrar</strong><p>Não mude o nome do arquivo nem da pasta onde ele está, não renomeie as abas e não troque o nome das colunas. Se precisar mudar, avise o Power BI em <b class="ui">Transformar dados</b> → <b class="ui">Configurações da fonte de dados</b>.</p></div>
+</section>
+
+<section class="aula" id="m2q" data-modulo="2. Arrumar os dados" data-titulo="Teste do módulo 2" data-quiz="1">
+  <p class="trilha">Módulo 2 · Teste</p>
+  <h1>Teste rápido do módulo 2</h1>
+  <fieldset class="q" data-certa="c"><legend>1. Os meses estão em ordem alfabética (abril, agosto, dezembro…). O que aconteceu?</legend>
+    <label><input type="radio" name="q21" value="a"> Faltam dados de janeiro</label>
+    <label><input type="radio" name="q21" value="b"> O gráfico está errado</label>
+    <label><input type="radio" name="q21" value="c"> A coluna de data está como texto</label>
+    <p class="resp">Data guardada como texto é ordenada como palavra. Troque o tipo para Data no Power Query.</p></fieldset>
+  <fieldset class="q" data-certa="a"><legend>2. O que o botão Atualizar faz?</legend>
+    <label><input type="radio" name="q22" value="a"> Lê a planilha de novo e repete os passos do Power Query</label>
+    <label><input type="radio" name="q22" value="b"> Atualiza o Power BI para a versão mais nova</label>
+    <label><input type="radio" name="q22" value="c"> Apaga os gráficos e começa do zero</label>
+    <p class="resp">Os passos que você fez no Power Query ficam gravados e são repetidos a cada atualização.</p></fieldset>
+  <fieldset class="q" data-certa="b"><legend>3. Qual destas planilhas vai dar problema no Power BI?</legend>
+    <label><input type="radio" name="q23" value="a"> Uma venda por linha, cabeçalho na primeira linha</label>
+    <label><input type="radio" name="q23" value="b"> Uma linha de "TOTAL" no fim de cada mês</label>
+    <label><input type="radio" name="q23" value="c"> Uma aba para vendas e outra para despesas</label>
+    <p class="resp">A linha de total seria somada como se fosse uma venda, e o faturamento dobraria.</p></fieldset>
+  <button class="btn s conferir" type="button">Conferir respostas</button><p class="nota" aria-live="polite"></p>
+</section>
+
+<!-- ================= MÓDULO 3 ================= -->
+<section class="aula" id="m3a1" data-modulo="3. Ligar as tabelas" data-titulo="Vendas e Produtos">
+  <p class="trilha">Módulo 3 · Aula 1</p>
+  <h1>Ligar Vendas com Produtos</h1>
+  <p class="lead">A categoria e o custo de cada produto estão em Produtos. Para usar junto com as vendas, as duas tabelas precisam conversar.</p>
+  <p>Pense assim: <strong>Vendas</strong> é o caderno do dia a dia, com muitas linhas e o mesmo produto repetido. <strong>Produtos</strong> é o cadastro, com cada produto uma vez só. A ligação entre elas é a coluna <strong>Produto</strong>, que existe nas duas.</p>
+  <ol class="passos">
+    <li>Clique em <b class="ui">Modelo</b>, na barra da esquerda. Aparecem as tabelas como caixinhas.</li>
+    <li>Arraste a coluna <strong>Produto</strong> da caixa Vendas e solte em cima de <strong>Produto</strong> na caixa Produtos.</li>
+    <li>Aparece uma linha entre as duas, com <strong>*</strong> do lado de Vendas e <strong>1</strong> do lado de Produtos: muitas vendas para um produto. É exatamente o que queremos.</li>
+  </ol>
+  <div class="caixa pratica"><strong>Use a ligação</strong><p>Volte ao Relatório e crie um gráfico de colunas com <strong>Categoria</strong> (da tabela Produtos) no eixo X e <strong>Valor</strong> (da tabela Vendas) no eixo Y.</p></div>
+  <div class="caixa confira"><strong>Confira</strong><p>Lanches: <strong>R$ 136.458,00</strong>. Pastéis: R$ 43.890,00. Porções: R$ 41.478,00. Bebidas: R$ 26.399,00. Sobremesas: R$ 16.710,00.</p></div>
+</section>
+
+<section class="aula" id="m3a2" data-modulo="3. Ligar as tabelas" data-titulo="A tabela Calendário">
+  <p class="trilha">Módulo 3 · Aula 2</p>
+  <h1>A tabela Calendário</h1>
+  <p class="lead">Com ela você compara meses, soma o ano e vê o mês anterior. Vendas, Despesas e Metas passam a usar o mesmo calendário.</p>
+  <ol class="passos">
+    <li>Na faixa de cima, vá em <b class="ui">Modelagem</b> → <b class="ui">Nova tabela</b> e escreva:</li>
+  </ol>
+  <div class="fx"><span class="f">fx</span><code>Calendario = SELECTCOLUMNS ( CALENDAR ( DATE ( 2026, 1, 1 ), DATE ( 2026, 12, 31 ) ), "Data", [Date] )</code><button type="button">Copiar</button></div>
+  <p>O <strong>CALENDAR</strong> cria um dia por linha, de 1º de janeiro a 31 de dezembro. Ele dá à coluna o nome em inglês, "Date"; o <strong>SELECTCOLUMNS</strong> só troca o nome para "Data".</p>
+  <ol class="passos" start="2" style="counter-reset:p 1">
+    <li>Com a tabela Calendario selecionada, clique em <b class="ui">Nova coluna</b> três vezes, uma para cada fórmula:</li>
+  </ol>
+  <div class="fx"><span class="f">fx</span><code>Ano = YEAR ( Calendario[Data] )</code><button type="button">Copiar</button></div>
+  <div class="fx"><span class="f">fx</span><code>MesNum = MONTH ( Calendario[Data] )</code><button type="button">Copiar</button></div>
+  <div class="fx"><span class="f">fx</span><code>Mes = FORMAT ( Calendario[Data], "mmm" )</code><button type="button">Copiar</button></div>
+  <ol class="passos" start="3" style="counter-reset:p 2">
+    <li>Para os meses não ficarem em ordem alfabética: clique na coluna <strong>Mes</strong>, depois em <b class="ui">Classificar por coluna</b> e escolha <strong>MesNum</strong>.</li>
+    <li>Clique na tabela Calendario e use <b class="ui">Marcar como tabela de data</b>, escolhendo a coluna <strong>Data</strong>.</li>
+    <li>Na visão de <b class="ui">Modelo</b>, ligue <strong>Calendario[Data]</strong> com <strong>Vendas[Data]</strong>, com <strong>Despesas[Data]</strong> e com <strong>Metas[Mes]</strong>.</li>
+  </ol>
+  <div class="caixa cuidado"><strong>Vírgula ou ponto e vírgula?</strong><p>Se o Power BI marcar erro nas vírgulas da fórmula, troque cada vírgula que separa as partes por ponto e vírgula (;). Isso depende da configuração regional do seu Power BI, e as duas formas funcionam.</p></div>
+  <div class="caixa confira"><strong>Confira</strong><p>Faça um gráfico de colunas com <strong>Mes</strong> (do Calendario) no eixo X e <strong>Valor</strong> no eixo Y. Os meses devem aparecer de jan a dez, com fevereiro em R$ 19.603,00 (o mais fraco) e julho em R$ 26.420,00 (o mais forte). Dezembro fica vazio porque a planilha vai até novembro.</p></div>
+</section>
+
+<section class="aula" id="m3a3" data-modulo="3. Ligar as tabelas" data-titulo="Erros comuns nas ligações">
+  <p class="trilha">Módulo 3 · Aula 3</p>
+  <h1>Os erros mais comuns nas ligações</h1>
+  <p class="lead">Quase todo número estranho no Power BI vem de uma ligação errada. Estes são os quatro que mais acontecem.</p>
+  <h2>1. Uma barra "(Em branco)" no gráfico</h2>
+  <p>Tem venda de um produto que não está no cadastro, ou que está escrito diferente ("X-Burguer " com espaço no fim). Corrija no Power Query: clique na coluna, <b class="ui">Transformar</b> → <b class="ui">Formato</b> → <b class="ui">Aparar</b>, que tira os espaços sobrando.</p>
+  <h2>2. Ligação "muitos para muitos"</h2>
+  <p>Aparece quando o cadastro tem o mesmo produto duas vezes. O cadastro precisa ter cada item uma vez só. Remova as repetidas no Power Query: clique na coluna Produto e use <b class="ui">Remover linhas</b> → <b class="ui">Remover duplicatas</b>.</p>
+  <h2>3. Linha tracejada entre as tabelas</h2>
+  <p>É uma ligação inativa: o Power BI não usa. Acontece quando já existe outro caminho entre as mesmas tabelas. Para começar, mantenha um caminho só entre cada par de tabelas.</p>
+  <h2>4. Data com hora</h2>
+  <p>"10/03/2026 14:32" não encontra "10/03/2026" no calendário. No Power Query, troque o tipo da coluna para <strong>Data</strong> (sem hora).</p>
+</section>
+
+<section class="aula" id="m3q" data-modulo="3. Ligar as tabelas" data-titulo="Teste do módulo 3" data-quiz="1">
+  <p class="trilha">Módulo 3 · Teste</p>
+  <h1>Teste rápido do módulo 3</h1>
+  <fieldset class="q" data-certa="b"><legend>1. Na ligação Vendas → Produtos, o "1" fica de qual lado?</legend>
+    <label><input type="radio" name="q31" value="a"> Vendas, porque cada venda é única</label>
+    <label><input type="radio" name="q31" value="b"> Produtos, porque cada produto aparece uma vez no cadastro</label>
+    <label><input type="radio" name="q31" value="c"> Dos dois lados</label>
+    <p class="resp">O cadastro tem cada produto uma vez (lado 1); as vendas repetem o produto muitas vezes (lado *).</p></fieldset>
+  <fieldset class="q" data-certa="a"><legend>2. Para que serve a tabela Calendário?</legend>
+    <label><input type="radio" name="q32" value="a"> Para comparar meses e somar o ano com as mesmas datas em todas as tabelas</label>
+    <label><input type="radio" name="q32" value="b"> Para marcar compromissos</label>
+    <label><input type="radio" name="q32" value="c"> Para o Power BI saber o dia de hoje</label>
+    <p class="resp">Vendas, Despesas e Metas passam a usar o mesmo calendário, e as fórmulas de tempo funcionam.</p></fieldset>
+  <fieldset class="q" data-certa="c"><legend>3. Apareceu uma barra "(Em branco)". O que verificar primeiro?</legend>
+    <label><input type="radio" name="q33" value="a"> Se o computador está sem internet</label>
+    <label><input type="radio" name="q33" value="b"> Se a planilha tem muitas linhas</label>
+    <label><input type="radio" name="q33" value="c"> Se algum produto vendido não está no cadastro ou está escrito diferente</label>
+    <p class="resp">O "(Em branco)" é o que não achou par do outro lado da ligação.</p></fieldset>
+  <button class="btn s conferir" type="button">Conferir respostas</button><p class="nota" aria-live="polite"></p>
+</section>
+
+<!-- ================= MÓDULO 4 ================= -->
+<section class="aula" id="m4a1" data-modulo="4. As fórmulas (DAX)" data-titulo="Primeiras medidas">
+  <p class="trilha">Módulo 4 · Aula 1</p>
+  <h1>Primeiras medidas: faturamento, pedidos e ticket médio</h1>
+  <p class="lead">Medida é uma fórmula que calcula na hora, do jeito que o gráfico pedir: no total, por mês, por produto.</p>
+  <p>As fórmulas do Power BI se chamam <strong>DAX</strong>. Você já usou uma "coluna": ela calcula linha por linha e fica guardada. A <strong>medida</strong> é diferente: ela não fica em linha nenhuma, ela responde a pergunta do gráfico onde você a coloca. Para números de painel, use sempre medida.</p>
+  <ol class="passos">
+    <li>Clique na tabela <strong>Vendas</strong> no painel Dados e depois em <b class="ui">Nova medida</b> (na Página Inicial ou em Modelagem).</li>
+    <li>Escreva a primeira medida e aperte Enter:</li>
+  </ol>
+  <div class="fx"><span class="f">fx</span><code>Faturamento = SUM ( Vendas[Valor] )</code><button type="button">Copiar</button></div>
+  <ol class="passos" start="3" style="counter-reset:p 2"><li>Crie mais duas, do mesmo jeito:</li></ol>
+  <div class="fx"><span class="f">fx</span><code>Pedidos = DISTINCTCOUNT ( Vendas[Pedido] )</code><button type="button">Copiar</button></div>
+  <div class="fx"><span class="f">fx</span><code>Ticket medio = DIVIDE ( [Faturamento], [Pedidos] )</code><button type="button">Copiar</button></div>
+  <ul>
+    <li><strong>SUM</strong> soma a coluna.</li>
+    <li><strong>DISTINCTCOUNT</strong> conta os números de pedido sem repetir. Um pedido com três produtos tem três linhas, mas é um pedido só.</li>
+    <li><strong>DIVIDE</strong> divide sem dar erro quando o de baixo é zero. Prefira sempre ele em vez de "/".</li>
+  </ul>
+  <ol class="passos" start="4" style="counter-reset:p 3"><li>Para mostrar em reais: clique na medida, e em <b class="ui">Ferramentas de medida</b> escolha o formato <b class="ui">Moeda</b>, com R$ Português (Brasil).</li></ol>
+  <div class="caixa confira"><strong>Confira</strong><p>Faturamento: <strong>R$ 264.935,00</strong>. Pedidos: <strong>7.651</strong>. Ticket médio: <strong>R$ 34,63</strong>.</p></div>
+</section>
+
+<section class="aula" id="m4a2" data-modulo="4. As fórmulas (DAX)" data-titulo="Custo, lucro e margem">
+  <p class="trilha">Módulo 4 · Aula 2</p>
+  <h1>Custo, lucro e margem</h1>
+  <p class="lead">Faturamento alto não quer dizer que sobrou dinheiro. Agora a conta completa.</p>
+  <p>O custo de cada produto está no cadastro (Produtos), mas a quantidade vendida está em Vendas. Por isso a fórmula precisa andar linha por linha nas vendas e buscar o custo no cadastro:</p>
+  <div class="fx"><span class="f">fx</span><code>Custo = SUMX ( Vendas, Vendas[Quantidade] * RELATED ( Produtos[Custo] ) )</code><button type="button">Copiar</button></div>
+  <ul>
+    <li><strong>SUMX</strong> passa por cada linha de Vendas, faz a conta e soma tudo no fim.</li>
+    <li><strong>RELATED</strong> busca o valor na tabela ligada, como um PROCV, só que pela ligação que você fez no módulo 3.</li>
+  </ul>
+  <p>Agora as despesas, o lucro e a margem:</p>
+  <div class="fx"><span class="f">fx</span><code>Total de despesas = SUM ( Despesas[Valor] )</code><button type="button">Copiar</button></div>
+  <div class="fx"><span class="f">fx</span><code>Lucro = [Faturamento] - [Custo] - [Total de despesas]</code><button type="button">Copiar</button></div>
+  <div class="fx"><span class="f">fx</span><code>Margem = DIVIDE ( [Lucro], [Faturamento] )</code><button type="button">Copiar</button></div>
+  <p>Coloque a Margem no formato <b class="ui">Porcentagem</b>.</p>
+  <div class="caixa confira"><strong>Confira</strong><p>Custo: R$ 99.261,20. Total de despesas: R$ 111.187,25. Lucro: <strong>R$ 54.486,55</strong>. Margem: <strong>20,6%</strong>. De cada R$ 100 que entraram, sobraram uns R$ 20.</p></div>
+  <div class="caixa cuidado"><strong>Custo é diferente de despesa</strong><p>Custo é o que o produto vendido custou (pão, carne, lata de refrigerante). Despesa é o que o negócio gasta para funcionar (aluguel, luz, ajudante, taxas). Os dois saem do lucro.</p></div>
+</section>
+
+<section class="aula" id="m4a3" data-modulo="4. As fórmulas (DAX)" data-titulo="CALCULATE: o filtro dentro da fórmula">
+  <p class="trilha">Módulo 4 · Aula 3</p>
+  <h1>CALCULATE: o filtro dentro da fórmula</h1>
+  <p class="lead">A função mais importante do DAX: pega uma medida e calcula com um filtro que você escolhe.</p>
+  <p>Pergunta do dono: "quanto do meu faturamento vem do aplicativo de entrega?". O CALCULATE responde:</p>
+  <div class="fx"><span class="f">fx</span><code>Faturamento app = CALCULATE ( [Faturamento], Vendas[Canal] = "App de entrega" )</code><button type="button">Copiar</button></div>
+  <div class="fx"><span class="f">fx</span><code>% do app = DIVIDE ( [Faturamento app], [Faturamento] )</code><button type="button">Copiar</button></div>
+  <p>Leia assim: "calcule o Faturamento, mas só onde o Canal é App de entrega".</p>
+  <div class="caixa confira"><strong>Confira</strong><p>Faturamento app: <strong>R$ 80.476,00</strong>. % do app: <strong>30,4%</strong>. Quase um terço das vendas passa pelo aplicativo, que cobra taxa: vale saber.</p></div>
+  <div class="caixa pratica"><strong>Sua vez</strong><p>Crie a medida <strong>Faturamento Pix</strong>, com o filtro <code>Vendas[Forma de pagamento] = "Pix"</code>. O resultado deve ser R$ 90.962,00.</p></div>
+  <h2>A mesma medida, vários resultados</h2>
+  <p>Coloque uma <b class="ui">Matriz</b> com <strong>Canal</strong> nas linhas e as medidas Faturamento, Pedidos e Ticket medio nos valores. Cada linha recalcula as medidas só para aquele canal. É por isso que medida é melhor que número digitado: você escreve uma vez e ela serve para qualquer recorte.</p>
+  <div class="caixa confira"><strong>Confira</strong><p>Ticket médio no App de entrega: <strong>R$ 41,40</strong>. No balcão: R$ 32,29. No WhatsApp: R$ 32,40.</p></div>
+</section>
+
+<section class="aula" id="m4a4" data-modulo="4. As fórmulas (DAX)" data-titulo="Mês anterior, acumulado e metas">
+  <p class="trilha">Módulo 4 · Aula 4</p>
+  <h1>Mês anterior, acumulado do ano e metas</h1>
+  <p class="lead">As perguntas de todo fim de mês: vendi mais ou menos que o mês passado? Quanto vendi no ano? Bati a meta?</p>
+  <div class="fx"><span class="f">fx</span><code>Faturamento mes anterior = CALCULATE ( [Faturamento], DATEADD ( Calendario[Data], -1, MONTH ) )</code><button type="button">Copiar</button></div>
+  <div class="fx"><span class="f">fx</span><code>Variacao = DIVIDE ( [Faturamento] - [Faturamento mes anterior], [Faturamento mes anterior] )</code><button type="button">Copiar</button></div>
+  <div class="fx"><span class="f">fx</span><code>Acumulado no ano = TOTALYTD ( [Faturamento], Calendario[Data] )</code><button type="button">Copiar</button></div>
+  <div class="fx"><span class="f">fx</span><code>Meta = SUM ( Metas[Meta] )</code><button type="button">Copiar</button></div>
+  <div class="fx"><span class="f">fx</span><code>% da meta = DIVIDE ( [Faturamento], [Meta] )</code><button type="button">Copiar</button></div>
+  <ul>
+    <li><strong>DATEADD</strong> desloca o calendário: -1 MONTH é "um mês para trás".</li>
+    <li><strong>TOTALYTD</strong> soma do começo do ano até o mês da linha.</li>
+    <li>Essas duas só funcionam porque você marcou o Calendario como tabela de data no módulo 3.</li>
+  </ul>
+  <p>Monte uma <b class="ui">Matriz</b> com <strong>Mes</strong> (do Calendario) nas linhas e as cinco medidas nos valores. Coloque Variacao e % da meta em porcentagem.</p>
+  <div class="caixa confira"><strong>Confira (linha de novembro)</strong><p>Faturamento R$ 24.010,00 · mês anterior R$ 26.047,00 · variação <strong>-7,8%</strong> · acumulado no ano <strong>R$ 264.935,00</strong> · meta R$ 26.000,00 · <strong>92,3%</strong> da meta.</p></div>
+</section>
+
+<section class="aula" id="m4q" data-modulo="4. As fórmulas (DAX)" data-titulo="Teste do módulo 4" data-quiz="1">
+  <p class="trilha">Módulo 4 · Teste</p>
+  <h1>Teste rápido do módulo 4</h1>
+  <fieldset class="q" data-certa="b"><legend>1. Um pedido com 3 produtos tem 3 linhas em Vendas. Como contar pedidos certo?</legend>
+    <label><input type="radio" name="q41" value="a"> COUNT ( Vendas[Pedido] )</label>
+    <label><input type="radio" name="q41" value="b"> DISTINCTCOUNT ( Vendas[Pedido] )</label>
+    <label><input type="radio" name="q41" value="c"> SUM ( Vendas[Pedido] )</label>
+    <p class="resp">DISTINCTCOUNT conta cada número de pedido uma vez só.</p></fieldset>
+  <fieldset class="q" data-certa="c"><legend>2. Para que serve o RELATED dentro do SUMX?</legend>
+    <label><input type="radio" name="q42" value="a"> Para somar mais rápido</label>
+    <label><input type="radio" name="q42" value="b"> Para criar uma ligação nova</label>
+    <label><input type="radio" name="q42" value="c"> Para buscar o custo do produto na tabela ligada</label>
+    <p class="resp">RELATED busca o valor na tabela do outro lado da ligação, como um PROCV.</p></fieldset>
+  <fieldset class="q" data-certa="a"><legend>3. O que faz CALCULATE ( [Faturamento], Vendas[Canal] = "WhatsApp" )?</legend>
+    <label><input type="radio" name="q43" value="a"> Calcula o faturamento só das vendas pelo WhatsApp</label>
+    <label><input type="radio" name="q43" value="b"> Apaga as vendas que não são do WhatsApp</label>
+    <label><input type="radio" name="q43" value="c"> Cria uma coluna nova chamada WhatsApp</label>
+    <p class="resp">CALCULATE muda o filtro só dentro da conta; os dados continuam todos lá.</p></fieldset>
+  <button class="btn s conferir" type="button">Conferir respostas</button><p class="nota" aria-live="polite"></p>
+</section>
+
+<!-- ================= MÓDULO 5 ================= -->
+<section class="aula" id="m5a1" data-modulo="5. O painel" data-titulo="Montar a página">
+  <p class="trilha">Módulo 5 · Aula 1</p>
+  <h1>Montar a página do painel</h1>
+  <p class="lead">Um painel bom responde as perguntas do dono em ordem: primeiro o resumo, depois o detalhe.</p>
+  <p>Crie uma página nova (o "+" lá embaixo) e chame de <strong>Resumo</strong>. Monte assim, de cima para baixo:</p>
+  <ol class="passos">
+    <li><strong>Em cima, os números do mês</strong>: um <b class="ui">Cartão</b> com Faturamento, Lucro, Margem e Ticket medio. Nas versões novas, um só cartão aceita várias medidas lado a lado; se a sua não aceitar, faça quatro cartões.</li>
+    <li><strong>No meio, a tendência</strong>: um <b class="ui">Gráfico de linhas</b> com Mes no eixo X e Faturamento e Meta no eixo Y. Dá para ver de longe os meses abaixo da meta.</li>
+    <li><strong>Embaixo à esquerda</strong>: um gráfico de barras com Faturamento por <strong>Categoria</strong>.</li>
+    <li><strong>Embaixo à direita</strong>: uma <b class="ui">Matriz</b> com Produto nas linhas e Faturamento e Pedidos nos valores. Clique no título da coluna Faturamento para ordenar do maior para o menor.</li>
+  </ol>
+  <h2>Três regras de quem faz painel bonito</h2>
+  <ul>
+    <li><strong>No máximo 6 ou 7 visuais por página.</strong> Mais que isso, ninguém lê.</li>
+    <li><strong>O mais importante em cima e à esquerda</strong>, onde o olho começa.</li>
+    <li><strong>Título que é pergunta</strong>: em vez de "Faturamento por Mes", escreva "Quanto vendi em cada mês?". Clique no visual, <b class="ui">Formatar</b> → <b class="ui">Geral</b> → <b class="ui">Título</b>.</li>
+  </ul>
+</section>
+
+<section class="aula" id="m5a2" data-modulo="5. O painel" data-titulo="Filtros, cores e reais">
+  <p class="trilha">Módulo 5 · Aula 2</p>
+  <h1>Filtros, cores e valores em reais</h1>
+  <p class="lead">Deixar o painel fácil de usar por quem não sabe Power BI: o sócio, o contador, você mesmo daqui a seis meses.</p>
+  <h2>Botões de filtro</h2>
+  <ol class="passos">
+    <li>Adicione uma <b class="ui">Segmentação de dados</b> e coloque <strong>Mes</strong> (do Calendario). Em Formatar, mude o estilo para <strong>Bloco</strong> ou <strong>Lista suspensa</strong>.</li>
+    <li>Adicione outra com <strong>Canal</strong>.</li>
+    <li>Clique em "nov" e em "App de entrega": a página inteira passa a mostrar só novembro pelo aplicativo.</li>
+  </ol>
+  <h2>Formatar os números</h2>
+  <ul>
+    <li>Moeda em reais para as medidas de dinheiro e porcentagem para Margem, Variacao e % da meta (você já fez no módulo 4).</li>
+    <li>Nos cartões, se aparecer "264,94 mil" e você quiser o número inteiro, em Formatar troque <b class="ui">Unidades de exibição</b> para <strong>Nenhum</strong>.</li>
+  </ul>
+  <h2>Cores</h2>
+  <p>Em <b class="ui">Exibição</b> → <b class="ui">Temas</b>, escolha um tema com poucas cores. Use uma cor de destaque só para o que precisa de atenção, como os meses abaixo da meta. Cor demais faz tudo parecer importante, e aí nada parece.</p>
+</section>
+
+<section class="aula" id="m5a3" data-modulo="5. O painel" data-titulo="Celular e PDF">
+  <p class="trilha">Módulo 5 · Aula 3</p>
+  <h1>Versão de celular e PDF para mandar no WhatsApp</h1>
+  <p class="lead">Sem licença paga, o jeito de mostrar o painel para alguém é o PDF.</p>
+  <h2>Layout de celular</h2>
+  <ol class="passos">
+    <li><b class="ui">Exibição</b> → <b class="ui">Layout móvel</b>. Aparece a tela de um celular.</li>
+    <li>Arraste para dentro dela os visuais na ordem de importância: os números do mês primeiro, depois o gráfico de linhas.</li>
+    <li>Esse layout é usado quando o painel é aberto no app do Power BI no celular, o que exige publicar. Mesmo sem publicar, montar a versão de celular ajuda a pensar no que é essencial.</li>
+  </ol>
+  <h2>Exportar em PDF</h2>
+  <ol class="passos">
+    <li>Escolha nos filtros o que quer mostrar (por exemplo, o mês de novembro).</li>
+    <li><b class="ui">Arquivo</b> → <b class="ui">Exportar</b> → <b class="ui">Exportar para PDF</b>.</li>
+    <li>Mande o PDF pelo WhatsApp para o sócio ou para o contador.</li>
+  </ol>
+  <div class="caixa cuidado"><strong>Publicar na internet</strong><p>O botão Publicar manda o painel para o serviço on-line do Power BI. Para compartilhar com outras pessoas por lá, cada uma precisa da licença Pro. Para o pequeno negócio, o PDF costuma bastar.</p></div>
+</section>
+
+<section class="aula" id="m5q" data-modulo="5. O painel" data-titulo="Teste do módulo 5" data-quiz="1">
+  <p class="trilha">Módulo 5 · Teste</p>
+  <h1>Teste rápido do módulo 5</h1>
+  <fieldset class="q" data-certa="c"><legend>1. Onde fica o número mais importante do painel?</legend>
+    <label><input type="radio" name="q51" value="a"> Embaixo à direita, como conclusão</label>
+    <label><input type="radio" name="q51" value="b"> Numa página separada</label>
+    <label><input type="radio" name="q51" value="c"> Em cima e à esquerda, onde o olho começa</label>
+    <p class="resp">A leitura começa em cima à esquerda; o resumo vai lá e o detalhe vem depois.</p></fieldset>
+  <fieldset class="q" data-certa="a"><legend>2. Para que serve a Segmentação de dados?</legend>
+    <label><input type="radio" name="q52" value="a"> Para quem usa o painel escolher o mês ou o canal com um clique</label>
+    <label><input type="radio" name="q52" value="b"> Para dividir a planilha em várias</label>
+    <label><input type="radio" name="q52" value="c"> Para trocar as cores</label>
+    <p class="resp">Ela vira botões de filtro que mudam a página inteira.</p></fieldset>
+  <fieldset class="q" data-certa="b"><legend>3. Sem licença paga, qual o jeito mais simples de mostrar o painel ao contador?</legend>
+    <label><input type="radio" name="q53" value="a"> Publicar na internet</label>
+    <label><input type="radio" name="q53" value="b"> Exportar em PDF e mandar</label>
+    <label><input type="radio" name="q53" value="c"> Mandar uma foto da tela</label>
+    <p class="resp">Arquivo → Exportar → Exportar para PDF funciona no Desktop grátis.</p></fieldset>
+  <button class="btn s conferir" type="button">Conferir respostas</button><p class="nota" aria-live="polite"></p>
+</section>
+
+<!-- ================= MÓDULO 6 ================= -->
+<section class="aula" id="m6a1" data-modulo="6. Inteligência artificial" data-titulo="O que tem de IA no Power BI hoje">
+  <p class="trilha">Módulo 6 · Aula 1</p>
+  <h1>O que tem de IA no Power BI hoje</h1>
+  <p class="lead">Tem IA paga, IA que está saindo e IA grátis. Vale saber a diferença antes de perder tempo.</p>
+  <h2>Copilot: o assistente que conversa (pago)</h2>
+  <p>O Copilot é o assistente da Microsoft dentro do Power BI: você pergunta em português e ele monta gráficos, resumos e fórmulas. Para funcionar, a Microsoft exige uma capacidade paga do Fabric (F2 ou maior) ou do Power BI Premium (P1 ou maior); contas grátis e de teste não servem. A licença Pro sozinha também não basta. É coisa de empresa média para cima: para o pequeno negócio, hoje, não compensa.</p>
+  <h2>Perguntas e Respostas (Q&amp;A): está saindo</h2>
+  <p>O visual que respondia perguntas escritas está sendo aposentado: a Microsoft anunciou o fim completo das experiências de Q&amp;A no Power BI até o fim de dezembro de 2026, e quem quiser perguntar em linguagem natural passa a usar o Copilot. Por isso este curso não ensina o Q&amp;A.</p>
+  <h2>O que é grátis e funciona no Desktop</h2>
+  <ul>
+    <li><strong>Árvore de decomposição</strong>: abre um número em partes, nível por nível, e tem as "divisões de IA" que apontam onde está o maior ou o menor valor. Aula 2.</li>
+    <li><strong>Principais influenciadores</strong>: usa aprendizado de máquina para dizer o que faz um número subir ou descer. Aula 3.</li>
+    <li><strong>Uma IA de conversa</strong> (Claude, Gemini, ChatGPT) como professora de DAX: você descreve o que quer e ela escreve a fórmula. Aula 4.</li>
+  </ul>
+</section>
+
+<section class="aula" id="m6a2" data-modulo="6. Inteligência artificial" data-titulo="Árvore de decomposição">
+  <p class="trilha">Módulo 6 · Aula 2</p>
+  <h1>Árvore de decomposição: achar onde o número caiu</h1>
+  <p class="lead">Julho foi o melhor mês do Lanche da Praça. Mesmo assim, alguma coisa deu errado nele. Vamos achar.</p>
+  <ol class="passos">
+    <li>Numa página nova, escolha o visual <b class="ui">Árvore de decomposição</b> e deixe ele bem grande.</li>
+    <li>Em <b class="ui">Analisar</b>, coloque a medida <strong>Faturamento</strong>.</li>
+    <li>Em <b class="ui">Explicar por</b>, coloque <strong>Categoria</strong> (Produtos), <strong>Mes</strong> (Calendario), <strong>Canal</strong> e <strong>Produto</strong>.</li>
+    <li>Clique no <strong>+</strong> ao lado de Faturamento e escolha <strong>Categoria</strong>. Aparecem as cinco categorias.</li>
+    <li>Clique no <strong>+</strong> ao lado de <strong>Bebidas</strong> e escolha <strong>Mes</strong>.</li>
+  </ol>
+  <div class="caixa confira"><strong>O que você deve ver</strong><p>Bebidas em julho: <strong>R$ 1.520,00</strong>. Nos outros meses, de R$ 1.889,00 a R$ 2.899,00. As bebidas venderam quase a metade do normal.</p></div>
+  <p>Agora vá na tabela <strong>Despesas</strong> e filtre julho: tem um "Conserto do freezer" de R$ 650,00. O freezer quebrou, faltou bebida gelada e as vendas de bebida despencaram. O total do mês não mostrava isso, porque os lanches compensaram.</p>
+  <h2>As divisões de IA (a lâmpada)</h2>
+  <p>Quando você clica no +, as primeiras opções podem vir com uma lâmpada: <strong>Valor alto</strong> e <strong>Valor baixo</strong>. Elas olham todos os campos sozinhas e abrem pelo que tem o maior ou o menor número. É um bom jeito de começar quando você não sabe onde procurar. Só confira se a resposta faz sentido para o seu negócio: o menor valor às vezes é só o produto mais barato, e não um problema.</p>
+</section>
+
+<section class="aula" id="m6a3" data-modulo="6. Inteligência artificial" data-titulo="Principais influenciadores">
+  <p class="trilha">Módulo 6 · Aula 3</p>
+  <h1>Principais influenciadores: o que faz o pedido ser maior</h1>
+  <p class="lead">O Power BI testa as combinações sozinho e conta o que mais pesa no valor do pedido.</p>
+  <ol class="passos">
+    <li>Traga a aba <strong>Pedidos</strong> da planilha: <b class="ui">Obter dados</b> → Excel → o mesmo arquivo → marque <strong>Pedidos</strong> → <b class="ui">Carregar</b>. Ela tem um pedido por linha, com o valor total.</li>
+    <li>Numa página nova, escolha o visual <b class="ui">Principais influenciadores</b> e deixe ele grande.</li>
+    <li>Em <b class="ui">Analisar</b>, coloque <strong>Valor do pedido</strong> (da tabela Pedidos).</li>
+    <li>Em <b class="ui">Explicar por</b>, coloque <strong>Canal</strong>, <strong>Forma de pagamento</strong> e <strong>Dia da semana</strong>.</li>
+    <li>Leia a lista da esquerda: ela diz o que faz o valor do pedido aumentar, e quanto.</li>
+  </ol>
+  <div class="caixa confira"><strong>O que você deve ver</strong><p>No topo, <strong>Canal é App de entrega</strong>: o pedido médio pelo aplicativo é de R$ 41,40, contra uns R$ 32 no balcão e no WhatsApp. Também aparece "Forma de pagamento é Pago no app": é a mesma coisa vista por outro campo.</p></div>
+  <h2>O que a IA ensinou</h2>
+  <ul>
+    <li>Quem pede pelo aplicativo pede mais coisas de uma vez. Uma promoção de combo no WhatsApp pode trazer esse pedido maior sem pagar a taxa do aplicativo.</li>
+    <li>O dia da semana quase não mexe no valor do pedido. O sábado vende mais porque tem <strong>mais pedidos</strong>, não pedidos maiores. Vender mais e vender pedido maior são problemas diferentes.</li>
+  </ul>
+  <div class="caixa cuidado"><strong>Não deixe o óbvio na lista</strong><p>Se você colocar "Itens" (quantos produtos o pedido tem) em Explicar por, ele vai dominar a resposta: claro que pedido com mais itens vale mais. Use campos que você consegue mudar com uma decisão.</p></div>
+</section>
+
+<section class="aula" id="m6a4" data-modulo="6. Inteligência artificial" data-titulo="IA de conversa como professora de DAX">
+  <p class="trilha">Módulo 6 · Aula 4</p>
+  <h1>Uma IA de conversa como professora de DAX</h1>
+  <p class="lead">Sem pagar o Copilot, você pode pedir a fórmula para uma IA de conversa. O segredo está em como pedir e em conferir.</p>
+  <h2>O pedido que funciona</h2>
+  <p>Diga quais são as tabelas, as colunas e as ligações, o que você quer ver e peça a explicação. Modelo para copiar:</p>
+  <div class="fx"><span class="f">IA</span><code>Sou iniciante no Power BI. Tenho a tabela Vendas com as colunas Data, Pedido, Canal, Forma de pagamento, Produto, Quantidade, Preco e Valor, ligada a uma tabela Calendario pela coluna Data. Já tenho a medida [Faturamento] = SUM(Vendas[Valor]). Escreva uma medida DAX que mostre o faturamento só de sábado e domingo. Explique em palavras simples o que cada parte faz.</code><button type="button">Copiar</button></div>
+  <p>Uma resposta certa para esse pedido é parecida com esta:</p>
+  <div class="fx"><span class="f">fx</span><code>Faturamento fim de semana = CALCULATE ( [Faturamento], WEEKDAY ( Vendas[Data], 2 ) &gt;= 6 )</code><button type="button">Copiar</button></div>
+  <div class="caixa confira"><strong>Confira</strong><p>Faturamento de fim de semana no Lanche da Praça: <strong>R$ 103.682,00</strong>. Se a fórmula da IA der outro número, alguma coisa está errada.</p></div>
+  <h2>As quatro regras</h2>
+  <ol class="passos">
+    <li><strong>Mande os nomes das colunas, nunca os dados dos clientes.</strong> Nome, CPF, telefone e endereço não precisam ir para a IA.</li>
+    <li><strong>Confira com um número que você sabe.</strong> Some um mês na mão, ou use os números do curso.</li>
+    <li><strong>Deu erro? Cole a mensagem de erro de volta</strong> na conversa e peça para corrigir.</li>
+    <li><strong>Peça a explicação.</strong> Fórmula que você não entende vira problema no mês que vem.</li>
+  </ol>
+  <div class="caixa pratica"><strong>Sua vez</strong><p>Peça à IA uma medida com o <strong>produto mais vendido</strong> do período e coloque num cartão. Com todos os meses, a resposta é <strong>X-Tudo</strong>, com R$ 39.100,00 em faturamento. Depois filtre um mês e veja se muda.</p></div>
+</section>
+
+<section class="aula" id="m6q" data-modulo="6. Inteligência artificial" data-titulo="Teste do módulo 6" data-quiz="1">
+  <p class="trilha">Módulo 6 · Teste</p>
+  <h1>Teste rápido do módulo 6</h1>
+  <fieldset class="q" data-certa="b"><legend>1. O que o Copilot no Power BI exige?</legend>
+    <label><input type="radio" name="q61" value="a"> Só a conta grátis da Microsoft</label>
+    <label><input type="radio" name="q61" value="b"> Uma capacidade paga do Fabric (F2 ou maior) ou do Premium (P1 ou maior)</label>
+    <label><input type="radio" name="q61" value="c"> Só o Power BI Desktop</label>
+    <p class="resp">Contas grátis e de teste não servem, e o Pro sozinho também não.</p></fieldset>
+  <fieldset class="q" data-certa="c"><legend>2. Qual visual achou a queda das bebidas em julho?</legend>
+    <label><input type="radio" name="q62" value="a"> O cartão</label>
+    <label><input type="radio" name="q62" value="b"> Principais influenciadores</label>
+    <label><input type="radio" name="q62" value="c"> Árvore de decomposição</label>
+    <p class="resp">A árvore abre o faturamento por categoria e depois por mês, até achar o ponto fora do normal.</p></fieldset>
+  <fieldset class="q" data-certa="a"><legend>3. O que nunca mandar para uma IA de conversa?</legend>
+    <label><input type="radio" name="q63" value="a"> Nome, CPF e telefone dos seus clientes</label>
+    <label><input type="radio" name="q63" value="b"> Os nomes das colunas da tabela</label>
+    <label><input type="radio" name="q63" value="c"> A mensagem de erro do Power BI</label>
+    <p class="resp">Para escrever a fórmula, ela só precisa saber o nome das colunas.</p></fieldset>
+  <button class="btn s conferir" type="button">Conferir respostas</button><p class="nota" aria-live="polite"></p>
+</section>
+
+<!-- ================= MÓDULO 7 ================= -->
+<section class="aula" id="m7a1" data-modulo="7. O seu negócio" data-titulo="O painel com os seus números">
+  <p class="trilha">Módulo 7 · Aula 1</p>
+  <h1>O painel com os seus números</h1>
+  <p class="lead">Tudo o que você anota no WhatsApp do Micro no Controle sai pronto para o Power BI.</p>
+  <ol class="passos">
+    <li>Mande <strong>relatório</strong> para o robô e abra o seu painel. Na parte <b class="ui">Planilhas</b>, baixe <strong>Seus dados para o Power BI</strong>. Vem o arquivo <strong>meus-dados-power-bi.xlsx</strong>, com uma aba chamada <strong>Lancamentos</strong>.</li>
+    <li>Guarde numa pasta fixa (por exemplo, Documentos\Power BI) e não mude mais o nome.</li>
+    <li>Abra um arquivo novo no Power BI: <b class="ui">Obter dados</b> → Excel → esse arquivo → marque <strong>Lancamentos</strong> → <b class="ui">Carregar</b>.</li>
+    <li>Crie o calendário. Desta vez ele descobre as datas sozinho, pelo que tem nos seus dados:</li>
+  </ol>
+  <div class="fx"><span class="f">fx</span><code>Calendario = SELECTCOLUMNS ( CALENDARAUTO (), "Data", [Date] )</code><button type="button">Copiar</button></div>
+  <p>Faça as colunas Ano, MesNum e Mes como na aula do Calendário, marque como tabela de data e ligue <strong>Calendario[Data]</strong> com <strong>Lancamentos[Data]</strong>.</p>
+  <h2>As medidas do seu negócio</h2>
+  <div class="fx"><span class="f">fx</span><code>Entrou = SUM ( Lancamentos[Entrada] )</code><button type="button">Copiar</button></div>
+  <div class="fx"><span class="f">fx</span><code>Saiu = SUM ( Lancamentos[Saida] )</code><button type="button">Copiar</button></div>
+  <div class="fx"><span class="f">fx</span><code>Sobrou = [Entrou] - [Saiu]</code><button type="button">Copiar</button></div>
+  <div class="fx"><span class="f">fx</span><code>Contas em aberto = CALCULATE ( SUM ( Lancamentos[Valor] ), Lancamentos[Situacao] = "Em aberto" )</code><button type="button">Copiar</button></div>
+  <div class="fx"><span class="f">fx</span><code>Fiado a receber = CALCULATE ( SUM ( Lancamentos[Valor] ), Lancamentos[Tipo] = "Venda", Lancamentos[Forma] = "fiado" ) - CALCULATE ( SUM ( Lancamentos[Valor] ), Lancamentos[Tipo] = "Fiado recebido" )</code><button type="button">Copiar</button></div>
+  <p>Monte a página como no módulo 5: os quatro números em cima (Entrou, Saiu, Sobrou, Fiado a receber), um gráfico de colunas com Sobrou por Mes e um de barras com Saiu por <strong>Categoria</strong>.</p>
+  <div class="caixa confira"><strong>Confira com o robô</strong><p>Escolha um mês na segmentação e compare o "Entrou" com o resumo do mês que o robô manda (mande <strong>resumo</strong> no WhatsApp). Os dois devem bater.</p></div>
+  <div class="caixa cuidado"><strong>Fiado a receber sem filtro de mês</strong><p>Essa medida faz a conta de todo o fiado vendido menos todo o fiado recebido. Olhe ela com todos os meses selecionados; filtrada por um mês, ela mostra só o movimento daquele mês.</p></div>
+</section>
+
+<section class="aula" id="m7a2" data-modulo="7. O seu negócio" data-titulo="A rotina de 10 minutos por mês">
+  <p class="trilha">Módulo 7 · Aula 2</p>
+  <h1>A rotina de 10 minutos por mês</h1>
+  <p class="lead">Painel que ninguém abre não ajuda. Este é o ritual do primeiro dia útil de cada mês.</p>
+  <ol class="passos">
+    <li><strong>Baixe os dados novos</strong> no painel do Micro no Controle e salve <strong>por cima</strong> do arquivo antigo, com o mesmo nome e na mesma pasta.</li>
+    <li><strong>Abra o Power BI e clique em Atualizar.</strong> Tudo se refaz sozinho.</li>
+    <li><strong>Olhe quatro números</strong>: quanto sobrou, se entrou mais ou menos que no mês passado, os três maiores gastos e quanto tem de fiado para receber.</li>
+    <li><strong>Tome uma decisão só.</strong> Um gasto para cortar, um cliente para cobrar, um produto para empurrar. Uma decisão por mês, feita, vale mais que dez anotadas.</li>
+    <li><strong>Exporte o PDF</strong> e mande para o contador junto com o pacote do mês do Micro no Controle.</li>
+  </ol>
+  <h2>Para ir além</h2>
+  <p>A Microsoft tem trilhas gratuitas de Power BI no Microsoft Learn, em português. Depois deste curso, você já entende a base de tudo o que vai aparecer lá: Power Query, modelo, DAX e visuais.</p>
+  <div class="acoes" style="border:0;padding-top:0"><a class="btn s" href="#cola">Abrir a cola de fórmulas DAX</a></div>
+</section>
+
+<!-- ================= EXTRA ================= -->
+<section class="aula" id="cola" data-modulo="Extras" data-titulo="Cola de fórmulas DAX" data-extra="1">
+  <p class="trilha">Extra</p>
+  <h1>Cola de fórmulas DAX</h1>
+  <p class="lead">Todas as funções do curso numa tabela. Deixe aberta numa aba enquanto trabalha.</p>
+  <table class="cola">
+    <thead><tr><th>Função</th><th>O que faz</th><th>Exemplo do curso</th></tr></thead>
+    <tbody>
+      <tr><td><code>SUM</code></td><td>Soma uma coluna</td><td><code>SUM ( Vendas[Valor] )</code></td></tr>
+      <tr><td><code>DISTINCTCOUNT</code></td><td>Conta sem repetir</td><td><code>DISTINCTCOUNT ( Vendas[Pedido] )</code></td></tr>
+      <tr><td><code>DIVIDE</code></td><td>Divide sem erro quando o de baixo é zero</td><td><code>DIVIDE ( [Lucro], [Faturamento] )</code></td></tr>
+      <tr><td><code>SUMX</code></td><td>Faz a conta linha por linha e soma</td><td><code>SUMX ( Vendas, Vendas[Quantidade] * RELATED ( Produtos[Custo] ) )</code></td></tr>
+      <tr><td><code>RELATED</code></td><td>Busca o valor na tabela ligada</td><td><code>RELATED ( Produtos[Custo] )</code></td></tr>
+      <tr><td><code>CALCULATE</code></td><td>Calcula uma medida com um filtro</td><td><code>CALCULATE ( [Faturamento], Vendas[Canal] = "App de entrega" )</code></td></tr>
+      <tr><td><code>DATEADD</code></td><td>Desloca o calendário (mês anterior)</td><td><code>DATEADD ( Calendario[Data], -1, MONTH )</code></td></tr>
+      <tr><td><code>TOTALYTD</code></td><td>Acumulado do começo do ano</td><td><code>TOTALYTD ( [Faturamento], Calendario[Data] )</code></td></tr>
+      <tr><td><code>CALENDAR</code></td><td>Cria um dia por linha entre duas datas</td><td><code>CALENDAR ( DATE ( 2026, 1, 1 ), DATE ( 2026, 12, 31 ) )</code></td></tr>
+      <tr><td><code>CALENDARAUTO</code></td><td>Cria o calendário pelas datas que existem no modelo</td><td><code>CALENDARAUTO ()</code></td></tr>
+      <tr><td><code>SELECTCOLUMNS</code></td><td>Escolhe e renomeia colunas de uma tabela</td><td><code>SELECTCOLUMNS ( CALENDAR ( … ), "Data", [Date] )</code></td></tr>
+      <tr><td><code>YEAR · MONTH</code></td><td>Ano e número do mês de uma data</td><td><code>MONTH ( Calendario[Data] )</code></td></tr>
+      <tr><td><code>FORMAT</code></td><td>Escreve a data do jeito que você quiser</td><td><code>FORMAT ( Calendario[Data], "mmm" )</code></td></tr>
+      <tr><td><code>WEEKDAY</code></td><td>Dia da semana em número (com 2: segunda = 1, domingo = 7)</td><td><code>WEEKDAY ( Vendas[Data], 2 ) &gt;= 6</code></td></tr>
+    </tbody>
+  </table>
+  <div class="caixa cuidado"><strong>Lembrete</strong><p>Se o seu Power BI usar ponto e vírgula, troque as vírgulas que separam as partes da fórmula por ";".</p></div>
+</section>
+
+</main>
+</div>
+<script>
+(function () {
+  var secoes = [].slice.call(document.querySelectorAll('section.aula'));
+  var aulas = secoes.filter(function (s) { return !s.dataset.extra; });
+  var feito = {};
+  try { feito = JSON.parse(localStorage.getItem('mnc-curso-pbi') || '{}') || {}; } catch (e) { feito = {}; }
+  function salvar() { try { localStorage.setItem('mnc-curso-pbi', JSON.stringify(feito)); } catch (e) { /* sem armazenamento: o progresso vale só nesta visita */ } }
+
+  // menu lateral, montado a partir das próprias aulas
+  var nav = document.getElementById('aulas'), grupos = {}, ordem = [];
+  secoes.forEach(function (s) { var m = s.dataset.modulo; if (!grupos[m]) { grupos[m] = []; ordem.push(m); } grupos[m].push(s); });
+  nav.innerHTML = ordem.map(function (m) {
+    return '<div class="mod"><h3>' + m + '</h3>' + grupos[m].map(function (s) {
+      return '<a href="#' + s.id + '" data-id="' + s.id + '"><span class="ok" aria-hidden="true">✓</span><span>' + s.dataset.titulo + '</span></a>';
+    }).join('') + '</div>';
+  }).join('');
+  var links = [].slice.call(nav.querySelectorAll('a'));
+
+  // botões de cada aula: concluir, anterior e próxima
+  secoes.forEach(function (s, i) {
+    var div = document.createElement('div'); div.className = 'acoes';
+    var ant = secoes[i - 1], prox = secoes[i + 1];
+    if (s.id !== 'inicio') {
+      div.innerHTML = (s.dataset.extra ? '' : '<button class="btn s concluir" type="button"></button>') +
+        '<span class="esp"></span>' + (ant ? '<a class="btn s" href="#' + ant.id + '">Voltar</a>' : '') +
+        (prox ? '<a class="btn p" href="#' + prox.id + '">Próxima: ' + prox.dataset.titulo + '</a>' : '');
+      s.appendChild(div);
+    }
+  });
+
+  function progresso() {
+    var n = aulas.filter(function (s) { return feito[s.id]; }).length;
+    document.getElementById('prog').textContent = n + ' de ' + aulas.length + ' feitas';
+    links.forEach(function (a) { a.classList.toggle('feito', !!feito[a.dataset.id]); });
+    [].forEach.call(document.querySelectorAll('.concluir'), function (b) {
+      var id = b.closest('section').id;
+      b.textContent = feito[id] ? '✓ Aula feita' : 'Marcar como feita'; b.classList.toggle('feito', !!feito[id]);
+      b.setAttribute('aria-pressed', feito[id] ? 'true' : 'false');
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.concluir');
+    if (b) { var id = b.closest('section').id; feito[id] = !feito[id]; salvar(); progresso(); }
+    var c = e.target.closest && e.target.closest('.fx button');
+    if (c) {
+      var txt = c.parentNode.querySelector('code').textContent;
+      var ok = function () { c.textContent = 'Copiado'; setTimeout(function () { c.textContent = 'Copiar'; }, 1600); };
+      try { navigator.clipboard.writeText(txt).then(ok, function () { c.textContent = 'Selecione e copie'; }); } catch (err) { c.textContent = 'Selecione e copie'; }
+    }
+    var q = e.target.closest && e.target.closest('.conferir');
+    if (q) {
+      var sec = q.closest('section'), fs = [].slice.call(sec.querySelectorAll('fieldset.q')), certas = 0;
+      fs.forEach(function (f) {
+        var m = f.querySelector('input:checked');
+        f.classList.remove('certo', 'errado');
+        if (!m) return;
+        var acertou = m.value === f.dataset.certa; if (acertou) certas++;
+        f.classList.add(acertou ? 'certo' : 'errado');
+        f.querySelector('.resp').textContent = (acertou ? 'Isso. ' : 'Não é essa. ') + f.querySelector('.resp').textContent.replace(/^(Isso\. |Não é essa\. )/, '');
+      });
+      sec.querySelector('.nota').textContent = certas + ' de ' + fs.length + ' certas' + (certas === fs.length ? '. Pode seguir para o próximo módulo.' : '. Releia as aulas do módulo e tente de novo.');
+      if (certas === fs.length) { feito[sec.id] = true; salvar(); progresso(); }
+    }
+  });
+
+  function mostrar() {
+    var id = (location.hash || '#inicio').slice(1), alvo = document.getElementById(id);
+    if (!alvo || !alvo.classList.contains('aula')) { alvo = document.getElementById('inicio'); }
+    secoes.forEach(function (s) { s.classList.toggle('ver', s === alvo); });
+    links.forEach(function (a) { if (a.dataset.id === alvo.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.title = (alvo.id === 'inicio' ? 'Power BI do zero para o pequeno negócio' : alvo.dataset.titulo + ' — Power BI do zero') + ' | Micro no Controle';
+    document.body.classList.remove('abre'); document.getElementById('menu').setAttribute('aria-expanded', 'false');
+    window.scrollTo(0, 0);
+    var h = alvo.querySelector('h1'); if (h && location.hash) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+  }
+  window.addEventListener('hashchange', mostrar);
+  document.getElementById('menu').onclick = function () {
+    var aberto = document.body.classList.toggle('abre'); this.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+  };
+
+  // barras do painel-modelo (faturamento de cada mês da planilha de prática; julho em destaque)
+  var meses = [23813, 19603, 23957, 22616, 26136, 23404, 26420, 25578, 23351, 26047, 24010], max = 26420;
+  document.getElementById('barras').innerHTML = meses.map(function (v, i) {
+    return '<i style="height:' + Math.round(v / max * 100) + '%"' + (i === 1 ? ' class="baixo"' : '') + ' title="R$ ' + v.toLocaleString('pt-BR') + '"></i>';
+  }).join('');
+
+  progresso(); mostrar();
+})();
+</script>
+</body>
+</html>
