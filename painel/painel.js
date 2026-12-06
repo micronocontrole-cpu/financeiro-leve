@@ -115,7 +115,7 @@
     if (!j.ok) return erro(j.msg || 'Não consegui abrir seu painel.');
     dados = j; mes = j.hoje.slice(0, 7);
     if (j.negocio) $('titulo').textContent = j.negocio;
-    if (j.plano && j.plano.nome === 'teste') $('aviso').innerHTML = '<div class="teste">' + (j.plano.ativo ? '🎁 Teste grátis: falta' + (j.plano.resta > 1 ? 'm ' + j.plano.resta + ' dias' : ' 1 dia') + '. ' : '⏰ Seu teste grátis terminou. ') + '<a href="' + esc(j.plano.assinar) + '">Assinar por R$ 29,90/mês</a></div>';
+    if (j.plano && j.plano.nome === 'teste') $('aviso').innerHTML = '<div class="teste">' + (j.plano.ativo ? '🎁 Teste grátis: falta' + (j.plano.resta > 1 ? 'm ' + j.plano.resta + ' dias' : ' 1 dia') + '. ' : '⏰ Seu teste grátis terminou. ') + '<a href="' + esc(j.plano.assinar) + '">Assinar por R$ 29,99/mês</a></div>';
     else if (j.plano && !j.plano.ativo) $('aviso').innerHTML = '<div class="teste">Sua assinatura não está ativa. <a href="' + esc(j.plano.assinar) + '">Reativar</a></div>';
     $('carregando').hidden = true; $('app').hidden = false; mostrar(); conferencias(); configuracoes();
     $('baixarContas').href = '/api/planilha?t=' + encodeURIComponent(t) + '&tipo=contas';

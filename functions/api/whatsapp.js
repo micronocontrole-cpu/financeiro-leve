@@ -32,7 +32,7 @@ export function acesso(cli, env) {
   if (p === 'teste') {
     const dias = (Date.now() - new Date((cli && cli.criado_em) || Date.now()).getTime()) / 864e5;
     if (dias < DIAS_TESTE) return { ok: true, plano: p, resta: Math.max(1, Math.ceil(DIAS_TESTE - dias)) };
-    return { ok: false, plano: p, msg: 'Seus ' + DIAS_TESTE + ' dias grátis terminaram. 🎉 Tudo o que você anotou continua guardado. Para continuar anotando, assine por R$ 29,90/mês: ' + linkAssinar(env) + '\n\nUse no pagamento este mesmo número de WhatsApp que eu libero sozinho.' };
+    return { ok: false, plano: p, msg: 'Seus ' + DIAS_TESTE + ' dias grátis terminaram. 🎉 Tudo o que você anotou continua guardado. Para continuar anotando, assine por R$ 29,99/mês: ' + linkAssinar(env) + '\n\nOu o plano anual, R$ 299,90 (2 meses grátis): ' + SITE + '/assinar/anual\n\nO pagamento é pela Hotmart (cartão, Pix ou boleto). Use no pagamento este mesmo número de WhatsApp que eu libero sozinho.' };
   }
   if (p === 'atrasado') return { ok: false, plano: p, msg: 'O pagamento da sua assinatura ainda não caiu. Assim que a Hotmart confirmar, eu libero sozinho. Se precisar, pague por aqui: ' + linkAssinar(env) };
   return { ok: false, plano: p, msg: 'Sua assinatura está cancelada. Seus dados continuam guardados. Para voltar a anotar: ' + linkAssinar(env) };
@@ -244,7 +244,7 @@ async function comandoConfig(env, tel, cli, fala) {
   if (/^(minha assinatura|meu plano|assinatura|plano|assinar|quero assinar|pagar assinatura|como assino|quanto custa|preco|valor)$/.test(t)) {
     const a = acesso(cli, env);
     if (PLANOS_ATIVOS.indexOf(a.plano) >= 0) return texto(env, tel, '✅ Sua assinatura está ativa. Obrigado por usar o Micro no Controle!');
-    if (a.ok) return texto(env, tel, '🎁 Você está no teste grátis: falta' + (a.resta > 1 ? 'm ' + a.resta + ' dias' : ' 1 dia') + '. Para assinar por R$ 29,90/mês: ' + linkAssinar(env) + '\n\nUse no pagamento este mesmo número de WhatsApp que eu libero sozinho na hora.');
+    if (a.ok) return texto(env, tel, '🎁 Você está no teste grátis: falta' + (a.resta > 1 ? 'm ' + a.resta + ' dias' : ' 1 dia') + '. Para assinar por R$ 29,99/mês: ' + linkAssinar(env) + '\n\nOu o plano anual, R$ 299,90 (2 meses grátis): ' + SITE + '/assinar/anual\n\nO pagamento é pela Hotmart (cartão, Pix ou boleto). Use no pagamento este mesmo número de WhatsApp que eu libero sozinho na hora.');
     return texto(env, tel, a.msg);
   }
   let m = fala.match(/^\s*ativar\s+([\w.+-]+@[\w-]+\.[\w.]+)\s*$/i);
@@ -931,7 +931,7 @@ export async function reservarMuse(env, tel) {
   const lim = museConfig(env).limiteDia, hoje = hojeSP();
   try {
     if (tel) {
-      // limite por cliente no mês (protege o preço de R$ 29,90): MUSE_LIMITE_CLIENTE_MES, padrão 30
+      // limite por cliente no mês (protege o preço de R$ 29,99): MUSE_LIMITE_CLIENTE_MES, padrão 30
       const limCli = parseInt(env.MUSE_LIMITE_CLIENTE_MES, 10) || 30, chave = 'musecli:' + tel + ':' + hoje.slice(0, 7);
       const lc = ((await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent(chave) + '&select=telefone')) || [])[0];
       const usado = lc ? (parseInt(lc.telefone, 10) || 0) : 0;

@@ -1,39 +1,38 @@
 # Micro no Controle
 
-> Conferência de recebimentos para lanchonetes, restaurantes, deliveries e outros pequenos negócios no Brasil. Confere maquininha de cartão, iFood e extrato do banco, mostra o dinheiro que ficou para trás e entrega um relatório simples todo mês. Não substitui o contador: cuida do caixa do dia a dia, não de impostos oficiais e declarações.
+> Assistente no WhatsApp para MEI e pequeno negócio no Brasil. O dono manda texto, áudio, foto ou arquivo e ele anota vendas, gastos e fiado, lê boletos e lembra das contas, confere o extrato do banco, organiza a agenda online e o cardápio digital e devolve planilhas e resumos. Não precisa baixar app. Não substitui o contador.
 
 ## O que faz
-- Conferência mensal de repasses da maquininha, do iFood e do banco, com o valor que ficou para trás e como cobrar.
-- Auditoria da taxa da maquininha (grátis). Sem a taxa do contrato, o resultado aparece como estimativa.
-- Planilhas premium grátis: gestão do mês com painel, conferência de recebimentos, preço e margem, contas e fiado, estoque, MEI em dia e fechamento de caixa.
-- App grátis no celular, sem cadastro: vendas, despesas, fiado com cobrança por Pix no WhatsApp, contas a pagar, previsão de caixa, agenda com link de agendamento, orçamentos, estoque e limite do MEI/DAS.
-- Conferidor no navegador (grátis): cruza as vendas da maquininha com o extrato do banco (OFX, CSV ou Excel) sem enviar os arquivos.
-- Plano Completo: 1 arte de promoção por mês feita com as vendas do negócio e respostas prontas para avaliações do Google.
+- Caixa por áudio, texto e foto ("vendi 80 no Pix, gastei 30 de gás"), sempre confirmando antes de guardar.
+- Boletos por foto ou PDF: lê, confere os números, guarda o arquivo e avisa antes de vencer.
+- Conferência do extrato do banco (OFX, Excel ou PDF): marca o que já foi pago e aponta o que parece faltar.
+- Fiado com cobrança pronta e Pix do valor.
+- Agenda online com link para o cliente marcar, confirmação no WhatsApp e sinal no Pix.
+- Cardápio digital com QR code na mesa, painel da cozinha e pedido de entrega no WhatsApp.
+- Resumo do dia às 8h, painel do mês e planilhas (contas, fiado, ano, pacote para o contador).
+- Pedido de avaliação no Google e aviso de cliente sumido.
 
-## Planos
-- Grátis: R$ 0 (app, ferramentas, planilhas e a primeira conferência).
-- Essencial: R$ 29,99/mês (fechamento automático do mês e conferências).
-- Completo: R$ 49,90/mês (tudo do Essencial + relatório revisado por uma pessoa, atendimento e ajuda para cobrar no WhatsApp, 1 arte de promoção por mês e respostas prontas para avaliações do Google).
-- Anual: paga 10 meses e usa 12. Pagamento pela Hotmart (Pix, cartão ou boleto). Cancela quando quiser; 7 dias para desistir. Preço de fundador para as 30 primeiras assinaturas, até 31/12/2026.
+## Plano
+- Teste grátis: 7 dias com tudo liberado, sem cartão.
+- Essencial: R$ 29,99 por mês, ou R$ 299,90 por ano (2 meses grátis).
+- Pagamento pela Hotmart (cartão, Pix, boleto ou PayPal). Cancela quando quiser, sem multa; 7 dias para desistir com reembolso.
 
 ## Links
-- [Página inicial e conferência grátis](https://micronocontrole.com/)
-- [Conferir a maquininha no navegador](https://micronocontrole.com/conferir/)
-- [Todas as ferramentas grátis](https://micronocontrole.com/ferramentas/)
-- [App grátis](https://micronocontrole.com/app/)
-- [Auditoria da maquininha](https://micronocontrole.com/auditoria-maquininha/)
-- [Calculadora de taxa da maquininha](https://micronocontrole.com/ferramentas/taxa-da-maquininha/)
-- [DAS do MEI](https://micronocontrole.com/ferramentas/das-mei/)
-- [Planilhas premium grátis](https://micronocontrole.com/planilhas/)
+- [Página inicial](https://micronocontrole.com/)
+- [Compra segura pela Hotmart](https://micronocontrole.com/#seguro)
+- [Programa de afiliados (20% recorrente, pela Hotmart)](https://micronocontrole.com/afiliados/)
+- [Planilhas grátis](https://micronocontrole.com/planilhas/)
+- [Curso grátis de Power BI](https://micronocontrole.com/cursos/power-bi/)
+- [Ferramentas grátis](https://micronocontrole.com/ferramentas/)
 - [Política de privacidade](https://micronocontrole.com/privacidade/)
 - [Termos de uso](https://micronocontrole.com/termos/)
 
 ## O que não fazemos
-- Não substituímos o contador, não emitimos nota fiscal nem guias oficiais (use o app MEI do governo para o DAS).
+- Não substituímos o contador e não emitimos nota fiscal nem guias oficiais.
 - Não pedimos senha de banco, maquininha ou iFood.
-- Não garantimos que o valor volte: apontamos a diferença, e quem cobra é o próprio negócio.
+- Não vendemos dados e o site não usa pixel de anúncios.
 
 ## Contato
-- E-mail: contato@micronocontrole.com
 - WhatsApp: +55 61 98225-4407
+- E-mail: micronocontrole@gmail.com
 - Instagram: @solucoesmicronocontrole
