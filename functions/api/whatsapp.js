@@ -391,19 +391,22 @@ async function apagarTudo(env, tel) {
 }
 
 /* Resumo do dia: uma vez por dia, depois da primeira conversa (janela grátis aberta) */
-export async function agenteDoDia(env, tel) {
+export async function agenteDoDia(env, tel, extra) {
   try {
     const dia = hojeSP();
     const novo = await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: [{ id: 'agente:' + tel + ':' + dia, telefone: tel }] });
-    if (!Array.isArray(novo) || !novo.length) return;
+    if (!Array.isArray(novo) || !novo.length) return false;
     const [lanc, av] = await Promise.all([lancamentosDe(env, tel), sb(env, 'wa_mensagens?id=like.' + encodeURIComponent('avisado:' + tel + ':') + '*&select=id').catch(function () { return []; })]);
     const ja = {}; (av || []).forEach(function (r) { ja[r.id.split(':').slice(2).join(':')] = 1; });
     const r = resumoDoDia(lanc, dia, ja);
-    if (!r) return;
-    await listaOpcoes(env, tel, r.texto, 'Resolver agora', r.linhas);
+    if (!r) { if (extra) await texto(env, tel, '☀️ Bom dia!\n' + extra); return !!extra; }
+    let corpo = (extra ? '☀️ Bom dia!\n' + extra + '\n\n' : '') + r.texto;
+    if (corpo.length > 1024) corpo = corpo.slice(0, 1000).replace(/\n[^\n]*$/, '') + '\n…';
+    await listaOpcoes(env, tel, corpo, 'Resolver agora', r.linhas);
     if (r.sumidos.length) await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
       body: r.sumidos.map(function (x) { return { id: 'avisado:' + tel + ':' + semAcento(x.nome), telefone: tel }; }) });
-  } catch (e) { await registrar(env, 'agente', 'falhou: ' + String(e && e.message || e).slice(0, 200)); }
+    return true;
+  } catch (e) { await registrar(env, 'agente', 'falhou: ' + String(e && e.message || e).slice(0, 200)); return false; }
 }
 
 async function ativarPorEmail(env, tel, email) {

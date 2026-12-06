@@ -149,3 +149,10 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - **Anotar direto:** frase clara entendida pelas regras (texto ou áudio) e boleto conferido pelo código de barras são anotados na hora, com o botão **↩️ Desfazer** (e **⭐ Pedir avaliação** na mesma mensagem). Continua perguntando quando a IA ajudou, quando a leitura da foto precisa de conferência e quando a conta está vencida ("já pagou?").
 - **Uma mensagem só:** menu, guia do boleto, contas da semana + marcar paga, planilha (resumo na legenda), conferência do mês, cobrar fiado e pedir avaliação.
 - "a Maria pagou 10" vira pagamento do fiado quando a Maria está devendo.
+
+## Lembrete das 8h (05/12/2026, functions/api/lembretes.js, supabase/007_lembretes.sql)
+- O agendador do Supabase (pg_cron + pg_net) chama `/api/lembretes` a cada 2 minutos entre 8:00 e 8:58 (11h UTC). Cada chamada atende até 8 clientes e nunca repete o cliente no dia (`lembrete:<dia>:<tel>`).
+- Proteção: cabeçalho `x-chave` igual a `config:cron_chave`, sorteada pelo próprio SQL e guardada só no banco.
+- Quem recebe: plano ativo ou no teste, com conta vencida ou vencendo em até 3 dias, ou com horário marcado hoje.
+- Dentro das 24 h: o resumo do dia completo (contas, fiado parado, clientes sumidos e a agenda de hoje), com botões. Fora das 24 h: o modelo `resumo_contas` (precisa estar aprovado; a Meta cobra como utilidade).
+- Capacidade hoje: 30 chamadas × 8 = 240 clientes por manhã. Para mais, aumentar `?max=` (até 20) ou a frequência, ou passar a Cloudflare para o plano pago.
