@@ -76,7 +76,8 @@ export async function onRequestPost({ request, env }) {
   const cfg = ((await sb(env, 'wa_mensagens?id=eq.config:cron_chave&select=telefone').catch(function () { return []; })) || [])[0];
   const chave = request.headers.get('x-chave') || '';
   if (!cfg || String(cfg.telefone || '').length < 32 || chave !== cfg.telefone) return json({ ok: false }, 401);
-  const max = Math.min(20, parseInt(new URL(request.url).searchParams.get('max'), 10) || 8);
+  const pedido = parseInt(new URL(request.url).searchParams.get('max'), 10);
+  const max = isNaN(pedido) ? 8 : Math.min(20, Math.max(0, pedido)); // max=0 só confere a ligação, sem mandar nada
   const r = await rodarLembretes(env, max);
   await gravarUso(env);
   return json(r);
