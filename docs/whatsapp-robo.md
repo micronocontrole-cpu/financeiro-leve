@@ -163,3 +163,8 @@ Sem as variáveis, o endpoint recusa tudo (resposta 401): não há risco de fica
 - **Meu negócio:** nome, cidade, chave Pix, link do Google (só domínios do Google) e sinal (R$ ou %).
 - **Cardápio e serviços da agenda:** editar itens, preços, categorias, abrir/fechar o cardápio; serviços com preço e minutos.
 - **Para o contador:** "pacote do mês" em Excel (resumo com "Sobrou no mês" em fórmula, lançamentos, conferência do banco) e os comprovantes do mês num .zip (até 40 por vez; GET /api/planilha?tipo=pacote|comprovantes&mes=).
+
+## Planilhas no portal (05/12/2026)
+- **Preenchidas com os números do cliente** (o diferencial contra planilha vazia de marketplace): contas por semana, quem me deve (fiado), o ano mês a mês, pacote do mês para o contador e comprovantes do mês (.zip). GET /api/planilha?tipo=contas|fiado|ano|pacote|comprovantes.
+- **Modelos prontos:** as 7 planilhas premium de /planilhas/arquivo/ (Gestão do Mês, Preço e Margem, Estoque, MEI em Dia, Conferência de Recebimentos, Fechamento de Caixa, Contas e Fiado) e o kit .zip.
+- No robô: "planilhas" (manda o painel), "planilha de contas", "planilha do fiado", "planilha do ano".

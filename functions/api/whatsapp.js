@@ -223,6 +223,16 @@ async function comandoConfig(env, tel, cli, fala) {
   if (/^(cancelar|sair de|desligar|bloquear|trocar|invalidar) (todos )?(os )?(meus )?links?$|^(sair de todos os links|alguem pegou meu link)$/.test(t)) return cancelarLinks(env, tel);
   if (/^(minhas )?contas (por|da|desta|dessa|de|na) semana$|^contas semana a semana$|^semana das contas$/.test(t)) return contasDaSemana(env, tel, false);
   if (/^(planilha|tabela|excel) (de |das |dos )?(contas|boletos|contas a pagar|vencimentos)( (da|por|de) semana)?$/.test(t)) return contasDaSemana(env, tel, true);
+  if (/^(minhas |as |ver |quero (as )?)?(planilhas|modelos( de planilhas?)?|planilhas prontas)$/.test(t))
+    return botaoPainel(env, tel, '📊 Suas planilhas ficam no painel, na parte *Planilhas*:\n• já preenchidas com o que você anotou aqui: contas por semana, quem me deve, seu ano mês a mês e o pacote do mês para o contador;\n• e 7 modelos prontos (Gestão do Mês, Preço e Margem, Estoque, MEI em Dia, Fechamento de Caixa e mais).\n\nPor aqui também mando: *planilha de contas*, *planilha do fiado* ou *planilha do ano*.');
+  if (/^(planilha|tabela|excel) (do |de |dos )?(fiado|fiados|quem me deve|devedores)$/.test(t)) {
+    const hj = hojeSP();
+    return (await enviarPlanilha(env, tel, 'fiado', '', 'fiado-' + hj + '.xlsx', '📎 Quem me deve: quanto cada cliente comprou fiado, já pagou e ainda deve, com os movimentos.')) || texto(env, tel, 'Não consegui gerar agora.');
+  }
+  if (/^(planilha|tabela|excel|resumo|faturamento) (do |de )?(ano|meu ano|ano todo)( mes a mes)?$|^(meu )?faturamento do ano$/.test(t)) {
+    const ano = hojeSP().slice(0, 4);
+    return (await enviarPlanilha(env, tel, 'ano', '&ano=' + ano, 'ano-' + ano + '.xlsx', '📎 Seu ' + ano + ' mês a mês: vendido, dinheiro que entrou, gastos, pra casa e quanto sobrou.')) || texto(env, tel, 'Não consegui gerar agora.');
+  }
   if (/^(minhas |as )?(conciliac(ao|oes)|conferencias?( do banco)?|extratos conferidos)( d[oae]s?\b.*| \d{1,2}\/\d{2,4})?$/.test(t)) return conferencias(env, tel, fala);
   if (/\b(troquei|mudei|perdi|roubaram|clonaram|bloquearam)\b.{0,25}\b(numero|chip|celular|whatsapp|telefone|linha)\b|\bnumero antigo\b|^(trocar|mudar) (de |o |meu )?(numero|whatsapp|chip)/.test(t) && !/\d+ ?(reais|conto|pila)|r\$/.test(t))
     return pedirTrocaNumero(env, tel, cli, fala);

@@ -137,10 +137,11 @@
   }
   function aviso(el, ok, msg) { el.className = 'msg ' + (ok ? 'ok' : 'erro'); el.textContent = msg; el.hidden = false; if (ok) setTimeout(function () { el.hidden = true; }, 2600); }
   function contador() {
-    var p = mes.split('-'), nm = MESES[+p[1] - 1];
-    $('pacote').href = '/api/planilha?t=' + encodeURIComponent(t) + '&tipo=pacote&mes=' + mes; $('pacote').textContent = 'Baixar pacote de ' + nm + ' (Excel)';
-    var temArq = doMes().some(function (l) { return l.arquivo; });
-    $('zip').hidden = !temArq; $('zip').href = '/api/planilha?t=' + encodeURIComponent(t) + '&tipo=comprovantes&mes=' + mes; $('zip').textContent = 'Baixar comprovantes de ' + nm + ' (.zip)';
+    var p = mes.split('-'), nm = MESES[+p[1] - 1], base = '/api/planilha?t=' + encodeURIComponent(t);
+    $('pacote').href = base + '&tipo=pacote&mes=' + mes; $('pacoteNome').textContent = 'Pacote de ' + nm + ' para o contador';
+    $('zipLi').hidden = !doMes().some(function (l) { return l.arquivo; }); $('zip').href = base + '&tipo=comprovantes&mes=' + mes; $('zipNome').textContent = 'Comprovantes de ' + nm;
+    $('plContas').href = base + '&tipo=contas'; $('plFiado').href = base + '&tipo=fiado';
+    $('plAno').href = base + '&tipo=ano&ano=' + p[0]; $('plAnoNome').textContent = 'Seu ' + p[0] + ' mês a mês';
   }
   var mostrarOriginal = mostrar;
   mostrar = function () { mostrarOriginal(); contador(); };

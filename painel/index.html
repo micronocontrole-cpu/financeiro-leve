@@ -86,6 +86,11 @@ dialog{border:0;border-radius:18px;padding:18px;width:min(520px,calc(100vw - 24p
 dialog::backdrop{background:rgba(14,59,60,.45)}
 dialog h2{margin-bottom:4px}.acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.acoes .btn{margin-top:0}
 .btn.perigo{background:var(--tomate-soft);color:#8A2414}
+.plans li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.plans li:first-child{border-top:0}
+.plans b{font-weight:700}.plans span{grid-column:1;font-size:14px;color:var(--muted)}
+.plans a{grid-column:2;grid-row:1/span 2;font-weight:800;color:var(--mint-ink);text-decoration:none;border:2px solid var(--mint-soft);border-radius:10px;padding:8px 12px}
+.plans a:hover{background:var(--mint-soft)}
+h3.sub{font-family:var(--display);font-size:17px;font-weight:800;margin-top:18px}
 :focus-visible{outline:3px solid var(--sol);outline-offset:2px}
 #carregando{padding:40px 0;text-align:center;color:var(--muted)}
 </style>
@@ -110,8 +115,28 @@ dialog h2{margin-bottom:4px}.acoes{display:grid;grid-template-columns:1fr 1fr;ga
     <section><h2>Contas a pagar <small id="contasTot"></small></h2><div id="contas"></div>
       <a class="btn s" id="baixarContas" href="#" download>Baixar contas por semana (Excel)</a></section>
     <section><h2>Conferências do banco</h2><div id="confs"></div></section>
-    <section><h2>Para o contador</h2><p class="dica">Tudo do mês escolhido lá em cima: resumo, lançamentos e conferência do banco numa planilha, e os comprovantes num arquivo só.</p>
-      <a class="btn s" id="pacote" href="#" download>Baixar pacote do mês (Excel)</a><a class="btn s" id="zip" href="#" download hidden>Baixar comprovantes do mês (.zip)</a></section>
+    <section id="secPlan"><h2>Planilhas</h2>
+      <p class="dica">Na internet você compra a planilha vazia. Aqui, estas já vêm preenchidas com o que você anotou no WhatsApp.</p>
+      <ul class="plans">
+        <li><b>Contas a pagar por semana</b><span>Vencidas, desta semana e das próximas, com o total de cada semana.</span><a id="plContas" href="#" download>Baixar</a></li>
+        <li><b>Quem me deve</b><span>Quanto cada cliente comprou fiado, já pagou e ainda deve.</span><a id="plFiado" href="#" download>Baixar</a></li>
+        <li><b id="plAnoNome">Seu ano mês a mês</b><span>Vendido, dinheiro que entrou, gastos, pra casa e quanto sobrou em cada mês.</span><a id="plAno" href="#" download>Baixar</a></li>
+        <li><b id="pacoteNome">Pacote do mês para o contador</b><span>Resumo, lançamentos e conferência do banco do mês escolhido lá em cima.</span><a id="pacote" href="#" download>Baixar</a></li>
+        <li id="zipLi"><b id="zipNome">Comprovantes do mês</b><span>Todos os comprovantes do mês num arquivo .zip.</span><a id="zip" href="#" download>Baixar</a></li>
+      </ul>
+      <h3 class="sub">Modelos prontos para usar</h3>
+      <p class="dica">As planilhas completas do Micro no Controle, com fórmulas e gráficos. Abrem no Excel e no Google Planilhas.</p>
+      <ul class="plans" id="modelos">
+        <li><b>Gestão do Mês</b><span>Tudo o que entra e sai e o painel do ano que mostra se o negócio dá lucro de verdade.</span><a href="/planilhas/arquivo/gestao-do-mes-micro-no-controle.xlsx" download>Baixar</a></li>
+        <li><b>Preço e Margem</b><span>O preço mínimo para não ter prejuízo e o preço que dá o lucro que você quer.</span><a href="/planilhas/arquivo/preco-e-margem-micro-no-controle.xlsx" download>Baixar</a></li>
+        <li><b>Controle de Estoque</b><span>Quanto tem de cada produto, quanto vale o estoque e o que repor.</span><a href="/planilhas/arquivo/controle-de-estoque-micro-no-controle.xlsx" download>Baixar</a></li>
+        <li><b>MEI em Dia</b><span>O faturamento do ano contra o limite do MEI, com projeção e o DAS de cada mês.</span><a href="/planilhas/arquivo/mei-em-dia-micro-no-controle.xlsx" download>Baixar</a></li>
+        <li><b>Conferência de Recebimentos</b><span>O que devia cair da maquininha, do vale e do aplicativo, e o que caiu.</span><a href="/planilhas/arquivo/conferencia-de-recebimentos-micro-no-controle.xlsx" download>Baixar</a></li>
+        <li><b>Fechamento de Caixa</b><span>Feche o caixa todo dia e veja no fim do mês quanto faltou e em quais dias.</span><a href="/planilhas/arquivo/fechamento-de-caixa-micro-no-controle.xlsx" download>Baixar</a></li>
+        <li><b>Contas e Fiado</b><span>Contas a pagar e o que os clientes devem, para quem prefere anotar na planilha.</span><a href="/planilhas/arquivo/contas-e-fiado-micro-no-controle.xlsx" download>Baixar</a></li>
+      </ul>
+      <a class="btn s mini" href="/planilhas/arquivo/kit-planilhas-premium-micro-no-controle.zip" download>Baixar todos os modelos (.zip)</a>
+    </section>
     <section><h2>Quem me deve <small id="fiadoTot"></small></h2><ul id="fiado"></ul></section>
     <section><h2>Para onde foi o dinheiro</h2><div id="cats"></div></section>
     <section>
