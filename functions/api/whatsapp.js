@@ -473,11 +473,32 @@ async function lancamentosDe(env, tel) {
   return sb(env, 'wa_lancamentos?telefone=eq.' + encodeURIComponent(tel) + '&order=criado_em.desc&limit=1000');
 }
 
+/* O número do robô já foi o WhatsApp pessoal do dono, então códigos de login (Facebook, Instagram, Meta) podem chegar aqui.
+   Nesses casos o robô não trata como cliente: repassa o texto ao ADMIN_WHATSAPP e fica quieto. */
+function textoDaMensagem(m) {
+  return [m.text && m.text.body, m.button && m.button.text, m.interactive && JSON.stringify(m.interactive), m.type === 'unsupported' && m.errors && JSON.stringify(m.errors)]
+    .filter(Boolean).join(' ');
+}
+export async function repassarCodigo(env, m, contato) {
+  const nome = String((contato && contato.profile && contato.profile.name) || '');
+  const corpo = textoDaMensagem(m);
+  const marca = /\b(facebook|instagram|meta|messenger)\b/i;
+  const remetenteMeta = /^\s*(facebook|instagram|meta|messenger)\s*$/i.test(nome);
+  const temCodigo = /\b\d{4,8}\b/.test(corpo) && /c[oó]digo|code|seguran|login|verifica|confirm/i.test(corpo);
+  const ehCodigo = (temCodigo && (remetenteMeta || marca.test(corpo))) || (remetenteMeta && !corpo);
+  if (!ehCodigo) return false;
+  if (env.ADMIN_WHATSAPP) await texto(env, telAdmin(env), '🔐 Chegou no número do robô uma mensagem de segurança' + (nome ? ' de ' + nome : '') + ' (' + String(m.from) + '):\n\n' + (corpo || '[tipo ' + m.type + ', sem texto]') + '\n\nO robô não respondeu.').catch(function () {});
+  await registrar(env, 'codigo', 'repassado ao admin, de ' + String(m.from).slice(0, 6) + '… tipo ' + m.type);
+  return true;
+}
+
 export async function tratar(env, m, contato, agora) {
   const tel = numeroBR(m.from), hoje = hojeSP(agora);
   // não processa a mesma mensagem duas vezes (a Meta pode reenviar)
   const novo = await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: [{ id: m.id, telefone: tel }] });
   if (Array.isArray(novo) && !novo.length) return 'repetida';
+  // código de segurança do Facebook/Instagram/Meta que caiu no número do robô: repassa ao admin e não responde
+  if (await repassarCodigo(env, m, contato)) return 'repassada';
   await sb(env, 'wa_clientes', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates' }, body: [{ telefone: tel, nome: (contato && contato.profile && contato.profile.name) || '' }] });
   const cli = (await sb(env, 'wa_clientes?telefone=eq.' + encodeURIComponent(tel) + '&limit=1'))[0] || { plano: 'teste' };
 
@@ -1098,7 +1119,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
         const contato = (v.contacts || []).find(function (c) { return c.wa_id === m.from; });
         tarefas.push(registrar(env, 'recebida', 'de ' + String(m.from).slice(0, 6) + '… (' + String(m.from).length + ' dígitos), tipo ' + m.type)
           .then(function () { return tratar(env, m, contato); })
-          .then(function (r) { if (r !== 'repetida' && r !== 'travado') return agenteDoDia(env, numeroBR(m.from)); })
+          .then(function (r) { if (r !== 'repetida' && r !== 'travado' && r !== 'repassada') return agenteDoDia(env, numeroBR(m.from)); })
           .catch(function (e) { console.log('erro robo', e && e.message); return registrar(env, 'erro', String(e && e.message || e)); }));
       });
     });
