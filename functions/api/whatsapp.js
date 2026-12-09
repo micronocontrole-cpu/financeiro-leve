@@ -16,7 +16,7 @@ import { negocioDe, linkAgenda, ativarAgenda, salvarServicos, salvarExpediente, 
 import { guardarTemporario, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
 import { museLigado, museConfig, entenderFrase, lerExtratoMuse } from '../../lib/muse.js';
 import { lerExtratoArquivo, lerExtratoTexto, pareceExtrato, conciliar, textoConciliacao, limparDesc } from '../../lib/extrato.js';
-import { linhasDoArquivo, identificar, conferirMaquininha, conferirRepasses, conferirIFood } from '../../lib/relatorios.js';
+import { linhasDoArquivo, identificar, conferirMaquininha, conferirRepasses, conferirIFood, conferirIFoodConciliacao, conferirIFoodPedidos } from '../../lib/relatorios.js';
 import { contaVencida, interpretar, resumoPendente, faltaAlgo, MENU, ehMenu, comando, textoFiado, textoResumo, devedores, brl } from '../../lib/robo.js';
 
 const GRAPH = 'https://graph.facebook.com/';
@@ -846,7 +846,24 @@ async function enviarArquivos(env, tel, pedido) {
 }
 
 /* relatório da maquininha (taxas; guarda o que deve cair no banco) ou do iFood */
+async function guardarRepasses(env, tel, chave, prev) {
+  if (!prev || !prev.length) return;
+  try {
+    await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: [{ id: chave + tel, telefone: JSON.stringify({ quando: Date.now(), prev: prev.slice(0, 2500) }), criado_em: '2099-01-01T00:00:00Z' }] });
+  } catch (e) { await registrar(env, 'relatorio', 'não guardou repasses: ' + String(e && e.message || e).slice(0, 200)); }
+}
 async function responderRelatorio(env, tel, rel, linhas, nome) {
+  if (rel.tipo === 'ifood-conciliacao') {
+    const r = conferirIFoodConciliacao(linhas, rel.det);
+    await registrar(env, 'relatorio', 'ifood financeiro ' + (nome || '') + ': ' + r.previstos.length + ' repasses');
+    await guardarRepasses(env, tel, 'repasses-ifood:', r.previstos);
+    return texto(env, tel, r.texto.slice(0, 4000));
+  }
+  if (rel.tipo === 'ifood-pedidos') {
+    await registrar(env, 'relatorio', 'ifood pedidos ' + (nome || ''));
+    return texto(env, tel, conferirIFoodPedidos(linhas, rel.det).texto.slice(0, 4000));
+  }
   if (rel.tipo === 'ifood') {
     const r = conferirIFood(linhas, rel.det);
     await registrar(env, 'relatorio', 'ifood ' + (nome || ''));
@@ -854,27 +871,24 @@ async function responderRelatorio(env, tel, rel, linhas, nome) {
   }
   const r = conferirMaquininha(linhas, rel.det);
   await registrar(env, 'relatorio', 'maquininha ' + (nome || '') + ': ' + (r.resumo ? r.resumo.qtd + ' vendas' : 'sem vendas'));
-  if (r.previstos && r.previstos.length) {
-    try {
-      await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-        body: [{ id: 'repasses:' + tel, telefone: JSON.stringify({ quando: Date.now(), prev: r.previstos.slice(0, 2500) }), criado_em: '2099-01-01T00:00:00Z' }] });
-    } catch (e) { await registrar(env, 'relatorio', 'não guardou repasses: ' + String(e && e.message || e).slice(0, 200)); }
-  }
+  await guardarRepasses(env, tel, 'repasses:', r.previstos);
   return texto(env, tel, r.texto.slice(0, 4000));
 }
 
 /* se a maquininha mandou vendas nos últimos 10 dias, cruza os repasses com este extrato */
 async function repassesPendentes(env, tel, movs) {
-  try {
-    const l = (await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('repasses:' + tel) + '&select=telefone')) || [];
-    if (!l.length) return;
-    const g = JSON.parse(l[0].telefone || '{}');
-    if (!g.prev || Date.now() - (g.quando || 0) > 10 * 86400000) return;
-    const t = conferirRepasses(g.prev, movs, '');
-    if (!t) return;
-    await texto(env, tel, t.slice(0, 4000));
-    await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('repasses:' + tel), { method: 'DELETE' });
-  } catch (e) { await registrar(env, 'relatorio', 'repasses falhou: ' + String(e && e.message || e).slice(0, 200)); }
+  for (const [chave, fonte] of [['repasses:', ''], ['repasses-ifood:', 'ifood']]) {
+    try {
+      const l = (await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent(chave + tel) + '&select=telefone')) || [];
+      if (!l.length) continue;
+      const g = JSON.parse(l[0].telefone || '{}');
+      if (!g.prev || Date.now() - (g.quando || 0) > 15 * 86400000) continue;
+      const t = conferirRepasses(g.prev, movs, '', fonte);
+      if (!t) continue;
+      await texto(env, tel, t.slice(0, 4000));
+      await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent(chave + tel), { method: 'DELETE' });
+    } catch (e) { await registrar(env, 'relatorio', 'repasses falhou: ' + String(e && e.message || e).slice(0, 200)); }
+  }
 }
 
 async function responderExtrato(env, tel, movs) {
