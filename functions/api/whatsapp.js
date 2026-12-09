@@ -16,6 +16,7 @@ import { negocioDe, linkAgenda, ativarAgenda, salvarServicos, salvarExpediente, 
 import { guardarTemporario, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
 import { museLigado, museConfig, entenderFrase, lerExtratoMuse } from '../../lib/muse.js';
 import { lerExtratoArquivo, lerExtratoTexto, pareceExtrato, conciliar, textoConciliacao, limparDesc } from '../../lib/extrato.js';
+import { linhasDoArquivo, identificar, conferirMaquininha, conferirRepasses, conferirIFood } from '../../lib/relatorios.js';
 import { contaVencida, interpretar, resumoPendente, faltaAlgo, MENU, ehMenu, comando, textoFiado, textoResumo, devedores, brl } from '../../lib/robo.js';
 
 const GRAPH = 'https://graph.facebook.com/';
@@ -591,14 +592,23 @@ export async function tratar(env, m, contato, agora) {
     const midia = m.image || m.document || {}, nome = (m.document && m.document.filename) || '', mime = midia.mime_type || '';
     if (!/image|pdf/i.test(mime) && !/\.pdf$/i.test(nome)) {
       // extrato do banco: OFX, CSV, Excel ou texto
-      let movs = [];
-      try { const arq = await baixarMidia(env, midia.id); movs = await lerExtratoArquivo(env, arq.bytes, mime || arq.mime, nome, hoje); }
-      catch (e) { await registrar(env, 'extrato', 'falhou: ' + String(e && e.message || e)); }
+      let movs = [], arq = null;
+      try { arq = await baixarMidia(env, midia.id); } catch (e) { await registrar(env, 'extrato', 'não baixou: ' + String(e && e.message || e)); }
+      if (arq) {
+        // relatório de vendas da maquininha ou do iFood? (antes do extrato do banco)
+        try {
+          const linhas = await linhasDoArquivo(env, arq.bytes, mime || arq.mime, nome);
+          const rel = identificar(linhas, nome);
+          if (rel) return responderRelatorio(env, tel, rel, linhas, nome);
+        } catch (e) { await registrar(env, 'relatorio', 'falhou: ' + String(e && e.message || e).slice(0, 200)); }
+        try { movs = await lerExtratoArquivo(env, arq.bytes, mime || arq.mime, nome, hoje); }
+        catch (e) { await registrar(env, 'extrato', 'falhou: ' + String(e && e.message || e)); }
+      }
       await registrar(env, 'extrato', (nome || mime) + ': ' + movs.length + ' movimentos');
       if (movs.length >= 2) return responderExtrato(env, tel, movs);
       if (/\.(xlsx?|csv|ods|ofx|txt)$/i.test(nome) || /sheet|excel|csv|ofx/i.test(mime))
         return texto(env, tel, 'Recebi o arquivo, mas não achei os movimentos de um extrato (data e valor). ' + COMO_EXTRATO);
-      return texto(env, tel, 'Esse tipo de arquivo eu ainda não leio. Manda foto ou PDF do boleto, o extrato do banco (OFX, Excel ou PDF), ou um áudio.');
+      return texto(env, tel, 'Esse tipo de arquivo eu ainda não leio. Manda foto ou PDF do boleto, o extrato do banco (OFX, Excel ou PDF), o relatório de vendas da maquininha ou do iFood (Excel ou CSV), ou um áudio.');
     }
     if (!env.AI) return texto(env, tel, 'Ainda não consigo ler arquivos por aqui. Me manda num áudio o valor e o vencimento.');
     const legendaFoto = String(midia.caption || '');
@@ -835,7 +845,40 @@ async function enviarArquivos(env, tel, pedido) {
   return null;
 }
 
+/* relatório da maquininha (taxas; guarda o que deve cair no banco) ou do iFood */
+async function responderRelatorio(env, tel, rel, linhas, nome) {
+  if (rel.tipo === 'ifood') {
+    const r = conferirIFood(linhas, rel.det);
+    await registrar(env, 'relatorio', 'ifood ' + (nome || ''));
+    return texto(env, tel, r.texto.slice(0, 4000));
+  }
+  const r = conferirMaquininha(linhas, rel.det);
+  await registrar(env, 'relatorio', 'maquininha ' + (nome || '') + ': ' + (r.resumo ? r.resumo.qtd + ' vendas' : 'sem vendas'));
+  if (r.previstos && r.previstos.length) {
+    try {
+      await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: [{ id: 'repasses:' + tel, telefone: JSON.stringify({ quando: Date.now(), prev: r.previstos.slice(0, 2500) }), criado_em: '2099-01-01T00:00:00Z' }] });
+    } catch (e) { await registrar(env, 'relatorio', 'não guardou repasses: ' + String(e && e.message || e).slice(0, 200)); }
+  }
+  return texto(env, tel, r.texto.slice(0, 4000));
+}
+
+/* se a maquininha mandou vendas nos últimos 10 dias, cruza os repasses com este extrato */
+async function repassesPendentes(env, tel, movs) {
+  try {
+    const l = (await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('repasses:' + tel) + '&select=telefone')) || [];
+    if (!l.length) return;
+    const g = JSON.parse(l[0].telefone || '{}');
+    if (!g.prev || Date.now() - (g.quando || 0) > 10 * 86400000) return;
+    const t = conferirRepasses(g.prev, movs, '');
+    if (!t) return;
+    await texto(env, tel, t.slice(0, 4000));
+    await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('repasses:' + tel), { method: 'DELETE' });
+  } catch (e) { await registrar(env, 'relatorio', 'repasses falhou: ' + String(e && e.message || e).slice(0, 200)); }
+}
+
 async function responderExtrato(env, tel, movs) {
+  await repassesPendentes(env, tel, movs);
   const lanc = await lancamentosDe(env, tel);
   const r = conciliar(movs, lanc);
   if (!r) return texto(env, tel, 'Não achei movimentos nesse extrato. ' + COMO_EXTRATO);
