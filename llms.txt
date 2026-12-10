@@ -7,6 +7,8 @@
 - Boletos por foto ou PDF: lê, confere os números, guarda o arquivo e avisa antes de vencer.
 - Conferência do extrato do banco (OFX, Excel ou PDF): marca o que já foi pago e aponta o que parece faltar.
 - Fiado com cobrança pronta e Pix do valor.
+- Conferência do relatório da maquininha (taxas e repasses) e do iFood (comissão, taxas, vale-refeição e repasses no banco).
+- Lê o XML das notas fiscais (NF-e, NFC-e, NFS-e) que o MEI emite ou recebe: anota a venda ou a compra, guarda para o contador e acompanha o limite do MEI.
 - Agenda online com link para o cliente marcar, confirmação no WhatsApp e sinal no Pix.
 - Cardápio digital com QR code na mesa, painel da cozinha e pedido de entrega no WhatsApp.
 - Resumo do dia às 8h, painel do mês e planilhas (contas, fiado, ano, pacote para o contador).

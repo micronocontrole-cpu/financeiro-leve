@@ -16,6 +16,7 @@ import { negocioDe, linkAgenda, ativarAgenda, salvarServicos, salvarExpediente, 
 import { guardarTemporario, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
 import { museLigado, museConfig, entenderFrase, lerExtratoMuse } from '../../lib/muse.js';
 import { lerExtratoArquivo, lerExtratoTexto, pareceExtrato, conciliar, textoConciliacao, limparDesc } from '../../lib/extrato.js';
+import { pareceNota, lerNota, lancamentoDaNota, limiteMEI, NOME_MODELO } from '../../lib/notas.js';
 import { linhasDoArquivo, identificar, conferirMaquininha, conferirRepasses, conferirIFood, conferirIFoodConciliacao, conferirIFoodPedidos } from '../../lib/relatorios.js';
 import { contaVencida, interpretar, resumoPendente, faltaAlgo, MENU, ehMenu, comando, textoFiado, textoResumo, devedores, brl } from '../../lib/robo.js';
 
@@ -530,6 +531,14 @@ export async function tratar(env, m, contato, agora) {
       await texto(env, tel, 'Oi, ' + nome + '! Tudo bem? Passando pra lembrar do fiado de ' + brl(d.deve) + (perfil.negocio ? ' aqui na ' + perfil.negocio : '') + '. Pra facilitar, segue o Pix copia e cola com o valor certinho (é só colar no app do banco, em Pix → Copia e cola). Obrigado! 🙏');
       return texto(env, tel, codigo);
     }
+    if (acao === 'notaeu') {
+      const l = (await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('nota:' + tel) + '&select=telefone')) || [];
+      if (!l.length) return texto(env, tel, 'Não achei a nota. Pode mandar o XML de novo?');
+      const g = JSON.parse(l[0].telefone || '{}'), meu = ref === 'd' ? g.n.dest.doc : g.n.emit.doc;
+      await salvarPerfil(env, tel, { cnpj: meu });
+      await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('nota:' + tel), { method: 'DELETE' });
+      return anotarNota(env, tel, g.n, meu, g.caminho);
+    }
     if (acao === 'quitar') return quitarConta(env, tel, ref, hoje);
     if (acao === 'hok' || acao === 'hno') return responderPedido(env, ctxRobo, tel, ref, acao === 'hok');
     if (acao === 'pedok') return anotarPedido(env, ctxRobo, tel, ref, hoje);
@@ -595,6 +604,8 @@ export async function tratar(env, m, contato, agora) {
       let movs = [], arq = null;
       try { arq = await baixarMidia(env, midia.id); } catch (e) { await registrar(env, 'extrato', 'não baixou: ' + String(e && e.message || e)); }
       if (arq) {
+        // nota fiscal em XML (NF-e, NFC-e, NFS-e)?
+        if (pareceNota(arq.bytes, nome, mime || arq.mime)) return responderNota(env, tel, arq, nome);
         // relatório de vendas da maquininha ou do iFood? (antes do extrato do banco)
         try {
           const linhas = await linhasDoArquivo(env, arq.bytes, mime || arq.mime, nome);
@@ -608,7 +619,7 @@ export async function tratar(env, m, contato, agora) {
       if (movs.length >= 2) return responderExtrato(env, tel, movs);
       if (/\.(xlsx?|csv|ods|ofx|txt)$/i.test(nome) || /sheet|excel|csv|ofx/i.test(mime))
         return texto(env, tel, 'Recebi o arquivo, mas não achei os movimentos de um extrato (data e valor). ' + COMO_EXTRATO);
-      return texto(env, tel, 'Esse tipo de arquivo eu ainda não leio. Manda foto ou PDF do boleto, o extrato do banco (OFX, Excel ou PDF), o relatório de vendas da maquininha ou do iFood (Excel ou CSV), ou um áudio.');
+      return texto(env, tel, 'Esse tipo de arquivo eu ainda não leio. Manda foto ou PDF do boleto, o extrato do banco (OFX, Excel ou PDF), o relatório de vendas da maquininha ou do iFood (Excel ou CSV), o XML de uma nota fiscal, ou um áudio.');
     }
     if (!env.AI) return texto(env, tel, 'Ainda não consigo ler arquivos por aqui. Me manda num áudio o valor e o vencimento.');
     const legendaFoto = String(midia.caption || '');
@@ -843,6 +854,37 @@ async function enviarArquivos(env, tel, pedido) {
     else await wa(env, tel, { type: 'image', image: { link: url, caption: leg } });
   }
   return null;
+}
+
+/* nota fiscal em XML: anota como venda (emitente = cliente) ou compra (destinatário = cliente) e guarda o XML */
+function cortar(t, n) { t = String(t || '').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+async function responderNota(env, tel, arq, nome) {
+  let n = null;
+  try { n = lerNota(new TextDecoder('utf-8').decode(arq.bytes)); } catch (e) { n = null; }
+  if (!n || !n.valor) return texto(env, tel, 'Recebi o XML, mas não consegui ler essa nota. Mande o XML da NF-e, NFC-e ou NFS-e do jeito que o emissor gera.');
+  if (n.cancelada) return texto(env, tel, '🚫 Essa nota consta como *cancelada*, então não anotei.');
+  await registrar(env, 'nota', NOME_MODELO[n.modelo] + ' ' + (n.numero || '') + ' ' + n.valor);
+  let caminho = null;
+  try { caminho = await guardarTemporario(env, tel, arq.bytes, 'application/xml', nome || 'nota.xml'); } catch (e) { await registrar(env, 'arquivo', 'nota não guardou: ' + String(e && e.message || e)); }
+  const perfil = await lerPerfil(env, tel), meu = String(perfil.cnpj || '').replace(/\D/g, '');
+  if (meu && (n.emit.doc === meu || n.dest.doc === meu)) return anotarNota(env, tel, n, meu, caminho);
+  await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: [{ id: 'nota:' + tel, telefone: JSON.stringify({ n: n, caminho: caminho }), criado_em: '2099-01-01T00:00:00Z' }] });
+  const titulo = NOME_MODELO[n.modelo] + (n.numero ? ' nº ' + n.numero : '');
+  return botoes(env, tel, '🧾 Recebi a ' + titulo + ' de ' + brl(n.valor) + '.\n\nPara eu saber se é *venda* ou *compra*, qual destes é o seu negócio?' + (meu ? '\n(O CNPJ que eu tinha guardado não está nessa nota.)' : '') + '\n\nEmitente: ' + (n.emit.nome || n.emit.doc) + '\nCliente/tomador: ' + (n.dest.nome || n.dest.doc || 'não identificado'),
+    [{ id: 'notaeu:e', titulo: cortar(n.emit.nome || 'Emitente', 20) }].concat(n.dest.doc ? [{ id: 'notaeu:d', titulo: cortar(n.dest.nome || 'Cliente', 20) }] : []));
+}
+async function anotarNota(env, tel, n, meu, caminho) {
+  const item = lancamentoDaNota(n, meu);
+  if (!item) return texto(env, tel, 'Essa nota não tem o seu CNPJ, então não anotei.');
+  if (caminho) item.arq = caminho;
+  let extra = '\n🧾 ' + (item.tipo === 'venda' ? 'Venda' : 'Compra') + ' pela nota' + (n.data ? ' de ' + n.data.split('-').reverse().slice(0, 2).join('/') : '') + '. O XML fica guardado para o contador.';
+  if (item.tipo === 'venda' && n.data) {
+    const ano = +n.data.slice(0, 4), lim = limiteMEI(ano);
+    const fat = (await lancamentosDe(env, tel)).filter(function (l) { return l.tipo === 'venda' && String(l.data || '').slice(0, 4) === String(ano); }).reduce(function (a, l) { return a + Number(l.valor || 0); }, 0) + item.valor;
+    extra += '\n📈 Vendas anotadas em ' + ano + ': ' + brl(fat) + ' de ' + brl(lim) + ' do limite do MEI (' + Math.round(fat / lim * 100) + '%).' + (fat / lim >= 0.8 ? ' ⚠️ Perto do limite: vale conversar com o seu contador.' : '');
+  }
+  return pedirConfirmacao(env, tel, [item], 'nota', '', extra, { direto: true });
 }
 
 /* relatório da maquininha (taxas; guarda o que deve cair no banco) ou do iFood */
