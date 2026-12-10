@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lembrete do DAS do MEI no celular: aviso todo mês, grátis</title>
+<meta name="description" content="Com um toque, o seu celular passa a avisar todo mês antes de o DAS do MEI vencer, no dia 20, e todo ano da declaração anual (DASN-SIMEI). Funciona no Android e no iPhone.">
+<link rel="canonical" href="https://micronocontrole.com/ferramentas/lembrete-das/">
+<meta property="og:title" content="Lembrete do DAS do MEI no celular"><meta property="og:description" content="O celular avisa todo mês antes de o DAS vencer, e todo ano da declaração anual.">
+<meta property="og:url" content="https://micronocontrole.com/ferramentas/lembrete-das/"><meta property="og:type" content="website">
+<meta property="og:image" content="https://micronocontrole.com/img/og.png"><meta name="theme-color" content="#0F3D3E">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fontes.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/origem.js"></script>
+<style>
+.dias{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dias label{position:relative}
+.dias input{position:absolute;opacity:0;inset:0}
+.dias span{display:block;text-align:center;border:1.5px solid #C9D9D5;border-radius:12px;padding:12px 4px;font-weight:600;cursor:pointer;background:#FBFDFC}
+.dias span small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.dias input:checked+span{background:var(--petroleo);border-color:var(--petroleo);color:#fff}
+.dias input:checked+span small{color:#CFE9E5}
+.dias input:focus-visible+span{outline:3px solid var(--menta);outline-offset:2px}
+.marca{display:flex;gap:12px;align-items:flex-start;font-size:15px;cursor:pointer;margin-top:4px}
+.marca input{width:22px;height:22px;accent-color:var(--menta-esc);flex:none;margin-top:2px}
+.marca small{display:block;color:var(--muted);font-size:13px}
+.botoes{display:grid;gap:10px;margin-top:22px}
+.botoes .btn{width:100%;justify-content:center;font-size:17px;padding:16px 18px}
+.botoes .btn-linha{background:#fff;color:var(--petroleo);border:1.5px solid var(--petroleo)}
+.botoes small{display:block;font-weight:400;font-size:12.5px;opacity:.85}
+.extra{font-size:14px;color:var(--muted);margin-top:8px}
+.extra a{font-weight:600}
+/* o calendário */
+.cal{width:min(340px,100%);background:#fff;border-radius:22px;box-shadow:var(--sombra-obj);overflow:hidden}
+.cal .mes{background:var(--carimbo);color:#fff;text-align:center;font-weight:700;letter-spacing:.06em;padding:10px;font-size:14px}
+.cal .grade-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:14px;font-size:13px;text-align:center}
+.cal .grade-dias b{color:var(--muted);font-weight:600;font-size:11px}
+.cal .grade-dias span{padding:7px 0;border-radius:8px}
+.cal .grade-dias .avisa{background:var(--menta);color:#06302c;font-weight:700}
+.cal .grade-dias .vence{outline:2px solid var(--carimbo);color:var(--carimbo);font-weight:700}
+.cal .nota{border-top:1px solid #E3ECEA;padding:12px 16px 16px;font-size:14px;line-height:1.45}
+.cal .nota b{display:block}
+.cal .nota span{color:var(--muted);font-size:13px}
+@media (max-width:640px){.painel{padding:22px 18px}}
+@media (max-width:350px){.topo .menu{display:none}}
+@media (max-width:480px){.topo .logo small{display:none}.topo .logo{font-size:16px;white-space:nowrap}.topo .menu .btn{font-size:14px;padding:9px 14px;white-space:nowrap}}
+</style>
+</head><body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="wrap">
+ <a class="logo" href="../../"><i></i><span>Micro no Controle<small>soluções com sabedoria</small></span></a>
+ <nav class="menu" aria-label="Principal">
+  <a href="../../ferramentas/">Ferramentas</a><a href="../../planilhas/">Planilhas</a>
+  <a class="btn btn-menta" href="https://wa.me/5561982254407?text=Oi%2C%20quero%20testar%20o%20Micro%20no%20Controle">Testar grátis</a>
+ </nav></div></header>
+
+<main id="conteudo">
+<section class="f-topo"><div class="wrap">
+ <p class="trilha"><a href="../../">Início</a> / <a href="../../ferramentas/">Ferramentas grátis</a></p>
+ <h1>Nunca mais pague o DAS com multa</h1>
+ <p>O DAS do MEI vence todo dia 20. Escolha o dia do aviso e, com um toque, o calendário do seu celular passa a lembrar todo mês. Grátis e sem cadastro.</p></div></section>
+<div class="wrap">
+ <div class="f-grade">
+  <form class="painel" id="f" onsubmit="return false">
+   <h2>Quando você quer ser avisado?</h2>
+   <p class="dica">Avisar uns dias antes dá tempo de separar o dinheiro.</p>
+   <fieldset style="border:0">
+    <legend class="sr" style="position:absolute;left:-999px">Dia do aviso</legend>
+    <div class="dias">
+     <label><input type="radio" name="dia" value="10"><span>Dia 10<small>10 dias antes</small></span></label>
+     <label><input type="radio" name="dia" value="15" checked><span>Dia 15<small>5 dias antes</small></span></label>
+     <label><input type="radio" name="dia" value="18"><span>Dia 18<small>2 dias antes</small></span></label>
+     <label><input type="radio" name="dia" value="20"><span>Dia 20<small>no dia</small></span></label>
+    </div>
+   </fieldset>
+   <div class="campos" style="margin-top:18px">
+    <div class="campo"><label for="hora">Horário do aviso</label><div class="entrada"><select id="hora"><option value="8">8h</option><option value="9" selected>9h</option><option value="12">12h</option><option value="18">18h</option><option value="20">20h</option></select><span style="padding:0 14px 0 0">▾</span></div></div>
+   </div>
+   <label class="marca" style="margin-top:18px"><input type="checkbox" id="anual" checked><span>Lembrar também da declaração anual<small>A DASN-SIMEI vai até 31 de maio. O aviso chega no dia 2 de maio.</small></span></label>
+   <div class="botoes">
+    <a class="btn btn-menta" id="google" href="#" target="_blank" rel="noopener">Pôr no Google Agenda<small>Android e computador</small></a>
+    <a class="btn btn-linha" id="ics" href="/api/lembrete-das?dia=15&hora=9&anual=1">Pôr no calendário do iPhone<small>e no Outlook</small></a>
+   </div>
+   <p class="extra" id="extra" hidden>No Google Agenda, a declaração anual é um segundo lembrete: <a id="google2" href="#" target="_blank" rel="noopener">pôr a declaração anual também</a>.</p>
+  </form>
+  <div class="resultado" aria-hidden="true">
+   <div class="cal">
+    <div class="mes" id="mes">TODO MÊS</div>
+    <div class="grade-dias" id="grade"></div>
+    <div class="nota"><b id="nota-t">Dia 15, às 9h: Pagar o DAS do MEI</b><span>Vence dia 20. Gere a guia no app MEI ou em gov.br/mei.</span></div>
+   </div>
+  </div>
+ </div>
+
+ <article class="texto">
+  <h2>O que acontece se atrasar o DAS</h2>
+  <p>A guia continua podendo ser paga, mas com multa de 0,33% por dia (até 20%) e juros. Atrasos seguidos deixam o CNPJ com pendência, e a falta de pagamento pode atrapalhar benefícios do INSS, como auxílio-doença e aposentadoria.</p>
+  <h2>Onde gerar a guia</h2>
+  <p>No app MEI, da Receita Federal, ou no Portal do Empreendedor (gov.br/mei), na parte de pagamento da contribuição mensal. Dá para pagar com Pix, boleto ou débito automático.</p>
+  <h2>Perguntas frequentes</h2>
+  <details><summary>O lembrete fica para sempre?</summary><p>Sim, ele se repete todo mês até você apagar no calendário do celular, como qualquer outro compromisso.</p></details>
+  <details><summary>Vocês ficam com algum dado meu?</summary><p>Não. O lembrete vai direto para o seu calendário; não pedimos nome, telefone nem CNPJ.</p></details>
+  <details><summary>E se o dia 20 cair no fim de semana?</summary><p>Na dúvida, pague até o dia útil anterior. O valor da guia aparece no app MEI.</p></details>
+ </article>
+ <div class="cta-kit"><div><strong>Quer o aviso no WhatsApp, junto com as outras contas?</strong>
+  <p>O robô do Micro no Controle lê a foto do boleto, avisa antes de vencer e mostra quanto sobrou no mês. 7 dias grátis.</p></div>
+  <a class="btn btn-menta" href="https://wa.me/5561982254407?text=DESAFIO">Começar o desafio de 7 dias</a></div>
+</div></main>
+
+<footer class="rodape"><div class="wrap">
+ <div><a class="logo" href="../../"><i></i><span>Micro no Controle<small>soluções com sabedoria</small></span></a>
+  <p style="margin-top:14px;max-width:36ch">Ferramentas e materiais práticos para o financeiro de restaurantes, comércio e MEI.</p></div>
+ <div><h4>Ferramentas grátis</h4>
+  <a href="../../ferramentas/recibo/">Recibo e orçamento em PDF</a>
+  <a href="../../ferramentas/consulta-cnpj/">Consulta de CNPJ do MEI</a>
+  <a href="../../ferramentas/lembrete-das/">Lembrete do DAS no celular</a>
+  <a href="../../ferramentas/das-mei/">DAS do MEI 2026</a>
+  <a href="../../ferramentas/taxa-da-maquininha/">Taxa da maquininha</a></div>
+ <div><h4>Micro no Controle</h4>
+  <a href="../../#conferencia">Conferência grátis</a>
+  <a href="../../planilhas/">Planilhas premium grátis</a>
+  <a href="https://www.instagram.com/solucoesmicronocontrole/" rel="noopener">Instagram</a>
+  <a href="mailto:contato@micronocontrole.com">contato@micronocontrole.com</a></div>
+ <p class="fino">Lembrete no padrão aberto de calendário (iCalendar). Não substitui o app MEI nem o seu contador. © 2026 Micro no Controle. Não usamos pixel de anúncios nem cookies de rastreamento.</p>
+</div></footer>
+<script type="module">
+import { linkGoogle } from '/lib/lembrete.js';
+const $ = id => document.getElementById(id);
+const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+function atualizar() {
+  const dia = +document.querySelector('input[name=dia]:checked').value, hora = +$('hora').value, anual = $('anual').checked;
+  const o = { dia, hora, hoje };
+  $('google').href = linkGoogle(o, 'mensal');
+  $('google2').href = linkGoogle(o, 'anual'); $('extra').hidden = !anual;
+  $('ics').href = '/api/lembrete-das?dia=' + dia + '&hora=' + hora + (anual ? '&anual=1' : '');
+  $('nota-t').textContent = 'Dia ' + dia + ', às ' + hora + 'h: Pagar o DAS do MEI';
+  let g = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(x => '<b>' + x + '</b>').join('');
+  for (let i = 0; i < 3; i++) g += '<span></span>';
+  for (let d = 1; d <= 28; d++) g += '<span class="' + (d === dia ? 'avisa' : d === 20 ? 'vence' : '') + '">' + d + '</span>';
+  $('grade').innerHTML = g;
+}
+document.getElementById('f').addEventListener('change', atualizar);
+atualizar();
+</script>
+</body></html>

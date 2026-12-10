@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consulta de CNPJ do MEI grátis: situação, atividade e limite do ano</title>
+<meta name="description" content="Digite o CNPJ e veja na hora se a empresa está ativa, se é MEI, a atividade principal e quanto o MEI pode faturar no ano. Grátis, com dados públicos da Receita Federal.">
+<link rel="canonical" href="https://micronocontrole.com/ferramentas/consulta-cnpj/">
+<meta property="og:title" content="Consulta de CNPJ do MEI grátis"><meta property="og:description" content="Veja se o CNPJ está ativo, se é MEI, a atividade e o limite de faturamento do ano.">
+<meta property="og:url" content="https://micronocontrole.com/ferramentas/consulta-cnpj/"><meta property="og:type" content="website">
+<meta property="og:image" content="https://micronocontrole.com/img/og.png"><meta name="theme-color" content="#0F3D3E">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fontes.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/origem.js"></script>
+<style>
+.consulta{display:flex;gap:10px;flex-wrap:wrap}
+.consulta .entrada{flex:1 1 220px;min-width:0}
+.consulta .entrada input{width:100%}
+@media (max-width:640px){.painel{padding:22px 18px}.ficha{padding:22px 18px}.consulta .entrada input{font-size:17px}}
+.consulta .entrada input{font:600 20px var(--mono);letter-spacing:.02em}
+.consulta .btn{border:0;cursor:pointer;font-size:17px;padding:14px 24px;flex:1 0 auto}
+.aviso{font-size:14.5px;color:var(--carimbo);min-height:1.3em;margin-top:10px}
+.ficha{width:100%;background:#fff;border:1px solid var(--linha);border-radius:var(--r-l);padding:26px 26px 22px;box-shadow:0 30px 60px -40px rgba(6,40,40,.35)}
+.ficha .nome{font-size:21px;font-weight:700;line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere}
+.ficha .razao{color:var(--muted);font-size:14px;margin-top:2px}
+.ficha .num{font:500 14px var(--mono);color:var(--muted);margin-top:8px}
+.selos{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}
+.selo{font:600 13.5px var(--sans);border-radius:999px;padding:6px 12px;background:#EEF4F2;color:var(--tinta)}
+.selo.bom{background:#DDF4EA;color:#14694A}
+.selo.ruim{background:#FBE3E0;color:#A3291E}
+.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;margin-top:14px}
+.ficha dt{color:var(--muted)}
+.ficha dd{font-weight:500;overflow-wrap:anywhere}
+.passos{margin-top:18px;border-top:1px solid #E3ECEA;padding-top:14px;display:grid;gap:10px;font-size:15px}
+.passos p{color:#2f4345}
+.passos a{font-weight:600}
+.limite{height:12px;border-radius:999px;background:#E3ECEA;overflow:hidden;margin:6px 0 2px}
+.limite i{display:block;height:100%;background:var(--menta);border-radius:999px}
+.espera{color:var(--muted);font-size:15px;text-align:center;padding:30px 10px}
+.ficha.vazia{border-style:dashed;box-shadow:none;background:transparent}
+@media (max-width:350px){.topo .menu{display:none}}
+@media (max-width:480px){.topo .logo small{display:none}.topo .logo{font-size:16px;white-space:nowrap}.topo .menu .btn{font-size:14px;padding:9px 14px;white-space:nowrap}}
+</style>
+</head><body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="wrap">
+ <a class="logo" href="../../"><i></i><span>Micro no Controle<small>soluções com sabedoria</small></span></a>
+ <nav class="menu" aria-label="Principal">
+  <a href="../../ferramentas/">Ferramentas</a><a href="../../planilhas/">Planilhas</a>
+  <a class="btn btn-menta" href="https://wa.me/5561982254407?text=Oi%2C%20quero%20testar%20o%20Micro%20no%20Controle">Testar grátis</a>
+ </nav></div></header>
+
+<main id="conteudo">
+<section class="f-topo"><div class="wrap">
+ <p class="trilha"><a href="../../">Início</a> / <a href="../../ferramentas/">Ferramentas grátis</a></p>
+ <h1>O seu MEI está em dia com a Receita?</h1>
+ <p>Digite o CNPJ e veja na hora se ele está ativo, se ainda é MEI, qual é a atividade principal e quanto pode faturar no ano. Serve também para conferir um fornecedor antes de pagar.</p></div></section>
+<div class="wrap">
+ <div class="f-grade">
+  <form class="painel" id="f" novalidate>
+   <h2>Consultar CNPJ</h2>
+   <p class="dica">Com ou sem pontos. Vale também o CNPJ novo, com letras.</p>
+   <div class="consulta">
+    <label class="entrada" for="cnpj"><span>CNPJ</span><input id="cnpj" name="cnpj" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="00.000.000/0000-00" maxlength="18" aria-describedby="aviso"></label>
+    <button class="btn btn-menta" type="submit" id="ir">Consultar</button>
+   </div>
+   <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
+   <p class="dica" style="margin:12px 0 0">Os dados vêm do cadastro público da Receita Federal, pela BrasilAPI, projeto de código aberto. O CNPJ que você digita é enviado só para fazer a consulta e não fica guardado.</p>
+  </form>
+  <div class="resultado" id="res" aria-live="polite">
+   <div class="ficha vazia"><p class="espera">O resultado aparece aqui.</p></div>
+  </div>
+ </div>
+
+ <article class="texto">
+  <h2>O que cada situação quer dizer</h2>
+  <ul>
+   <li><strong>Ativa:</strong> o CNPJ está regular no cadastro. Isso não garante que o DAS e a declaração anual estejam em dia; confira no app MEI ou no Portal do Empreendedor.</li>
+   <li><strong>Suspensa ou inapta:</strong> há pendência, em geral declarações não entregues. Regularize logo, porque o CNPJ inapto pode ser baixado.</li>
+   <li><strong>Baixada:</strong> a empresa foi fechada.</li>
+  </ul>
+  <h2>O limite do MEI mudou</h2>
+  <p>A Lei Complementar 238/2026 subiu o teto em etapas: R$ 81 mil em 2026, R$ 110 mil em 2027 e R$ 140 mil a partir de 2028, por ano. Quem abre no meio do ano tem limite proporcional aos meses de atividade.</p>
+  <h2>Perguntas frequentes</h2>
+  <details><summary>A consulta é oficial?</summary><p>Os dados são os do cadastro público da Receita Federal, mas a consulta não substitui o comprovante de inscrição emitido no site da Receita.</p></details>
+  <details><summary>Por que não aparece o nome completo do dono?</summary><p>A razão social do MEI costuma terminar com o CPF do dono. Por cuidado, nós escondemos esse número.</p></details>
+  <details><summary>Abri o MEI ontem e não aparece. E agora?</summary><p>O cadastro público pode levar alguns dias para ser atualizado. Tente de novo na semana seguinte.</p></details>
+ </article>
+ <div class="cta-kit"><div><strong>Seu MEI organizado no WhatsApp</strong>
+  <p>Mande "meu cnpj é …" para o robô do Micro no Controle: ele confere tudo isso, acompanha o limite do ano com as suas vendas e lê o XML das suas notas. 7 dias grátis.</p></div>
+  <a class="btn btn-menta" href="https://wa.me/5561982254407?text=DESAFIO">Começar o desafio de 7 dias</a></div>
+</div></main>
+
+<footer class="rodape"><div class="wrap">
+ <div><a class="logo" href="../../"><i></i><span>Micro no Controle<small>soluções com sabedoria</small></span></a>
+  <p style="margin-top:14px;max-width:36ch">Ferramentas e materiais práticos para o financeiro de restaurantes, comércio e MEI.</p></div>
+ <div><h4>Ferramentas grátis</h4>
+  <a href="../../ferramentas/recibo/">Recibo e orçamento em PDF</a>
+  <a href="../../ferramentas/consulta-cnpj/">Consulta de CNPJ do MEI</a>
+  <a href="../../ferramentas/lembrete-das/">Lembrete do DAS no celular</a>
+  <a href="../../ferramentas/das-mei/">DAS do MEI 2026</a>
+  <a href="../../ferramentas/taxa-da-maquininha/">Taxa da maquininha</a></div>
+ <div><h4>Micro no Controle</h4>
+  <a href="../../#conferencia">Conferência grátis</a>
+  <a href="../../planilhas/">Planilhas premium grátis</a>
+  <a href="https://www.instagram.com/solucoesmicronocontrole/" rel="noopener">Instagram</a>
+  <a href="mailto:contato@micronocontrole.com">contato@micronocontrole.com</a></div>
+ <p class="fino">Consulta feita com a BrasilAPI (código aberto) sobre o cadastro público da Receita Federal. Não substitui o comprovante oficial nem o seu contador. © 2026 Micro no Controle. Não usamos pixel de anúncios nem cookies de rastreamento.</p>
+</div></footer>
+<script src="../../assets/site.js"></script>
+<script type="module">
+import { limparCnpj, cnpjValido, formatarCnpj } from '/lib/cnpj.js';
+import { limiteMEI } from '/lib/notas.js';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ano = new Date().getFullYear();
+
+$('cnpj').addEventListener('input', e => {
+  const c = limparCnpj(e.target.value).slice(0, 14); let s = c;
+  if (c.length > 2) s = c.slice(0, 2) + '.' + c.slice(2);
+  if (c.length > 5) s = s.slice(0, 6) + '.' + c.slice(5);
+  if (c.length > 8) s = s.slice(0, 10) + '/' + c.slice(8);
+  if (c.length > 12) s = s.slice(0, 15) + '-' + c.slice(12);
+  e.target.value = s; $('aviso').textContent = '';
+});
+
+function ficha(d) {
+  const selos = [d.ativa ? '<span class="selo bom">Ativa</span>' : '<span class="selo ruim">' + esc(d.situacao.charAt(0) + d.situacao.slice(1).toLowerCase()) + '</span>'];
+  if (d.mei) selos.push('<span class="selo bom">MEI</span>');
+  else if (d.simples) selos.push('<span class="selo">Simples Nacional</span>');
+  if (d.porte && !d.mei) selos.push('<span class="selo">' + esc(d.porte) + '</span>');
+  const linhas = [];
+  if (d.atividade) linhas.push(['Atividade', esc(d.atividade) + (d.secundarias ? ' <span style="color:var(--muted);font-weight:400">+ ' + d.secundarias + ' secundária' + (d.secundarias > 1 ? 's' : '') + '</span>' : '')]);
+  if (d.mei && d.desdeMei) linhas.push(['MEI desde', esc(d.desdeMei)]);
+  if (!d.mei && d.saiuMei) linhas.push(['Saiu do MEI', esc(d.saiuMei)]);
+  if (d.abertura) linhas.push(['Abertura', esc(d.abertura)]);
+  if (d.cidade) linhas.push(['Cidade', esc(d.cidade + (d.uf ? '/' + d.uf : ''))]);
+  if (!d.ativa && d.desdeSituacao) linhas.push(['Situação desde', esc(d.desdeSituacao)]);
+  let passos = '';
+  if (!d.ativa) passos = '<p>⚠️ Esse CNPJ não está ativo. Se é o seu, procure o contador ou o Portal do Empreendedor para ver o que falta regularizar. Se é de um fornecedor, desconfie antes de pagar.</p>';
+  else if (d.mei) {
+    const lim = limiteMEI(ano), prox = limiteMEI(ano + 1);
+    passos = '<p><strong>Limite de ' + ano + ':</strong> ' + MNC.brl(lim) + ' no ano' + (prox !== lim ? ' (em ' + (ano + 1) + ' sobe para ' + MNC.brl(prox) + ')' : '') + '. Abriu este ano? O limite é proporcional aos meses.</p>' +
+      '<p><strong>DAS:</strong> vence todo dia 20. <a href="../lembrete-das/">Pôr o lembrete no celular</a></p>' +
+      '<p><strong>Nota fiscal:</strong> a de serviço sai de graça no Emissor Nacional, com o login gov.br. <a href="../recibo/">Precisa só de um recibo?</a></p>';
+  } else passos = '<p>Esse CNPJ não é MEI' + (d.simples ? ': está no Simples Nacional como microempresa ou empresa de pequeno porte.' : '.') + '</p>';
+  return '<div class="ficha"><div class="nome">' + esc(d.fantasia || d.razao || 'Empresa') + '</div>' + (d.fantasia && d.razao ? '<div class="razao">' + esc(d.razao) + '</div>' : '') +
+    '<div class="num">' + esc(d.cnpj) + '</div><div class="selos">' + selos.join('') + '</div>' +
+    '<dl>' + linhas.map(l => '<dt>' + l[0] + '</dt><dd>' + l[1] + '</dd>').join('') + '</dl><div class="passos">' + passos + '</div></div>';
+}
+
+async function consultar(c) {
+  $('ir').disabled = true; $('ir').textContent = 'Consultando…';
+  $('res').innerHTML = '<div class="ficha vazia"><p class="espera">Consultando a Receita…</p></div>';
+  try {
+    const r = await fetch('/api/cnpj?c=' + encodeURIComponent(c)), d = await r.json();
+    if (!r.ok) { $('aviso').textContent = d.mensagem || 'Não deu para consultar agora.'; $('res').innerHTML = '<div class="ficha vazia"><p class="espera">O resultado aparece aqui.</p></div>'; }
+    else { $('res').innerHTML = ficha(d); history.replaceState(null, '', '#' + c); if (matchMedia('(max-width:900px)').matches) $('res').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  } catch (e) { $('aviso').textContent = 'Sem conexão. Confira a internet e tente de novo.'; }
+  $('ir').disabled = false; $('ir').textContent = 'Consultar';
+}
+$('f').addEventListener('submit', e => {
+  e.preventDefault();
+  const c = limparCnpj($('cnpj').value);
+  if (c.length !== 14) { $('aviso').textContent = 'O CNPJ tem 14 caracteres. Faltam ' + Math.max(0, 14 - c.length) + '.'; $('cnpj').focus(); return; }
+  if (!cnpjValido(c)) { $('aviso').textContent = 'Esse CNPJ não existe: confira os números.'; $('cnpj').focus(); return; }
+  consultar(c);
+});
+const h = limparCnpj(location.hash); if (h.length === 14 && cnpjValido(h)) { $('cnpj').value = formatarCnpj(h); consultar(h); }
+</script>
+</body></html>

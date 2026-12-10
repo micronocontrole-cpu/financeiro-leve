@@ -17,6 +17,8 @@ import { guardarTemporario, moverArquivo, apagarArquivos, arquivosDe, linkAssina
 import { museLigado, museConfig, entenderFrase, lerExtratoMuse } from '../../lib/muse.js';
 import { lerExtratoArquivo, lerExtratoTexto, pareceExtrato, conciliar, textoConciliacao, limparDesc } from '../../lib/extrato.js';
 import { pareceNota, lerNota, lancamentoDaNota, limiteMEI, NOME_MODELO } from '../../lib/notas.js';
+import { consultarCnpj, textoCnpj, limparCnpj, cnpjValido, formatarCnpj } from '../../lib/cnpj.js';
+import { passoDesafio, ehDesafio, ehRecomecar } from '../../lib/desafio.js';
 import { linhasDoArquivo, identificar, conferirMaquininha, conferirRepasses, conferirIFood, conferirIFoodConciliacao, conferirIFoodPedidos } from '../../lib/relatorios.js';
 import { contaVencida, interpretar, resumoPendente, faltaAlgo, MENU, ehMenu, comando, textoFiado, textoResumo, devedores, brl } from '../../lib/robo.js';
 
@@ -225,9 +227,13 @@ async function comandoConfig(env, tel, cli, fala) {
   if (/^(cancelar|sair de|desligar|bloquear|trocar|invalidar) (todos )?(os )?(meus )?links?$|^(sair de todos os links|alguem pegou meu link)$/.test(t)) return cancelarLinks(env, tel);
   if (/^(minhas )?contas (por|da|desta|dessa|de|na) semana$|^contas semana a semana$|^semana das contas$/.test(t)) return contasDaSemana(env, tel, false);
   if (/^(planilha|tabela|excel) (de |das |dos )?(contas|boletos|contas a pagar|vencimentos)( (da|por|de) semana)?$/.test(t)) return contasDaSemana(env, tel, true);
-  if (/^(o |um |quero (o )?|ver (o )?)?(curso|cursos|power ?bi|curso de power ?bi|curso power ?bi)$/.test(t))
-    return wa(env, tel, { type: 'interactive', interactive: { type: 'cta_url', body: { text: '📊 *Curso grátis: Power BI do zero para o pequeno negócio*\n\nVocê monta um painel de vendas, lucro e metas com uma planilha de prática e, no fim, com os seus números daqui. Aulas curtas, fórmulas prontas para copiar e um módulo de inteligência artificial.\n\nPrecisa de um computador com Windows (o Power BI Desktop é grátis).' },
-      action: { name: 'cta_url', parameters: { display_text: 'Abrir o curso', url: SITE + '/cursos/power-bi/' } } } });
+  if (ehDesafio(t) || ehRecomecar(t)) return desafio(env, tel, cli, ehRecomecar(t));
+  if (/^(lembrete|lembrar|aviso|me lembra|me avisa)( d[oe]| para pagar o| pra pagar o)? (das|guia do mei|imposto do mei)$|^(das|guia do das)$/.test(t))
+    return wa(env, tel, { type: 'interactive', interactive: { type: 'cta_url', body: { text: '🏛️ *DAS do MEI: vence todo dia 20*\n\nToque abaixo, escolha o dia do aviso e o calendário do seu celular passa a lembrar todo mês (e da declaração anual, até 31 de maio). Funciona no Android e no iPhone.\n\nO valor da guia sai no app MEI ou em gov.br/mei.' },
+      action: { name: 'cta_url', parameters: { display_text: 'Pôr o lembrete', url: SITE + '/ferramentas/lembrete-das/' } } } });
+  if (/^(fazer |gerar |emitir |criar |quero (fazer )?)?(um |uma |o )?(recibo|orcamento)s?( em pdf)?$/.test(t))
+    return wa(env, tel, { type: 'interactive', interactive: { type: 'cta_url', body: { text: '🧾 *Recibo e orçamento em PDF*\n\nPreencha no celular, com o nome do seu negócio, os itens e o valor (o recibo já sai com o valor por extenso). Toque em Enviar e mande o PDF direto no WhatsApp do seu cliente.\n\nÉ grátis e o que você digita fica no seu celular.' },
+      action: { name: 'cta_url', parameters: { display_text: 'Fazer recibo', url: SITE + '/ferramentas/recibo/' } } } });
   if (/^(minhas |as |ver |quero (as )?)?(planilhas|modelos( de planilhas?)?|planilhas prontas)$/.test(t))
     return botaoPainel(env, tel, '📊 Suas planilhas ficam no painel, na parte *Planilhas*:\n• já preenchidas com o que você anotou aqui: contas por semana, quem me deve, seu ano mês a mês e o pacote do mês para o contador;\n• e 7 modelos prontos (Gestão do Mês, Preço e Margem, Estoque, MEI em Dia, Fechamento de Caixa e mais).\n\nPor aqui também mando: *planilha de contas*, *planilha do fiado* ou *planilha do ano*.');
   if (/^(planilha|tabela|excel) (do |de |dos )?(fiado|fiados|quem me deve|devedores)$/.test(t)) {
@@ -284,6 +290,13 @@ async function comandoConfig(env, tel, cli, fala) {
     if (!sinal) return texto(env, tel, '✅ Sem sinal: a confirmação do horário vai sem cobrança.');
     return texto(env, tel, '✅ Sinal salvo: ' + (sinal.pct ? sinal.pct + '% do serviço' : brl(sinal.valor)) + '. Quando você confirmar um horário, a mensagem para o cliente já vai com o Pix copia e cola do sinal.' +
       (perfil.pix ? '' : '\n\n⚠️ Falta sua chave Pix: mande *minha chave pix é …*'));
+  }
+  m = fala.match(/^\s*(?:o\s+)?(?:meu\s+|nosso\s+)?cnpj\s*(?:é|e|eh|:|=|n[ºo°.]*)?\s*([0-9A-Za-z][0-9A-Za-z.\/\- ]{12,22})\s*$/i);
+  if (m && limparCnpj(m[1]).length === 14) return salvarCnpj(env, tel, m[1]);
+  if (/^(meu |o )?cnpj$|^consultar? (o |meu )?cnpj$/.test(t)) {
+    const p = await lerPerfil(env, tel);
+    if (p.cnpj) return salvarCnpj(env, tel, p.cnpj);
+    return texto(env, tel, 'Me mande assim: "meu cnpj é 12.345.678/0001-90". Eu confiro na Receita se está ativo, se é MEI e a atividade, e guardo para separar suas notas de venda e de compra.');
   }
   m = fala.match(/^\s*(?:minha\s+)?cidade\s*(?:é|e|eh|:)\s*(.{2,30})$/i);
   if (m) { await salvarPerfil(env, tel, { cidade: m[1].trim() }); return texto(env, tel, '✅ Cidade salva: ' + m[1].trim() + '.'); }
@@ -539,6 +552,7 @@ export async function tratar(env, m, contato, agora) {
       await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('nota:' + tel), { method: 'DELETE' });
       return anotarNota(env, tel, g.n, meu, g.caminho);
     }
+    if (acao === 'desafio') return desafio(env, tel, cli, false);
     if (acao === 'quitar') return quitarConta(env, tel, ref, hoje);
     if (acao === 'hok' || acao === 'hno') return responderPedido(env, ctxRobo, tel, ref, acao === 'hok');
     if (acao === 'pedok') return anotarPedido(env, ctxRobo, tel, ref, hoje);
@@ -866,7 +880,7 @@ async function responderNota(env, tel, arq, nome) {
   await registrar(env, 'nota', NOME_MODELO[n.modelo] + ' ' + (n.numero || '') + ' ' + n.valor);
   let caminho = null;
   try { caminho = await guardarTemporario(env, tel, arq.bytes, 'application/xml', nome || 'nota.xml'); } catch (e) { await registrar(env, 'arquivo', 'nota não guardou: ' + String(e && e.message || e)); }
-  const perfil = await lerPerfil(env, tel), meu = String(perfil.cnpj || '').replace(/\D/g, '');
+  const perfil = await lerPerfil(env, tel), meu = limparCnpj(perfil.cnpj);
   if (meu && (n.emit.doc === meu || n.dest.doc === meu)) return anotarNota(env, tel, n, meu, caminho);
   await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
     body: [{ id: 'nota:' + tel, telefone: JSON.stringify({ n: n, caminho: caminho }), criado_em: '2099-01-01T00:00:00Z' }] });
@@ -874,15 +888,60 @@ async function responderNota(env, tel, arq, nome) {
   return botoes(env, tel, '🧾 Recebi a ' + titulo + ' de ' + brl(n.valor) + '.\n\nPara eu saber se é *venda* ou *compra*, qual destes é o seu negócio?' + (meu ? '\n(O CNPJ que eu tinha guardado não está nessa nota.)' : '') + '\n\nEmitente: ' + (n.emit.nome || n.emit.doc) + '\nCliente/tomador: ' + (n.dest.nome || n.dest.doc || 'não identificado'),
     [{ id: 'notaeu:e', titulo: cortar(n.emit.nome || 'Emitente', 20) }].concat(n.dest.doc ? [{ id: 'notaeu:d', titulo: cortar(n.dest.nome || 'Cliente', 20) }] : []));
 }
+/* Desafio 7 dias: estado na linha desafio:<tel> de wa_mensagens */
+async function desafio(env, tel, cli, recomecar) {
+  const id = 'desafio:' + tel, hoje = hojeSP();
+  let estado = null;
+  try { const l = ((await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent(id) + '&select=telefone')) || [])[0]; estado = l ? JSON.parse(l.telefone) : null; } catch (e) { estado = null; }
+  const r = passoDesafio(estado, hoje, recomecar);
+  if (r.fim) return texto(env, tel, '🏆 Você já fez os 7 dias do desafio! Agora é manter: anote no dia a dia e mande *resumo* toda semana.\n\nPara fazer de novo, mande *desafio de novo*.');
+  await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: [{ id: id, telefone: JSON.stringify(r.estado), criado_em: '2099-01-01T00:00:00Z' }] });
+  if (!estado || recomecar || (estado.dia !== r.estado.dia)) await registrar(env, 'desafio', 'dia ' + r.estado.dia);
+  let corpo = r.texto;
+  if (r.estado.dia === 1 && (!estado || recomecar)) { const a1 = acesso(cli, env); if (a1.plano === 'teste' && a1.ok) corpo += '\n\n🎁 Você está no teste grátis: falta' + (a1.resta > 1 ? 'm ' + a1.resta + ' dias' : ' 1 dia') + '.'; }
+  if (r.ultimo) {
+    const a = acesso(cli, env);
+    corpo += '\n\n🏆 *Último dia!* Em uma semana você anotou, conferiu e organizou o caixa pelo WhatsApp.' +
+      (PLANOS_ATIVOS.indexOf(a.plano) >= 0 ? ' Obrigado por ser assinante!' : a.ok ? ' Seu teste grátis termina em ' + (a.resta > 1 ? a.resta + ' dias' : '1 dia') + '. Para continuar: ' + linkAssinar(env) : ' Para continuar anotando: ' + linkAssinar(env));
+  }
+  if (r.botao && corpo.length <= 1024) return botoes(env, tel, corpo, [{ id: 'desafio', titulo: '🎯 Próximo dia' }]);
+  return texto(env, tel, corpo);
+}
+/* "📈 Vendas anotadas em 2026: R$ x de R$ 81.000 do limite do MEI (y%)" */
+async function linhaLimite(env, tel, ano, mais) {
+  const lim = limiteMEI(ano);
+  const fat = (await lancamentosDe(env, tel)).filter(function (l) { return l.tipo === 'venda' && String(l.data || '').slice(0, 4) === String(ano); }).reduce(function (a, l) { return a + Number(l.valor || 0); }, 0) + (mais || 0);
+  return '📈 Vendas anotadas em ' + ano + ': ' + brl(fat) + ' de ' + brl(lim) + ' do limite do MEI (' + Math.round(fat / lim * 100) + '%).' + (fat / lim >= 0.8 ? ' ⚠️ Perto do limite: vale conversar com o seu contador.' : '');
+}
+/* "meu cnpj é …": confere na BrasilAPI e guarda no perfil (nome do negócio, atividade e se é MEI) */
+async function salvarCnpj(env, tel, bruto) {
+  const c = limparCnpj(bruto);
+  if (!cnpjValido(c)) return texto(env, tel, 'Esse CNPJ não fecha: confira os números. Ex.: "meu cnpj é 12.345.678/0001-90".');
+  const r = await consultarCnpj(c);
+  const perfil = await lerPerfil(env, tel), novo = { cnpj: c };
+  if (!r.ok) {
+    await salvarPerfil(env, tel, novo);
+    if (r.erro === 'nao-encontrado') return texto(env, tel, '✅ Guardei o CNPJ ' + formatarCnpj(c) + ', mas não achei ele na Receita Federal. Se acabou de abrir, pode levar alguns dias para aparecer.');
+    return texto(env, tel, '✅ Guardei o CNPJ ' + formatarCnpj(c) + '. A consulta na Receita está fora do ar agora; mais tarde mande de novo que eu confiro a situação.');
+  }
+  const d = r.dados;
+  if (!perfil.negocio && (d.fantasia || d.razao)) novo.negocio = (d.fantasia || d.razao).slice(0, 40);
+  novo.atividade = d.atividade; novo.cnae = d.cnae; novo.mei = d.mei; if (!perfil.cidade && d.cidade) novo.cidade = d.cidade;
+  await salvarPerfil(env, tel, novo);
+  await registrar(env, 'cnpj', d.situacao + (d.mei ? ' MEI' : '') + ' ' + d.cnae);
+  let fim = '';
+  if (!d.ativa) fim = '\n\n⚠️ O CNPJ não está ativo. Vale falar com o seu contador ou ver no Portal do Empreendedor (gov.br) o que falta regularizar.';
+  else if (d.mei) fim = '\n\n' + (await linhaLimite(env, tel, +hojeSP().slice(0, 4), 0)) + '\n🧾 Mande o XML das suas notas que eu anoto e separo venda de compra pelo seu CNPJ.';
+  return texto(env, tel, textoCnpj(d) + (novo.negocio ? '\n\n✅ Vou chamar seu negócio de *' + novo.negocio + '* nas cobranças e na agenda. Para trocar: "meu negócio é …".' : '\n\n✅ CNPJ guardado.') + fim);
+}
 async function anotarNota(env, tel, n, meu, caminho) {
   const item = lancamentoDaNota(n, meu);
   if (!item) return texto(env, tel, 'Essa nota não tem o seu CNPJ, então não anotei.');
   if (caminho) item.arq = caminho;
   let extra = '\n🧾 ' + (item.tipo === 'venda' ? 'Venda' : 'Compra') + ' pela nota' + (n.data ? ' de ' + n.data.split('-').reverse().slice(0, 2).join('/') : '') + '. O XML fica guardado para o contador.';
   if (item.tipo === 'venda' && n.data) {
-    const ano = +n.data.slice(0, 4), lim = limiteMEI(ano);
-    const fat = (await lancamentosDe(env, tel)).filter(function (l) { return l.tipo === 'venda' && String(l.data || '').slice(0, 4) === String(ano); }).reduce(function (a, l) { return a + Number(l.valor || 0); }, 0) + item.valor;
-    extra += '\n📈 Vendas anotadas em ' + ano + ': ' + brl(fat) + ' de ' + brl(lim) + ' do limite do MEI (' + Math.round(fat / lim * 100) + '%).' + (fat / lim >= 0.8 ? ' ⚠️ Perto do limite: vale conversar com o seu contador.' : '');
+    extra += '\n' + (await linhaLimite(env, tel, +n.data.slice(0, 4), item.valor));
   }
   return pedirConfirmacao(env, tel, [item], 'nota', '', extra, { direto: true });
 }

@@ -13,6 +13,8 @@
 - Cardápio digital com QR code na mesa, painel da cozinha e pedido de entrega no WhatsApp.
 - Resumo do dia às 8h, painel do mês e planilhas (contas, fiado, ano, pacote para o contador).
 - Pedido de avaliação no Google e aviso de cliente sumido.
+- Confere o CNPJ na Receita ("meu cnpj é …"): situação, se é MEI, atividade e limite do ano.
+- Desafio de 7 dias pelo próprio WhatsApp: uma tarefa curta por dia para organizar o caixa.
 
 ## Plano
 - Teste grátis: 7 dias com tudo liberado, sem cartão.
@@ -24,8 +26,11 @@
 - [Compra segura pela Hotmart](https://micronocontrole.com/#seguro)
 - [Programa de afiliados (20% recorrente, pela Hotmart)](https://micronocontrole.com/afiliados/)
 - [Planilhas grátis](https://micronocontrole.com/planilhas/)
-- [Curso grátis de Power BI](https://micronocontrole.com/cursos/power-bi/)
 - [Ferramentas grátis](https://micronocontrole.com/ferramentas/)
+- [Recibo e orçamento em PDF pelo celular](https://micronocontrole.com/ferramentas/recibo/)
+- [Consulta de CNPJ do MEI](https://micronocontrole.com/ferramentas/consulta-cnpj/)
+- [Lembrete do DAS no celular](https://micronocontrole.com/ferramentas/lembrete-das/)
+- [Desafio de 7 dias no WhatsApp](https://micronocontrole.com/desafio)
 - [Política de privacidade](https://micronocontrole.com/privacidade/)
 - [Termos de uso](https://micronocontrole.com/termos/)
 

@@ -8,3 +8,9 @@
 /planilha-gratis/arquivo/*  /planilhas/arquivo/kit-planilhas-premium-micro-no-controle.zip  302
 /acompanhar         /             302
 /acompanhar/        /             302
+
+# Links curtos das ferramentas (o rodapé do recibo em PDF aponta para /recibo)
+/recibo             /ferramentas/recibo/         301
+/orcamento          /ferramentas/recibo/?tipo=orcamento  301
+/cnpj               /ferramentas/consulta-cnpj/  301
+/das                /ferramentas/lembrete-das/   301
