@@ -24,7 +24,7 @@ a{color:var(--menta-esc)}
 .topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
 .logo{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-weight:700;font-size:19px;letter-spacing:-.01em}
 .logo i{width:28px;height:28px;border-radius:50%;border:5px solid var(--menta);position:relative;flex:none}
-.logo i::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--menta)}
+.logo i::after{content:"";position:absolute;inset:5px;border-radius:50%;background:#FFCF3A}
 .logo small{display:block;font-weight:400;font-size:12px;color:#9FD3CC;letter-spacing:0;margin-top:-4px}
 .menu{display:flex;gap:26px;align-items:center}
 .menu a{color:#D6EEEA;text-decoration:none;font-size:15px}

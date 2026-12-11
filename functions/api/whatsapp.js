@@ -18,6 +18,7 @@ import { museLigado, museConfig, entenderFrase, lerExtratoMuse } from '../../lib
 import { lerExtratoArquivo, lerExtratoTexto, pareceExtrato, conciliar, textoConciliacao, limparDesc } from '../../lib/extrato.js';
 import { pareceNota, lerNota, lancamentoDaNota, limiteMEI, NOME_MODELO } from '../../lib/notas.js';
 import { consultarCnpj, textoCnpj, limparCnpj, cnpjValido, formatarCnpj } from '../../lib/cnpj.js';
+import { resumoCliques } from '../../lib/cliques.js';
 import { passoDesafio, ehDesafio, ehRecomecar } from '../../lib/desafio.js';
 import { linhasDoArquivo, identificar, conferirMaquininha, conferirRepasses, conferirIFood, conferirIFoodConciliacao, conferirIFoodPedidos } from '../../lib/relatorios.js';
 import { contaVencida, interpretar, resumoPendente, faltaAlgo, MENU, ehMenu, comando, textoFiado, textoResumo, devedores, brl } from '../../lib/robo.js';
@@ -378,6 +379,12 @@ async function comandoAdmin(env, tel, fala) {
     const para = numeroBR(m[1]);
     await texto(env, para, '🙋 Atendimento Micro no Controle:\n' + m[2].trim());
     return texto(env, tel, '✅ Enviado para ' + para + '.');
+  }
+  if (/^\s*cliques\s*$/i.test(fala)) {
+    const r = await resumoCliques(env, 7);
+    if (!r.soma) return texto(env, tel, 'Nenhum clique no WhatsApp registrado nos últimos 7 dias.');
+    const top = Object.keys(r.total).sort(function (a, b) { return r.total[b] - r.total[a]; }).slice(0, 15);
+    return texto(env, tel, '📊 *Cliques no WhatsApp* (' + r.dias.length + ' dias, ' + r.soma + ' no total)\n' + top.map(function (k) { return '• ' + k + ': ' + r.total[k]; }).join('\n'));
   }
   if (/^\s*suporte\s*$/i.test(fala)) {
     const l = (await sb(env, 'wa_mensagens?id=like.suporte:*&select=id,telefone')) || [];
