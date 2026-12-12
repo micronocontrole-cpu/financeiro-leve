@@ -380,6 +380,23 @@ async function comandoAdmin(env, tel, fala) {
     await texto(env, para, '🙋 Atendimento Micro no Controle:\n' + m[2].trim());
     return texto(env, tel, '✅ Enviado para ' + para + '.');
   }
+  /* Usuários de lançamento: "cortesia 61999998888" libera o uso sem cobrança; "fim cortesia 61999998888" volta ao fluxo normal (teste vencido → assinar) */
+  m = fala.match(/^\s*(fim\s+(?:da\s+)?)?cortesia\s+([\d\s()+-]{10,22})\s*$/i);
+  if (m) {
+    let dg = m[2].replace(/\D/g, ''); if (dg.length === 10 || dg.length === 11) dg = '55' + dg;
+    const alvo = numeroBR(dg);
+    const c = ((await sb(env, 'wa_clientes?telefone=eq.' + encodeURIComponent(alvo) + '&select=telefone,plano&limit=1')) || [])[0];
+    if (!c) return texto(env, tel, 'Não achei ' + alvo + ' entre os clientes. A pessoa precisa mandar uma mensagem para o robô primeiro.');
+    const novo = m[1] ? 'teste' : 'cortesia';
+    if (m[1] && c.plano !== 'cortesia') return texto(env, tel, alvo + ' não está em cortesia (plano: ' + c.plano + ').');
+    await sb(env, 'wa_clientes?telefone=eq.' + encodeURIComponent(alvo), { method: 'PATCH', body: { plano: novo } });
+    await registrar(env, 'cortesia', alvo + ' ' + novo);
+    return texto(env, tel, m[1] ? '✅ ' + alvo + ' saiu da cortesia. Se o teste já venceu, o robô passa a pedir a assinatura.' : '✅ ' + alvo + ' está em cortesia: usa tudo sem cobrança até você mandar "fim cortesia ' + alvo + '".');
+  }
+  if (/^\s*cortesias\s*$/i.test(fala)) {
+    const l = (await sb(env, 'wa_clientes?plano=eq.cortesia&select=telefone,nome&limit=50')) || [];
+    return texto(env, tel, l.length ? '🎁 *Em cortesia* (' + l.length + ')\n' + l.map(function (c) { return '• ' + c.telefone + (c.nome ? ' (' + c.nome + ')' : ''); }).join('\n') : 'Ninguém em cortesia agora.');
+  }
   if (/^\s*cliques\s*$/i.test(fala)) {
     const r = await resumoCliques(env, 7);
     if (!r.soma) return texto(env, tel, 'Nenhum clique no WhatsApp registrado nos últimos 7 dias.');
