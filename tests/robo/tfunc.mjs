@@ -1,0 +1,15 @@
+import { onRequestGet as cnpj } from '../../functions/api/cnpj.js';
+import { onRequestGet as lemb } from '../../functions/api/lembrete-das.js';
+import { onRequestGet as des } from '../../functions/desafio.js';
+const ok = (c, msg) => { if (!c) { console.log('❌ FALHOU: ' + msg); process.exitCode = 1; } else console.log('✅ ' + msg); };
+globalThis.fetch = async (url) => { const u = new URL(url); if (u.hostname !== 'brasilapi.com.br') throw new Error(url);
+  const c = u.pathname.split('/').pop(); if (c === '19131243000197') return new Response(JSON.stringify({ cnpj: c, razao_social: 'OPEN KNOWLEDGE BRASIL', descricao_situacao_cadastral: 'ATIVA', opcao_pelo_mei: false, opcao_pelo_simples: false, qsa: [{ nome_socio: 'X' }], email: 'a@b.c', ddd_telefone_1: '1199', cnae_fiscal: 9430800, cnae_fiscal_descricao: 'ATIVIDADES DE ASSOCIAÇÕES DE DEFESA DE DIREITOS SOCIAIS', municipio: 'SAO PAULO', uf: 'SP' }));
+  return new Response('{}', { status: 404 }); };
+let r = await cnpj({ request: new Request('https://x/api/cnpj?c=19.131.243/0001-97') }); let j = await r.json();
+ok(r.status === 200 && j.razao === 'OPEN KNOWLEDGE BRASIL' && !j.qsa && !j.email && !JSON.stringify(j).includes('1199'), '/api/cnpj devolve o resumo sem sócios, e-mail ou telefone');
+r = await cnpj({ request: new Request('https://x/api/cnpj?c=123') }); ok(r.status === 400, 'CNPJ inválido: 400');
+r = await cnpj({ request: new Request('https://x/api/cnpj?c=00000000000191') }); j = await r.json(); ok(r.status === 404 && /Não achei/.test(j.mensagem), 'não encontrado: 404 com mensagem');
+r = await lemb({ request: new Request('https://x/api/lembrete-das?dia=18&hora=8&anual=1') }); let t = await r.text();
+ok(/text\/calendar/.test(r.headers.get('content-type')) && /BYMONTHDAY=18/.test(t) && /T080000/.test(t) && /DASN-SIMEI/.test(t) && t.includes('\r\n'), '.ics com dia 18, 8h e declaração anual');
+r = await lemb({ request: new Request('https://x/api/lembrete-das?dia=99') }); t = await r.text(); ok(/BYMONTHDAY=20/.test(t) && !/DASN/.test(t), 'dia fora da faixa vira 20 e sem anual');
+r = des({ request: new Request('https://x/desafio', { headers: { 'user-agent': 'WhatsApp/2' } }), env: {}, waitUntil() {} }); ok(r.status === 302 && /wa\.me\/5561982254407\?text=DESAFIO/.test(r.headers.get('location')), '/desafio abre o WhatsApp com DESAFIO');

@@ -1,0 +1,157 @@
+﻿Relatório de vendas — Loja Exemplo (dados fictícios)
+Período: 01/09/2026 a 30/09/2026
+
+Data da venda;Bandeira;Forma de pagamento;Quantidade de parcelas;Valor bruto;Taxa/tarifa;Valor líquido;NSU;Status
+01/09/2026;Hipercard;Crédito parcelado loja;3;106,43;4,03;102,40;400100;Aprovada
+01/09/2026;Hipercard;Crédito à vista;1;156,31;4,92;151,39;400101;Aprovada
+01/09/2026;Mastercard;Crédito à vista;1;246,00;7,75;238,25;400102;Aprovada
+02/09/2026;Elo;Crédito à vista;1;119,64;3,77;115,87;400103;Aprovada
+02/09/2026;Visa;Crédito à vista;1;311,18;9,80;301,38;400104;Aprovada
+02/09/2026;Amex;Crédito à vista;1;214,52;6,76;207,76;400105;Aprovada
+02/09/2026;Visa;Crédito à vista;1;69,59;2,19;67,40;400106;Aprovada
+02/09/2026;Mastercard;Crédito parcelado loja;4;288,38;10,93;277,45;400107;Aprovada
+02/09/2026;Elo;Crédito parcelado loja;5;174,34;6,61;167,73;400108;Aprovada
+03/09/2026;Elo;Débito;1;42,41;0,58;41,83;400109;Aprovada
+03/09/2026;Amex;Crédito à vista;1;141,85;4,47;137,38;400110;Aprovada
+03/09/2026;Amex;Crédito à vista;1;324,29;10,22;314,07;400111;Aprovada
+03/09/2026;Visa;Débito;1;61,76;0,85;60,91;400112;Aprovada
+03/09/2026;Mastercard;Crédito à vista;1;195,01;6,14;188,87;400113;Aprovada
+03/09/2026;Elo;Crédito parcelado loja;2;171,49;6,50;164,99;400114;Aprovada
+03/09/2026;Visa;Crédito à vista;1;406,23;12,80;393,43;400115;Aprovada
+04/09/2026;Elo;Débito;1;63,38;0,87;62,51;400116;Aprovada
+04/09/2026;Visa;Crédito à vista;1;157,68;4,97;152,71;400117;Aprovada
+04/09/2026;Amex;Crédito à vista;1;115,96;3,65;112,31;400118;Aprovada
+05/09/2026;Visa;Crédito parcelado loja;4;284,43;10,78;273,65;400119;Aprovada
+05/09/2026;Amex;Crédito à vista;1;307,38;9,68;297,70;400120;Aprovada
+05/09/2026;Mastercard;Débito;1;131,32;1,80;129,52;400121;Aprovada
+05/09/2026;Elo;Crédito à vista;1;165,25;5,21;160,04;400122;Aprovada
+05/09/2026;Amex;Débito;1;145,16;1,99;143,17;400123;Aprovada
+06/09/2026;Elo;Crédito à vista;1;50,65;1,60;49,05;400124;Aprovada
+06/09/2026;Amex;Débito;1;30,46;0,42;30,04;400125;Aprovada
+06/09/2026;Mastercard;Débito;1;119,18;1,63;117,55;400126;Aprovada
+07/09/2026;Amex;Crédito à vista;1;75,87;2,39;73,48;400127;Aprovada
+07/09/2026;Amex;Crédito parcelado loja;5;389,79;17,50;372,29;400128;Aprovada
+07/09/2026;Visa;Crédito à vista;1;133,68;4,21;129,47;400129;Aprovada
+07/09/2026;Visa;Débito;1;30,17;0,41;29,76;400130;Aprovada
+07/09/2026;Hipercard;Crédito à vista;1;115,18;3,63;111,55;400131;Aprovada
+08/09/2026;Amex;Crédito à vista;1;117,98;3,72;114,26;400132;Aprovada
+08/09/2026;Amex;Débito;1;77,83;1,07;76,76;400133;Aprovada
+08/09/2026;Visa;Débito;1;96,28;1,32;94,96;400134;Aprovada
+08/09/2026;Visa;Crédito parcelado loja;4;405,29;15,36;389,93;400135;Aprovada
+08/09/2026;Visa;Crédito parcelado loja;2;424,87;16,10;408,77;400136;Aprovada
+09/09/2026;Mastercard;Débito;1;53,64;0,73;52,91;400137;Aprovada
+09/09/2026;Hipercard;Crédito à vista;1;39,99;1,26;38,73;400138;Aprovada
+09/09/2026;Visa;Crédito à vista;1;317,91;10,01;307,90;400139;Aprovada
+09/09/2026;Amex;Débito;1;35,65;0,49;35,16;400140;Aprovada
+09/09/2026;Amex;Débito;1;128,06;1,75;126,31;400141;Aprovada
+09/09/2026;Amex;Débito;1;159,30;2,18;157,12;400142;Aprovada
+10/09/2026;Mastercard;Crédito parcelado loja;10;194,23;8,33;185,90;400143;Aprovada
+10/09/2026;Elo;Crédito à vista;1;388,53;12,24;376,29;400144;Aprovada
+10/09/2026;Amex;Débito;1;82,78;1,13;81,65;400145;Aprovada
+10/09/2026;Mastercard;Crédito à vista;1;165,60;5,22;160,38;400146;Aprovada
+10/09/2026;Hipercard;Crédito à vista;1;158,71;5,00;153,71;400147;Aprovada
+10/09/2026;Elo;Crédito à vista;1;101,42;3,19;98,23;400148;Aprovada
+10/09/2026;Amex;Crédito parcelado loja;10;283,61;12,17;271,44;400149;Aprovada
+11/09/2026;Visa;Débito;1;121,23;1,66;119,57;400150;Aprovada
+11/09/2026;Hipercard;Crédito à vista;1;252,10;7,94;244,16;400151;Aprovada
+11/09/2026;Visa;Crédito parcelado loja;3;96,60;3,66;92,94;400152;Aprovada
+11/09/2026;Visa;Débito;1;124,02;1,70;122,32;400153;Aprovada
+11/09/2026;Hipercard;Crédito à vista;1;230,83;7,27;223,56;400154;Aprovada
+11/09/2026;Visa;Débito;1;138,14;1,89;136,25;400155;Aprovada
+11/09/2026;Mastercard;Débito;1;104,67;1,43;103,24;400156;Aprovada
+12/09/2026;Mastercard;Débito;1;55,71;0,76;54,95;400157;Aprovada
+12/09/2026;Hipercard;Crédito à vista;1;49,63;1,56;48,07;400158;Aprovada
+12/09/2026;Mastercard;Crédito parcelado loja;5;400,21;17,97;382,24;400159;Aprovada
+12/09/2026;Mastercard;Crédito parcelado loja;7;338,03;14,50;323,53;400160;Aprovada
+12/09/2026;Visa;Crédito à vista;1;395,24;12,45;382,79;400161;Aprovada
+12/09/2026;Visa;Débito;1;30,84;0,42;30,42;400162;Aprovada
+13/09/2026;Amex;Débito;1;114,81;1,57;113,24;400163;Aprovada
+13/09/2026;Mastercard;Débito;1;39,38;0,54;38,84;400164;Aprovada
+13/09/2026;Visa;Crédito à vista;1;120,17;3,79;116,38;400165;Aprovada
+14/09/2026;Hipercard;Crédito à vista;1;300,98;9,48;291,50;400166;Aprovada
+14/09/2026;Visa;Débito;1;84,63;1,16;83,47;400167;Aprovada
+14/09/2026;Amex;Débito;1;147,22;2,02;145,20;400168;Aprovada
+14/09/2026;Visa;Débito;1;166,09;2,28;163,81;400169;Aprovada
+14/09/2026;Mastercard;Débito;1;51,62;0,71;50,91;400170;Aprovada
+14/09/2026;Mastercard;Débito;1;30,49;0,42;30,07;400171;Aprovada
+14/09/2026;Visa;Crédito à vista;1;251,56;7,92;243,64;400172;Aprovada
+15/09/2026;Elo;Débito;1;84,15;1,15;83,00;400173;Cancelada
+15/09/2026;Elo;Débito;1;18,98;0,26;18,72;400174;Aprovada
+15/09/2026;Amex;Débito;1;55,48;0,76;54,72;400175;Aprovada
+15/09/2026;Visa;Crédito à vista;1;338,85;10,67;328,18;400176;Aprovada
+15/09/2026;Mastercard;Crédito parcelado loja;5;354,40;13,43;340,97;400177;Aprovada
+15/09/2026;Elo;Crédito à vista;1;164,17;5,17;159,00;400178;Aprovada
+15/09/2026;Visa;Crédito à vista;1;225,83;7,11;218,72;400179;Aprovada
+16/09/2026;Hipercard;Crédito à vista;1;283,78;9,90;273,88;400180;Aprovada
+16/09/2026;Visa;Crédito parcelado loja;5;433,06;16,41;416,65;400181;Aprovada
+16/09/2026;Amex;Crédito à vista;1;420,03;14,66;405,37;400182;Aprovada
+16/09/2026;Elo;Débito;1;30,67;0,61;30,06;400183;Aprovada
+16/09/2026;Amex;Crédito parcelado loja;4;327,99;12,43;315,56;400184;Aprovada
+16/09/2026;Mastercard;Crédito à vista;1;104,97;3,66;101,31;400185;Aprovada
+17/09/2026;Hipercard;Débito;1;164,49;3,27;161,22;400186;Aprovada
+17/09/2026;Visa;Crédito à vista;1;316,81;11,06;305,75;400187;Aprovada
+17/09/2026;Visa;Crédito à vista;1;384,26;13,41;370,85;400188;Aprovada
+17/09/2026;Visa;Crédito parcelado loja;3;306,39;11,61;294,78;400189;Aprovada
+17/09/2026;Mastercard;Débito;1;48,00;0,96;47,04;400190;Aprovada
+17/09/2026;Hipercard;Débito;1;161,81;3,22;158,59;400191;Aprovada
+18/09/2026;Visa;Crédito à vista;1;386,50;13,49;373,01;400192;Aprovada
+18/09/2026;Visa;Débito;1;165,35;3,29;162,06;400193;Aprovada
+18/09/2026;Visa;Débito;1;81,56;1,62;79,94;400194;Aprovada
+18/09/2026;Mastercard;Crédito à vista;1;395,10;13,79;381,31;400195;Aprovada
+19/09/2026;Visa;Crédito parcelado loja;4;91,57;3,47;88,10;400196;Aprovada
+19/09/2026;Hipercard;Crédito à vista;1;24,69;0,86;23,83;400197;Aprovada
+19/09/2026;Visa;Crédito à vista;1;333,47;11,64;321,83;400198;Aprovada
+19/09/2026;Amex;Débito;1;132,37;2,63;129,74;400199;Aprovada
+20/09/2026;Mastercard;Crédito à vista;1;344,53;12,02;332,51;400200;Aprovada
+20/09/2026;Visa;Crédito à vista;1;268,97;9,39;259,58;400201;Aprovada
+20/09/2026;Mastercard;Débito;1;116,12;2,31;113,81;400202;Aprovada
+20/09/2026;Mastercard;Crédito à vista;1;123,39;4,31;119,08;400203;Aprovada
+20/09/2026;Hipercard;Crédito à vista;1;282,39;9,86;272,53;400204;Aprovada
+21/09/2026;Elo;Crédito parcelado loja;2;308,09;11,68;296,41;400205;Aprovada
+21/09/2026;Hipercard;Crédito à vista;1;295,05;10,30;284,75;400206;Aprovada
+21/09/2026;Visa;Débito;1;165,11;3,29;161,82;400207;Aprovada
+21/09/2026;Hipercard;Crédito parcelado loja;3;381,84;14,47;367,37;400208;Aprovada
+22/09/2026;Hipercard;Crédito parcelado loja;5;97,91;3,71;94,20;400209;Aprovada
+22/09/2026;Amex;Débito;1;38,04;0,76;37,28;400210;Aprovada
+22/09/2026;Mastercard;Crédito parcelado loja;7;50,32;2,16;48,16;400211;Aprovada
+22/09/2026;Mastercard;Crédito parcelado loja;5;419,76;15,91;403,85;400212;Aprovada
+22/09/2026;Visa;Débito;1;22,76;0,45;22,31;400213;Aprovada
+22/09/2026;Elo;Crédito à vista;1;77,46;2,70;74,76;400214;Aprovada
+23/09/2026;Visa;Débito;1;26,80;0,53;26,27;400215;Aprovada
+23/09/2026;Visa;Débito;1;118,70;2,36;116,34;400216;Aprovada
+23/09/2026;Visa;Crédito à vista;1;323,81;11,30;312,51;400217;Aprovada
+23/09/2026;Mastercard;Crédito à vista;1;180,97;6,32;174,65;400218;Aprovada
+23/09/2026;Mastercard;Crédito parcelado loja;10;422,05;18,11;403,94;400219;Aprovada
+24/09/2026;Visa;Crédito à vista;1;89,90;3,14;86,76;400220;Aprovada
+24/09/2026;Visa;Crédito à vista;1;289,62;10,11;279,51;400221;Aprovada
+24/09/2026;Visa;Crédito à vista;1;180,52;6,30;174,22;400222;Aprovada
+24/09/2026;Visa;Débito;1;28,62;0,57;28,05;400223;Aprovada
+24/09/2026;Mastercard;Débito;1;73,14;1,46;71,68;400224;Aprovada
+24/09/2026;Visa;Crédito à vista;1;70,68;2,47;68,21;400225;Aprovada
+25/09/2026;Hipercard;Crédito parcelado loja;5;36,66;1,39;35,27;400226;Aprovada
+25/09/2026;Amex;Débito;1;82,37;1,64;80,73;400227;Aprovada
+25/09/2026;Amex;Crédito à vista;1;22,87;0,80;22,07;400228;Aprovada
+26/09/2026;Visa;Crédito à vista;1;197,58;6,90;190,68;400229;Aprovada
+26/09/2026;Hipercard;Débito;1;138,85;2,76;136,09;400230;Aprovada
+26/09/2026;Hipercard;Débito;1;155,21;3,09;152,12;400231;Aprovada
+26/09/2026;Elo;Débito;1;91,48;1,82;89,66;400232;Aprovada
+27/09/2026;Visa;Crédito parcelado loja;5;302,84;11,48;291,36;400233;Aprovada
+27/09/2026;Hipercard;Crédito parcelado loja;5;359,50;13,63;345,87;400234;Aprovada
+27/09/2026;Mastercard;Crédito parcelado loja;9;137,87;5,91;131,96;400235;Aprovada
+27/09/2026;Mastercard;Débito;1;156,24;3,11;153,13;400236;Aprovada
+28/09/2026;Visa;Crédito à vista;1;360,72;12,59;348,13;400237;Aprovada
+28/09/2026;Visa;Crédito à vista;1;366,11;12,78;353,33;400238;Aprovada
+28/09/2026;Visa;Débito;1;49,28;0,98;48,30;400239;Aprovada
+28/09/2026;Mastercard;Crédito à vista;1;359,00;12,53;346,47;400240;Aprovada
+28/09/2026;Mastercard;Crédito parcelado loja;5;359,64;13,63;346,01;400241;Aprovada
+28/09/2026;Elo;Crédito à vista;1;211,08;7,37;203,71;400242;Aprovada
+28/09/2026;Visa;Crédito à vista;1;333,46;11,64;321,82;400243;Aprovada
+29/09/2026;Mastercard;Crédito à vista;1;120,80;4,22;116,58;400244;Aprovada
+29/09/2026;Mastercard;Crédito à vista;1;142,90;4,99;137,91;400245;Aprovada
+29/09/2026;Amex;Crédito à vista;1;249,70;8,71;240,99;400246;Aprovada
+29/09/2026;Mastercard;Crédito à vista;1;150,83;5,26;145,57;400247;Aprovada
+30/09/2026;Mastercard;Crédito à vista;1;257,85;9,00;248,85;400248;Aprovada
+30/09/2026;Elo;Débito;1;36,93;0,73;36,20;400249;Aprovada
+30/09/2026;Mastercard;Crédito à vista;1;385,34;13,45;371,89;400250;Aprovada
+30/09/2026;Elo;Débito;1;73,57;1,46;72,11;400251;Aprovada
+30/09/2026;Visa;Débito;1;42,77;0,85;41,92;400252;Aprovada

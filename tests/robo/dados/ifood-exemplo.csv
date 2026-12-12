@@ -1,0 +1,207 @@
+﻿Relatório financeiro — Lanchonete Exemplo (dados fictícios)
+Período: 01/09/2026 a 30/09/2026
+
+ID do pedido;Data do pedido;Status;Forma de pagamento;Valor dos itens;Taxa de entrega;Incentivo promocional da loja;Comissão iFood;Taxa de transação;Valor líquido
+#5001;01/09/2026;Concluído;Pago pelo app - Pix;59,28;6,99;0,00;7,11;2,12;57,04
+#5002;01/09/2026;Concluído;Pago pelo app - Cartão de crédito;88,23;6,99;0,00;10,59;3,05;81,58
+#5003;01/09/2026;Concluído;Pago pelo app - Pix;60,73;6,99;0,00;7,29;2,17;58,26
+#5004;01/09/2026;Concluído;Pago pelo app - Pix;43,30;6,99;0,00;5,20;1,61;43,48
+#5005;02/09/2026;Concluído;Pago pelo app - Pix;69,17;6,99;0,00;8,30;2,44;65,42
+#5006;02/09/2026;Concluído;Pago pelo app - Cartão de crédito;33,93;6,99;0,00;4,07;1,31;35,54
+#5007;02/09/2026;Concluído;Pago pelo app - Pix;69,46;6,99;0,00;8,34;2,45;65,66
+#5008;02/09/2026;Concluído;Pago pelo app - Cartão de crédito;44,44;6,99;0,00;5,33;1,65;44,45
+#5009;02/09/2026;Concluído;Pago pelo app - Cartão de crédito;28,81;6,99;0,00;3,46;1,15;31,19
+#5010;02/09/2026;Concluído;Pago pelo app - Pix;77,92;6,99;0,00;9,35;2,72;72,84
+#5011;03/09/2026;Concluído;Pago pelo app - Cartão de crédito;64,55;6,99;0,00;7,75;2,29;61,50
+#5012;03/09/2026;Concluído;Pago pelo app - Cartão de crédito;95,13;6,99;0,00;11,42;3,27;87,43
+#5013;03/09/2026;Concluído;Pago pelo app - Cartão de crédito;29,31;6,99;0,00;3,52;1,16;31,62
+#5014;03/09/2026;Concluído;Pago pelo app - Pix;94,45;6,99;0,00;11,33;3,25;86,86
+#5015;03/09/2026;Concluído;Pagamento na entrega - Dinheiro;83,97;6,99;0,00;10,08;0,00;80,88
+#5016;03/09/2026;Concluído;Pagamento na entrega - Dinheiro;79,22;6,99;0,00;9,51;0,00;76,70
+#5017;03/09/2026;Concluído;Pago pelo app - Pix;84,04;6,99;0,00;10,08;2,91;78,04
+#5018;03/09/2026;Concluído;Pago pelo app - Cartão de crédito;71,09;6,99;0,00;8,53;2,50;67,05
+#5019;03/09/2026;Concluído;Pago pelo app - Cartão de crédito;86,21;6,99;0,00;10,35;2,98;79,87
+#5020;04/09/2026;Concluído;Pagamento na entrega - Dinheiro;74,63;6,99;0,00;8,96;0,00;72,66
+#5021;04/09/2026;Concluído;Pago pelo app - Cartão de crédito;66,48;6,99;0,00;7,98;2,35;63,14
+#5022;04/09/2026;Concluído;Pago pelo app - Cartão de crédito;87,71;6,99;0,00;10,53;3,03;81,14
+#5023;04/09/2026;Concluído;Pago pelo app - Cartão de crédito;97,86;6,99;0,00;11,74;3,36;89,75
+#5024;05/09/2026;Concluído;Pago pelo app - Pix;43,79;6,99;0,00;5,25;1,62;43,91
+#5025;05/09/2026;Concluído;Pago pelo app - Pix;85,91;6,99;0,00;10,31;2,97;79,62
+#5026;05/09/2026;Concluído;Pago pelo app - Pix;66,56;6,99;0,00;7,99;2,35;63,21
+#5027;05/09/2026;Concluído;Pago pelo app - Pix;35,42;6,99;0,00;4,25;1,36;36,80
+#5028;05/09/2026;Concluído;Pago pelo app - Cartão de crédito;68,11;6,99;0,00;8,17;2,40;64,53
+#5029;05/09/2026;Concluído;Pagamento na entrega - Dinheiro;34,89;6,99;0,00;4,19;0,00;37,69
+#5030;05/09/2026;Concluído;Pago pelo app - Cartão de crédito;97,58;6,99;0,00;11,71;3,35;89,51
+#5031;06/09/2026;Concluído;Pago pelo app - Cartão de crédito;88,28;6,99;0,00;10,59;3,05;81,63
+#5032;06/09/2026;Concluído;Pago pelo app - Pix;49,41;6,99;0,00;5,93;1,80;48,67
+#5033;06/09/2026;Concluído;Pago pelo app - Cartão de crédito;95,37;6,99;0,00;11,44;3,28;87,64
+#5034;06/09/2026;Concluído;Pago pelo app - Cartão de crédito;38,30;6,99;0,00;4,60;1,45;39,24
+#5035;06/09/2026;Concluído;Pago pelo app - Cartão de crédito;76,36;6,99;0,00;9,16;2,67;71,52
+#5036;06/09/2026;Concluído;Pago pelo app - Pix;53,45;6,99;0,00;6,41;1,93;52,10
+#5037;07/09/2026;Concluído;Pago pelo app - Cartão de crédito;44,19;6,99;5,00;5,30;1,64;39,24
+#5038;07/09/2026;Concluído;Pago pelo app - Cartão de crédito;89,13;6,99;5,00;10,70;3,08;77,34
+#5039;07/09/2026;Concluído;Pago pelo app - Pix;51,82;6,99;5,00;6,22;1,88;45,71
+#5040;07/09/2026;Concluído;Pago pelo app - Pix;28,06;6,99;0,00;3,37;1,12;30,56
+#5041;07/09/2026;Concluído;Pago pelo app - Cartão de crédito;67,01;6,99;0,00;8,04;2,37;63,59
+#5042;07/09/2026;Concluído;Pago pelo app - Cartão de crédito;50,18;6,99;0,00;6,02;1,83;49,32
+#5043;07/09/2026;Concluído;Pago pelo app - Pix;62,51;6,99;0,00;7,50;2,22;59,78
+#5044;08/09/2026;Concluído;Pago pelo app - Pix;62,64;6,99;0,00;7,52;2,23;59,88
+#5045;08/09/2026;Concluído;Pago pelo app - Pix;62,80;6,99;0,00;7,54;2,23;60,02
+#5046;08/09/2026;Concluído;Pago pelo app - Cartão de crédito;49,09;6,99;0,00;5,89;1,79;48,40
+#5047;08/09/2026;Concluído;Pago pelo app - Cartão de crédito;36,23;6,99;0,00;4,35;1,38;37,49
+#5048;08/09/2026;Concluído;Pago pelo app - Pix;62,75;6,99;0,00;7,53;2,23;59,98
+#5049;08/09/2026;Concluído;Pago pelo app - Pix;82,14;6,99;0,00;9,86;2,85;76,42
+#5050;08/09/2026;Concluído;Pago pelo app - Pix;68,04;6,99;0,00;8,16;2,40;64,47
+#5051;09/09/2026;Concluído;Pagamento na entrega - Dinheiro;92,54;6,99;0,00;11,10;3,18;85,25
+#5052;09/09/2026;Concluído;Pago pelo app - Cartão de crédito;86,66;6,99;0,00;10,40;3,00;80,25
+#5053;09/09/2026;Concluído;Pago pelo app - Pix;44,85;6,99;0,00;5,38;1,66;44,80
+#5054;09/09/2026;Concluído;Pagamento na entrega - Dinheiro;49,85;6,99;0,00;5,98;0,00;50,86
+#5055;09/09/2026;Concluído;Pago pelo app - Pix;76,40;6,99;0,00;9,17;2,67;71,55
+#5056;09/09/2026;Concluído;Pago pelo app - Cartão de crédito;63,94;6,99;0,00;7,67;2,27;60,99
+#5057;09/09/2026;Concluído;Pago pelo app - Cartão de crédito;28,97;6,99;0,00;3,48;1,15;31,33
+#5058;10/09/2026;Concluído;Pago pelo app - Cartão de crédito;82,85;6,99;0,00;9,94;2,87;77,03
+#5059;10/09/2026;Concluído;Pago pelo app - Cartão de crédito;28,59;6,99;0,00;3,43;1,14;31,01
+#5060;10/09/2026;Concluído;Pago pelo app - Pix;90,89;6,99;0,00;10,91;3,13;83,84
+#5061;10/09/2026;Concluído;Pago pelo app - Cartão de crédito;53,74;6,99;0,00;6,45;1,94;52,34
+#5062;11/09/2026;Concluído;Pago pelo app - Cartão de crédito;60,86;6,99;0,00;7,30;2,17;58,38
+#5063;11/09/2026;Concluído;Pagamento na entrega - Dinheiro;70,30;6,99;0,00;8,44;0,00;68,85
+#5064;11/09/2026;Concluído;Pago pelo app - Pix;50,00;6,99;0,00;6,00;1,82;49,17
+#5065;11/09/2026;Concluído;Pago pelo app - Pix;95,21;6,99;0,00;11,43;3,27;87,50
+#5066;11/09/2026;Concluído;Pago pelo app - Cartão de crédito;68,52;6,99;0,00;8,22;2,42;64,87
+#5067;11/09/2026;Concluído;Pago pelo app - Pix;62,90;6,99;0,00;7,55;2,24;60,10
+#5068;11/09/2026;Concluído;Pago pelo app - Pix;91,82;6,99;0,00;11,02;3,16;84,63
+#5069;11/09/2026;Concluído;Pago pelo app - Cartão de crédito;66,80;6,99;0,00;8,02;2,36;63,41
+#5070;12/09/2026;Concluído;Pago pelo app - Cartão de crédito;29,91;6,99;0,00;3,59;1,18;32,13
+#5071;12/09/2026;Concluído;Pago pelo app - Pix;84,55;6,99;0,00;10,15;2,93;78,46
+#5072;12/09/2026;Concluído;Pago pelo app - Cartão de crédito;42,70;6,99;0,00;5,12;1,59;42,98
+#5073;12/09/2026;Concluído;Pago pelo app - Cartão de crédito;34,76;6,99;0,00;4,17;1,34;36,24
+#5074;12/09/2026;Concluído;Pago pelo app - Cartão de crédito;54,49;6,99;0,00;6,54;1,97;52,97
+#5075;12/09/2026;Concluído;Pago pelo app - Cartão de crédito;41,66;6,99;0,00;5,00;1,56;42,09
+#5076;12/09/2026;Concluído;Pagamento na entrega - Dinheiro;83,31;6,99;0,00;10,00;0,00;80,30
+#5077;12/09/2026;Concluído;Pagamento na entrega - Dinheiro;65,18;6,99;0,00;7,82;0,00;64,35
+#5078;12/09/2026;Concluído;Pago pelo app - Cartão de crédito;89,81;6,99;0,00;10,78;3,10;82,92
+#5079;13/09/2026;Concluído;Pago pelo app - Cartão de crédito;74,29;6,99;0,00;8,91;2,60;69,77
+#5080;13/09/2026;Concluído;Pago pelo app - Pix;38,00;6,99;0,00;4,56;1,44;38,99
+#5081;13/09/2026;Concluído;Pagamento na entrega - Dinheiro;50,87;6,99;0,00;6,10;0,00;51,76
+#5082;13/09/2026;Concluído;Pagamento na entrega - Dinheiro;76,28;6,99;0,00;9,15;0,00;74,12
+#5083;13/09/2026;Concluído;Pago pelo app - Pix;82,59;6,99;0,00;9,91;2,87;76,80
+#5084;13/09/2026;Concluído;Pago pelo app - Cartão de crédito;63,48;6,99;0,00;7,62;2,26;60,59
+#5085;14/09/2026;Concluído;Pago pelo app - Pix;63,52;6,99;5,00;7,62;2,26;55,63
+#5086;14/09/2026;Cancelado;Pago pelo app - Pix;42,04;6,99;5,00;5,04;1,57;37,42
+#5087;14/09/2026;Concluído;Pagamento na entrega - Dinheiro;30,80;6,99;5,00;3,70;0,00;29,09
+#5088;14/09/2026;Concluído;Pagamento na entrega - Dinheiro;56,28;6,99;0,00;6,75;0,00;56,52
+#5089;14/09/2026;Concluído;Pago pelo app - Cartão de crédito;52,67;6,99;0,00;6,32;1,91;51,43
+#5090;14/09/2026;Concluído;Pago pelo app - Pix;47,39;6,99;0,00;5,69;1,74;46,95
+#5091;14/09/2026;Concluído;Pagamento na entrega - Dinheiro;48,19;6,99;0,00;5,78;0,00;49,40
+#5092;15/09/2026;Concluído;Pago pelo app - Cartão de crédito;36,71;6,99;0,00;4,41;1,40;37,89
+#5093;15/09/2026;Concluído;Pago pelo app - Pix;73,29;6,99;0,00;8,79;2,57;68,92
+#5094;15/09/2026;Concluído;Pago pelo app - Cartão de crédito;36,71;6,99;0,00;4,41;1,40;37,89
+#5095;15/09/2026;Concluído;Pago pelo app - Cartão de crédito;75,92;6,99;0,00;9,11;2,65;71,15
+#5096;15/09/2026;Concluído;Pago pelo app - Cartão de crédito;54,57;6,99;0,00;6,55;1,97;53,04
+#5097;15/09/2026;Concluído;Pago pelo app - Cartão de crédito;35,83;6,99;0,00;4,30;1,37;37,15
+#5098;15/09/2026;Concluído;Pago pelo app - Pix;86,02;6,99;0,00;10,32;2,98;79,71
+#5099;16/09/2026;Concluído;Pago pelo app - Cartão de crédito;96,73;6,99;0,00;11,61;3,32;88,79
+#5100;16/09/2026;Concluído;Pago pelo app - Pix;74,11;6,99;0,00;8,89;2,60;69,61
+#5101;16/09/2026;Concluído;Pago pelo app - Cartão de crédito;95,74;6,99;0,00;11,49;3,29;87,95
+#5102;16/09/2026;Concluído;Pago pelo app - Cartão de crédito;62,80;6,99;0,00;7,54;2,23;60,02
+#5103;16/09/2026;Concluído;Pago pelo app - Cartão de crédito;48,43;6,99;0,00;5,81;1,77;47,84
+#5104;16/09/2026;Concluído;Pago pelo app - Cartão de crédito;34,51;6,99;0,00;4,14;1,33;36,03
+#5105;17/09/2026;Concluído;Pago pelo app - Pix;68,14;6,99;0,00;8,18;2,40;64,55
+#5106;17/09/2026;Concluído;Pagamento na entrega - Dinheiro;60,37;6,99;0,00;7,24;0,00;60,12
+#5107;17/09/2026;Concluído;Pago pelo app - Pix;36,76;6,99;0,00;4,41;1,40;37,94
+#5108;17/09/2026;Concluído;Pago pelo app - Pix;62,21;6,99;0,00;7,47;2,21;59,52
+#5109;17/09/2026;Concluído;Pago pelo app - Cartão de crédito;60,85;6,99;0,00;7,30;2,17;58,37
+#5110;17/09/2026;Concluído;Pago pelo app - Pix;87,31;6,99;0,00;10,48;3,02;80,80
+#5111;17/09/2026;Concluído;Pago pelo app - Pix;92,09;6,99;0,00;11,05;3,17;84,86
+#5112;17/09/2026;Concluído;Pago pelo app - Pix;33,06;6,99;0,00;3,97;1,28;34,80
+#5113;18/09/2026;Concluído;Pago pelo app - Cartão de crédito;55,27;6,99;0,00;6,63;1,99;53,64
+#5114;18/09/2026;Concluído;Pagamento na entrega - Dinheiro;29,03;6,99;0,00;3,48;0,00;32,54
+#5115;18/09/2026;Concluído;Pago pelo app - Pix;55,46;6,99;0,00;6,66;2,00;53,79
+#5116;18/09/2026;Concluído;Pago pelo app - Cartão de crédito;65,60;6,99;0,00;7,87;2,32;62,40
+#5117;18/09/2026;Concluído;Pago pelo app - Cartão de crédito;47,24;6,99;0,00;5,67;1,74;46,82
+#5118;18/09/2026;Concluído;Pago pelo app - Pix;87,61;6,99;0,00;10,51;3,03;81,06
+#5119;18/09/2026;Concluído;Pagamento na entrega - Dinheiro;82,74;6,99;0,00;9,93;0,00;79,80
+#5120;18/09/2026;Concluído;Pago pelo app - Pix;80,56;6,99;0,00;9,67;2,80;75,08
+#5121;19/09/2026;Concluído;Pago pelo app - Pix;33,09;6,99;0,00;3,97;1,28;34,83
+#5122;19/09/2026;Concluído;Pago pelo app - Cartão de crédito;93,29;6,99;0,00;11,19;3,21;85,88
+#5123;19/09/2026;Concluído;Pago pelo app - Pix;47,86;6,99;0,00;5,74;1,76;47,35
+#5124;19/09/2026;Concluído;Pago pelo app - Cartão de crédito;97,17;6,99;0,00;11,66;3,33;89,17
+#5125;20/09/2026;Concluído;Pago pelo app - Pix;83,03;6,99;0,00;12,45;2,88;74,69
+#5126;20/09/2026;Concluído;Pagamento na entrega - Dinheiro;46,82;6,99;0,00;7,02;0,00;46,79
+#5127;20/09/2026;Concluído;Pago pelo app - Pix;73,67;6,99;0,00;8,84;2,58;69,24
+#5128;20/09/2026;Concluído;Pago pelo app - Pix;89,81;6,99;0,00;10,78;3,10;82,92
+#5129;20/09/2026;Concluído;Pago pelo app - Cartão de crédito;89,54;6,99;0,00;10,74;3,09;82,70
+#5130;20/09/2026;Concluído;Pago pelo app - Cartão de crédito;70,90;6,99;0,00;8,51;2,49;66,89
+#5131;20/09/2026;Concluído;Pago pelo app - Cartão de crédito;32,88;6,99;0,00;3,95;1,28;34,64
+#5132;20/09/2026;Concluído;Pagamento na entrega - Dinheiro;79,47;6,99;0,00;9,54;0,00;76,92
+#5133;21/09/2026;Concluído;Pago pelo app - Cartão de crédito;54,19;6,99;5,00;8,13;1,96;46,09
+#5134;21/09/2026;Concluído;Pago pelo app - Cartão de crédito;45,47;6,99;5,00;6,82;1,68;38,96
+#5135;21/09/2026;Concluído;Pagamento na entrega - Dinheiro;33,82;6,99;5,00;4,06;0,00;31,75
+#5136;21/09/2026;Concluído;Pago pelo app - Pix;34,37;6,99;0,00;4,12;1,32;35,92
+#5137;21/09/2026;Concluído;Pago pelo app - Cartão de crédito;35,20;6,99;0,00;4,22;1,35;36,62
+#5138;22/09/2026;Concluído;Pago pelo app - Cartão de crédito;57,93;6,99;0,00;8,69;2,08;54,15
+#5139;22/09/2026;Concluído;Pagamento na entrega - Dinheiro;81,41;6,99;0,00;12,21;0,00;76,19
+#5140;22/09/2026;Concluído;Pago pelo app - Pix;46,71;6,99;0,00;5,61;1,72;46,37
+#5141;22/09/2026;Concluído;Pago pelo app - Cartão de crédito;30,01;6,99;0,00;3,60;1,18;32,22
+#5142;22/09/2026;Concluído;Pago pelo app - Pix;73,74;6,99;0,00;8,85;2,58;69,30
+#5143;22/09/2026;Concluído;Pago pelo app - Pix;73,64;6,99;0,00;8,84;2,58;69,21
+#5144;22/09/2026;Concluído;Pago pelo app - Cartão de crédito;73,00;6,99;0,00;8,76;2,56;68,67
+#5145;23/09/2026;Concluído;Pago pelo app - Pix;29,28;6,99;0,00;3,51;1,16;31,60
+#5146;23/09/2026;Concluído;Pago pelo app - Pix;38,71;6,99;0,00;4,65;1,46;39,59
+#5147;23/09/2026;Concluído;Pago pelo app - Cartão de crédito;37,00;6,99;0,00;4,44;1,41;38,14
+#5148;23/09/2026;Concluído;Pago pelo app - Cartão de crédito;55,40;6,99;0,00;6,65;2,00;53,74
+#5149;23/09/2026;Concluído;Pago pelo app - Cartão de crédito;32,97;6,99;0,00;3,96;1,28;34,72
+#5150;23/09/2026;Concluído;Pago pelo app - Pix;75,86;6,99;0,00;9,10;2,65;71,10
+#5151;23/09/2026;Concluído;Pagamento na entrega - Dinheiro;62,60;6,99;0,00;7,51;0,00;62,08
+#5152;23/09/2026;Concluído;Pago pelo app - Cartão de crédito;43,34;6,99;0,00;5,20;1,61;43,52
+#5153;23/09/2026;Concluído;Pago pelo app - Cartão de crédito;81,68;6,99;0,00;9,80;2,84;76,03
+#5154;24/09/2026;Concluído;Pago pelo app - Cartão de crédito;76,33;6,99;0,00;9,16;2,67;71,49
+#5155;24/09/2026;Concluído;Pagamento na entrega - Dinheiro;95,93;6,99;0,00;11,51;0,00;91,41
+#5156;24/09/2026;Concluído;Pago pelo app - Pix;50,44;6,99;0,00;6,05;1,84;49,54
+#5157;24/09/2026;Concluído;Pago pelo app - Pix;45,53;6,99;0,00;5,46;1,68;45,38
+#5158;24/09/2026;Concluído;Pago pelo app - Cartão de crédito;93,50;6,99;0,00;11,22;3,22;86,05
+#5159;24/09/2026;Concluído;Pago pelo app - Pix;91,53;6,99;0,00;10,98;3,15;84,39
+#5160;24/09/2026;Concluído;Pago pelo app - Cartão de crédito;41,88;6,99;0,00;5,03;1,56;42,28
+#5161;24/09/2026;Concluído;Pagamento na entrega - Dinheiro;50,82;6,99;0,00;6,10;0,00;51,71
+#5162;24/09/2026;Concluído;Pago pelo app - Pix;58,57;6,99;0,00;7,03;2,10;56,43
+#5163;25/09/2026;Concluído;Pago pelo app - Pix;94,94;6,99;0,00;11,39;3,26;87,28
+#5164;25/09/2026;Concluído;Pago pelo app - Pix;44,92;6,99;0,00;5,39;1,66;44,86
+#5165;25/09/2026;Concluído;Pago pelo app - Cartão de crédito;50,71;6,99;0,00;6,09;1,85;49,76
+#5166;25/09/2026;Concluído;Pago pelo app - Pix;58,68;6,99;0,00;7,04;2,10;56,53
+#5167;25/09/2026;Concluído;Pago pelo app - Pix;82,79;6,99;0,00;9,93;2,87;76,98
+#5168;25/09/2026;Concluído;Pago pelo app - Cartão de crédito;67,94;6,99;0,00;8,15;2,40;64,38
+#5169;25/09/2026;Concluído;Pago pelo app - Cartão de crédito;40,96;6,99;0,00;4,92;1,53;41,50
+#5170;25/09/2026;Concluído;Pago pelo app - Pix;47,74;6,99;0,00;5,73;1,75;47,25
+#5171;26/09/2026;Concluído;Pago pelo app - Pix;86,21;6,99;0,00;10,35;2,98;79,87
+#5172;26/09/2026;Concluído;Pagamento na entrega - Dinheiro;65,03;6,99;0,00;7,80;0,00;64,22
+#5173;26/09/2026;Concluído;Pago pelo app - Cartão de crédito;60,37;6,99;0,00;7,24;2,16;57,96
+#5174;26/09/2026;Concluído;Pago pelo app - Cartão de crédito;77,76;6,99;0,00;9,33;2,71;72,71
+#5175;26/09/2026;Concluído;Pago pelo app - Pix;88,95;6,99;0,00;10,67;3,07;82,20
+#5176;27/09/2026;Concluído;Pago pelo app - Pix;91,37;6,99;0,00;10,96;3,15;84,25
+#5177;27/09/2026;Concluído;Pago pelo app - Pix;89,96;6,99;0,00;10,80;3,10;83,05
+#5178;27/09/2026;Concluído;Pago pelo app - Cartão de crédito;70,94;6,99;0,00;8,51;2,49;66,93
+#5179;27/09/2026;Concluído;Pago pelo app - Cartão de crédito;53,36;6,99;0,00;6,40;1,93;52,02
+#5180;27/09/2026;Concluído;Pago pelo app - Pix;76,63;6,99;0,00;9,20;2,68;71,74
+#5181;27/09/2026;Concluído;Pago pelo app - Cartão de crédito;31,79;6,99;0,00;3,81;1,24;33,73
+#5182;27/09/2026;Concluído;Pago pelo app - Cartão de crédito;87,43;6,99;0,00;10,49;3,02;80,91
+#5183;28/09/2026;Concluído;Pago pelo app - Pix;42,18;6,99;5,00;5,06;1,57;37,54
+#5184;28/09/2026;Concluído;Pago pelo app - Cartão de crédito;48,14;6,99;5,00;5,78;1,76;42,59
+#5185;28/09/2026;Concluído;Pago pelo app - Pix;93,42;6,99;5,00;11,21;3,21;80,99
+#5186;28/09/2026;Concluído;Pagamento na entrega - Dinheiro;73,14;6,99;0,00;8,78;0,00;71,35
+#5187;28/09/2026;Concluído;Pago pelo app - Pix;72,62;6,99;0,00;8,71;2,55;68,35
+#5188;28/09/2026;Concluído;Pago pelo app - Cartão de crédito;38,83;6,99;0,00;4,66;1,47;39,69
+#5189;29/09/2026;Concluído;Pago pelo app - Cartão de crédito;52,99;6,99;0,00;6,36;1,92;51,70
+#5190;29/09/2026;Concluído;Pagamento na entrega - Dinheiro;85,90;6,99;0,00;10,31;0,00;82,58
+#5191;29/09/2026;Concluído;Pagamento na entrega - Dinheiro;42,77;6,99;0,00;5,13;0,00;44,63
+#5192;29/09/2026;Concluído;Pago pelo app - Cartão de crédito;32,02;6,99;0,00;3,84;1,25;33,92
+#5193;29/09/2026;Concluído;Pago pelo app - Cartão de crédito;56,33;6,99;0,00;6,76;2,03;54,53
+#5194;29/09/2026;Concluído;Pago pelo app - Pix;49,81;6,99;0,00;5,98;1,82;49,00
+#5195;29/09/2026;Concluído;Pago pelo app - Cartão de crédito;69,88;6,99;0,00;8,39;2,46;66,02
+#5196;29/09/2026;Concluído;Pagamento na entrega - Dinheiro;56,45;6,99;0,00;6,77;0,00;56,67
+#5197;30/09/2026;Concluído;Pago pelo app - Pix;77,13;6,99;0,00;9,26;2,69;72,17
+#5198;30/09/2026;Concluído;Pago pelo app - Pix;70,44;6,99;0,00;8,45;2,48;66,50
+#5199;30/09/2026;Concluído;Pago pelo app - Cartão de crédito;97,36;6,99;0,00;11,68;3,34;89,33
+#5200;30/09/2026;Concluído;Pago pelo app - Pix;94,46;6,99;0,00;11,34;3,25;86,86
+#5201;30/09/2026;Concluído;Pago pelo app - Cartão de crédito;76,05;6,99;0,00;9,13;2,66;71,25
+#5202;30/09/2026;Concluído;Pago pelo app - Pix;77,86;6,99;0,00;9,34;2,72;72,79
+#5203;30/09/2026;Concluído;Pagamento na entrega - Dinheiro;45,51;6,99;0,00;5,46;0,00;47,04

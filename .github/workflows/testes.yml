@@ -1,0 +1,21 @@
+# Roda os testes do robô do WhatsApp, do painel, da Hotmart e das ferramentas a cada mudança.
+# Sem rede e sem segredos: tudo com dados de exemplo (veja tests/robo/mock.mjs).
+name: Testes do robô
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Conferir a sintaxe das funções
+        run: for f in functions/api/*.js lib/*.js; do node --check "$f" || exit 1; done
+      - name: Testes
+        run: node tests/robo/rodar.mjs

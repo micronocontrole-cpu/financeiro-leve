@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00"><NFe><infNFe Id="NFe53261222222222000155550010000045671000045678" versao="4.00"><ide><cUF>53</cUF><mod>55</mod><serie>1</serie><nNF>4567</nNF><dhEmi>2026-12-08T10:00:00-03:00</dhEmi></ide>
+<emit><CNPJ>22222222000155</CNPJ><xNome>DISTRIBUIDORA DE COSMETICOS EXEMPLO</xNome></emit><dest><CNPJ>11111111000191</CNPJ><xNome>BARBEARIA EXEMPLO LTDA</xNome></dest>
+<det nItem="1"><prod><xProd>POMADA MODELADORA 120G</xProd></prod></det><det nItem="2"><prod><xProd>LAMINA DESCARTAVEL CX 100</xProd></prod></det>
+<total><ICMSTot><vNF>389.90</vNF></ICMSTot></total></infNFe></NFe><protNFe><infProt><cStat>100</cStat></infProt></protNFe></nfeProc>

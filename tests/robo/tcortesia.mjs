@@ -1,0 +1,16 @@
+import { db, instalar, env, manda as mb } from './mock.mjs';
+import { onRequestPost as wpost } from '../../functions/api/whatsapp.js';
+instalar({});
+const ok = (c, m) => { if (!c) { console.log('❌ FALHOU: ' + m); process.exitCode = 1; } else console.log('✅ ' + m); };
+const ADM = '5561982254407', C = '5561999112233';
+let r = await mb(wpost, ADM, 'cortesia 61999112233'); ok(/Não achei/.test(r), 'cliente que nunca falou com o robô');
+await mb(wpost, C, 'oi');
+const cli = db.wa_clientes.find(x => x.telefone === C); cli.criado_em = new Date(Date.now() - 20 * 864e5).toISOString();
+r = await mb(wpost, C, 'vendi 50 no pix'); ok(/dias grátis terminaram/.test(r), 'teste vencido pede assinatura');
+r = await mb(wpost, ADM, 'cortesia (61) 99911-2233'); console.log(r); ok(/está em cortesia/.test(r) && cli.plano === 'cortesia', 'admin libera cortesia');
+r = await mb(wpost, C, 'vendi 50 no pix'); ok(!/terminaram/.test(r) && /50/.test(r), 'em cortesia anota normalmente');
+r = await mb(wpost, ADM, 'cortesias'); ok(/Em cortesia\* \(1\)/.test(r) && r.includes(C), 'lista as cortesias');
+r = await mb(wpost, C, 'cortesia 61999112233'); ok(!/está em cortesia/.test(r), 'cliente comum não usa o comando');
+r = await mb(wpost, ADM, 'fim cortesia 61999112233'); ok(/saiu da cortesia/.test(r) && cli.plano === 'teste', 'fim da cortesia');
+r = await mb(wpost, C, 'vendi 20 no pix'); ok(/terminaram/.test(r), 'depois da cortesia volta a pedir assinatura');
+r = await mb(wpost, ADM, 'fim cortesia 61999112233'); ok(/não está em cortesia/.test(r), 'fim sem cortesia avisa');
