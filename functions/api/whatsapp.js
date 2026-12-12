@@ -19,6 +19,7 @@ import { lerExtratoArquivo, lerExtratoTexto, pareceExtrato, conciliar, textoConc
 import { pareceNota, lerNota, lancamentoDaNota, limiteMEI, NOME_MODELO } from '../../lib/notas.js';
 import { consultarCnpj, textoCnpj, limparCnpj, cnpjValido, formatarCnpj } from '../../lib/cnpj.js';
 import { resumoCliques } from '../../lib/cliques.js';
+import { textoFunil } from '../../lib/funil.js';
 import { passoDesafio, ehDesafio, ehRecomecar } from '../../lib/desafio.js';
 import { linhasDoArquivo, identificar, conferirMaquininha, conferirRepasses, conferirIFood, conferirIFoodConciliacao, conferirIFoodPedidos } from '../../lib/relatorios.js';
 import { contaVencida, interpretar, resumoPendente, faltaAlgo, MENU, ehMenu, comando, textoFiado, textoResumo, devedores, brl } from '../../lib/robo.js';
@@ -402,6 +403,13 @@ async function comandoAdmin(env, tel, fala) {
   if (/^\s*cortesias\s*$/i.test(fala)) {
     const l = (await sb(env, 'wa_clientes?plano=eq.cortesia&select=telefone,nome&limit=50')) || [];
     return texto(env, tel, l.length ? '🎁 *Em cortesia* (' + l.length + ')\n' + l.map(function (c) { return '• ' + c.telefone + (c.nome ? ' (' + c.nome + ')' : ''); }).join('\n') : 'Ninguém em cortesia agora.');
+  }
+  if (/^\s*funil\s*$/i.test(fala)) {
+    const [cl, de, co] = await Promise.all([
+      sb(env, 'wa_clientes?select=plano,criado_em&limit=20000').catch(function () { return []; }),
+      sb(env, 'wa_mensagens?id=like.' + encodeURIComponent('desafio:') + '*&select=telefone&limit=20000').catch(function () { return []; }),
+      sb(env, 'wa_mensagens?id=like.' + encodeURIComponent('compra:') + '*&select=telefone&limit=20000').catch(function () { return []; })]);
+    return texto(env, tel, textoFunil(cl || [], (de || []).map(function (r) { return r.telefone; }), (co || []).map(function (r) { return r.telefone; })));
   }
   if (/^\s*cliques\s*$/i.test(fala)) {
     const r = await resumoCliques(env, 7);
