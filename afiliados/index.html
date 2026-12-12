@@ -168,14 +168,14 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
       </div>
       <div class="linhas">
         <div><span id="l-preco">O cliente paga por mês</span><b id="v-preco">R$ 29,99</b></div>
-        <div><span>Taxa da Hotmart (9,9% + R$ 1)</span><b id="v-taxa">− R$ 3,97</b></div>
-        <div><span>Valor que entra na conta</span><b id="v-base">R$ 26,02</b></div>
-        <div class="sua"><span>Sua parte, 20%</span><b id="v-sua">R$ 5,20</b></div>
+        <div><span>Taxa da Hotmart (9,9% + R$ 2,49)</span><b id="v-taxa">− R$ 5,46</b></div>
+        <div><span>Valor que entra na conta</span><b id="v-base">R$ 24,53</b></div>
+        <div class="sua"><span>Sua parte, 20%</span><b id="v-sua">R$ 4,91</b></div>
       </div>
       <div class="qtd">
         <label for="clientes"><span>Clientes indicados assinando</span><span id="n-clientes">10</span></label>
         <input type="range" id="clientes" min="1" max="100" value="10">
-        <div class="total"><p id="t-total">Você recebe por mês</p><output id="v-total" for="clientes">R$ 52,04</output></div>
+        <div class="total"><p id="t-total">Você recebe por mês</p><output id="v-total" for="clientes">R$ 49,10</output></div>
       </div>
       <p class="fine">Exemplo para entender a conta, não é promessa de ganho. Os valores são os que a Hotmart mostra hoje e podem mudar com as taxas dela.</p>
     </div>
@@ -208,7 +208,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
       </div>
       <div class="caixa">
         <h3>Quem costuma indicar bem</h3>
-        <p>Contador e escritório de contabilidade, consultor de pequenos negócios, quem vende maquininha ou presta serviço para comércio, e quem faz conteúdo para MEI. Se você conversa com dono de negócio toda semana, o produto vende fácil: o teste é grátis e começa com um "oi" no WhatsApp.</p>
+        <p>Contador e escritório de contabilidade, consultor de pequenos negócios, quem vende maquininha ou presta serviço para comércio, e quem faz conteúdo para MEI. Se você conversa com dono de negócio toda semana, o produto vende fácil: o teste é grátis e começa com um "oi" no WhatsApp. <a href="/contadores/">É contador? Veja a página feita para escritórios.</a></p>
       </div>
     </div>
   </div>
@@ -309,7 +309,7 @@ R$ 29,99 por mês, com 7 dias grátis para testar. Link: [seu link]</pre>
 
 <script>
 (function () {
-  var TAXA = 0.099, FIXA = 1, PARTE = 0.20;
+  var TAXA = 0.099, FIXA = 2.49, PARTE = 0.20; // taxa padrão da Hotmart desde 21/09/2026
   var precos = { mensal: 29.99, anual: 299.90 };
   var plano = 'mensal';
   function brl(v) { return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
