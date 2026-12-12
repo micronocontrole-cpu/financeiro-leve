@@ -94,6 +94,16 @@ section{scroll-margin-top:72px}
 .tipo.beleza{border-top:6px solid var(--sol)}.tipo.comida{border-top:6px solid var(--tomate)}.tipo.todos{border-top:6px solid var(--mint)}
 @media (max-width:820px){.tipo{grid-template-columns:1fr;padding:22px}.tipo ul{grid-template-columns:1fr}}
 
+/* veja funcionando: vídeos curtos, carregados só quando aparecem */
+.demos{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:36px}
+.demo{margin:0}
+.demo video{display:block;width:100%;aspect-ratio:9/14;border-radius:24px;background:var(--deep);box-shadow:0 24px 50px -24px rgba(14,59,60,.55);cursor:pointer}
+.demo figcaption{margin-top:12px;font-size:17px;color:var(--muted);line-height:1.45}
+.demo figcaption b{display:block;color:var(--ink);font-size:18px}
+.demos-cta{margin-top:30px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.demos-cta small{color:var(--muted);font-size:15px}
+@media (max-width:820px){.demos{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:min(76vw,300px);overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;margin-right:-20px}.demo{scroll-snap-align:start}}
+
 /* passos */
 .passos{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px;counter-reset:p}
 .passo{counter-increment:p}
@@ -267,12 +277,25 @@ footer .legal{margin-top:30px;font-size:13.5px;color:#89AFA9}
   </div>
 </section>
 
+<section class="sec" id="veja" style="padding-top:8px" aria-labelledby="t-veja">
+  <div class="wrap">
+    <h2 id="t-veja">Veja o assistente trabalhando.</h2>
+    <p class="sub">Três situações do dia a dia, com as respostas que o robô dá de verdade. Os dados são de exemplo.</p>
+    <div class="demos">
+      <figure class="demo"><video src="/assets/video/demo-sobrou-quanto.mp4" poster="/assets/video/demo-sobrou-quanto.jpg" preload="none" muted playsinline loop aria-label="Demonstração: anotar venda por áudio e pedir o resumo do dia"></video><figcaption><b>Sobrou quanto?</b>Manda um áudio da venda, escreve o gasto e pede o resumo.</figcaption></figure>
+      <figure class="demo"><video src="/assets/video/demo-fiado.mp4" poster="/assets/video/demo-fiado.jpg" preload="none" muted playsinline loop aria-label="Demonstração: anotar e cobrar fiado com Pix"></video><figcaption><b>Fiado sem climão</b>Escolhe quem cobrar e ele manda a mensagem com o Pix no valor certo.</figcaption></figure>
+      <figure class="demo"><video src="/assets/video/demo-boleto.mp4" poster="/assets/video/demo-boleto.jpg" preload="none" muted playsinline loop aria-label="Demonstração: foto do boleto vira conta a pagar"></video><figcaption><b>Foto do boleto</b>Ele lê, confere os números e mostra o que vence na semana.</figcaption></figure>
+    </div>
+    <div class="demos-cta"><a class="btn zap" href="/w?o=home-videos&amp;text=Oi%2C%20quero%20testar%20o%20Micro%20no%20Controle" data-cta="videos">Testar 7 dias grátis no WhatsApp</a><small>Sem cartão para testar.</small></div>
+  </div>
+</section>
+
 <section class="sec" id="como" style="padding-top:8px" aria-labelledby="t-como">
   <div class="wrap">
     <h2 id="t-como">Começa em um minuto.</h2>
     <div class="passos">
       <div class="passo"><h3>Chame no WhatsApp</h3><p>Toque em "Testar grátis". Abre a conversa com o assistente. São 7 dias para usar tudo, sem cartão.</p></div>
-      <div class="passo"><h3>Fale do seu jeito</h3><p>Áudio, texto, foto do boleto ou do cardápio. Ele mostra o que entendeu e pergunta "Está certo?" antes de guardar.</p></div>
+      <div class="passo"><h3>Fale do seu jeito</h3><p>Áudio, texto, foto do boleto ou do cardápio. Ele anota na hora e mostra o botão Desfazer. Quando fica em dúvida, pergunta antes de guardar.</p></div>
       <div class="passo"><h3>Ele trabalha sozinho</h3><p>Todo dia te mostra o que pede atenção: conta vencendo, fiado parado, cliente sumido. Você só toca no botão.</p></div>
     </div>
   </div>
@@ -419,6 +442,13 @@ footer .legal{margin-top:30px;font-size:13.5px;color:#89AFA9}
     }, { threshold: 0.35 });
     io.observe(cel);
   }
+  /* vídeos: tocam sem som quando aparecem na tela e param quando saem (nada carrega antes) */
+  var vids = document.querySelectorAll('.demo video');
+  if (reduz || !('IntersectionObserver' in window)) vids.forEach(function (v) { v.controls = true; });
+  else {
+    var iov = new IntersectionObserver(function (es) { es.forEach(function (e) { var v = e.target; if (e.isIntersecting && e.intersectionRatio >= 0.6) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { v.controls = true; }); } else v.pause(); }); }, { threshold: [0, 0.6] });
+    vids.forEach(function (v) { iov.observe(v); v.addEventListener('click', function () { if (v.paused) v.play(); else v.pause(); }); });
+  }
   /* origem do clique vai junto na mensagem do WhatsApp (sem rastreador) */
   var ref = ''; try { ref = new URLSearchParams(location.search).get('src') || ''; } catch (e) { ref = ''; }
   if (ref && /^[\w-]{2,30}$/.test(ref)) document.querySelectorAll('a.zap').forEach(function (a) { a.href = a.href.replace('Controle', 'Controle%20(' + encodeURIComponent(ref) + ')'); });
@@ -428,6 +458,13 @@ footer .legal{margin-top:30px;font-size:13.5px;color:#89AFA9}
     fixa.classList.toggle('mostra', mostra); fixa.setAttribute('aria-hidden', mostra ? 'false' : 'true'); fixa.querySelector('a').tabIndex = mostra ? 0 : -1; }
   window.addEventListener('scroll', barra, { passive: true }); barra();
 })();
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"VideoObject","name":"Sobrou quanto? Caixa do MEI pelo WhatsApp","description":"Demonstração com dados de exemplo: venda anotada por áudio, gasto por escrito e o resumo do dia no assistente Micro no Controle.","thumbnailUrl":"https://micronocontrole.com/assets/video/demo-sobrou-quanto.jpg","contentUrl":"https://micronocontrole.com/assets/video/demo-sobrou-quanto.mp4","uploadDate":"2026-12-12","duration":"PT21S","inLanguage":"pt-BR"},
+{"@type":"VideoObject","name":"Como cobrar fiado sem climão, com Pix no valor certo","description":"Demonstração com dados de exemplo: o assistente anota o fiado e monta a cobrança com o Pix copia e cola.","thumbnailUrl":"https://micronocontrole.com/assets/video/demo-fiado.jpg","contentUrl":"https://micronocontrole.com/assets/video/demo-fiado.mp4","uploadDate":"2026-12-12","duration":"PT27S","inLanguage":"pt-BR"},
+{"@type":"VideoObject","name":"Foto do boleto e pronto: contas do MEI no WhatsApp","description":"Demonstração com dados de exemplo: o assistente lê o boleto, confere os números e mostra as contas da semana.","thumbnailUrl":"https://micronocontrole.com/assets/video/demo-boleto.jpg","contentUrl":"https://micronocontrole.com/assets/video/demo-boleto.mp4","uploadDate":"2026-12-12","duration":"PT21S","inLanguage":"pt-BR"}
+]}
 </script>
 </body>
 </html>
