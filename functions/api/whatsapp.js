@@ -245,6 +245,12 @@ async function comandoConfig(env, tel, cli, fala) {
     const ano = hojeSP().slice(0, 4);
     return (await enviarPlanilha(env, tel, 'ano', '&ano=' + ano, 'ano-' + ano + '.xlsx', '📎 Seu ' + ano + ' mês a mês: vendido, dinheiro que entrou, gastos, pra casa e quanto sobrou.')) || texto(env, tel, 'Não consegui gerar agora.');
   }
+  // pacote do mês para o contador (a mesma planilha do painel): "planilha do mês", "pacote do contador", "manda o pacote do mês passado"
+  if (/^((a |minha |o |meu )?(planilha|pacote|relatorio)( (do|de|pro|para o|pra o))? (mes|mes passado|contador)( (do|de) mes( passado)?)?|(manda|mande|mandar|envia|envie|enviar|gera|gerar)( o| a)? (pacote|planilha)( (do|de|pro|para o|pra o))? (contador|mes)( (do|de) mes( passado)?)?( passado)?)$/.test(t)) {
+    const hj = hojeSP(); let mes = hj.slice(0, 7);
+    if (/passado/.test(t)) { const d = new Date(hj + 'T12:00:00Z'); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1); mes = d.toISOString().slice(0, 7); }
+    return (await enviarPlanilha(env, tel, 'pacote', '&mes=' + mes, 'pacote-contador-' + mes + '.xlsx', '📎 Pacote de ' + mes.slice(5) + '/' + mes.slice(0, 4) + ' para o contador: o resumo do mês e todos os lançamentos (vendas, gastos, contas e pra casa) numa planilha. É só encaminhar para ele.')) || texto(env, tel, 'Não consegui gerar agora.');
+  }
   if (/^(minhas |as )?(conciliac(ao|oes)|conferencias?( do banco)?|extratos conferidos)( d[oae]s?\b.*| \d{1,2}\/\d{2,4})?$/.test(t)) return conferencias(env, tel, fala);
   if (/\b(troquei|mudei|perdi|roubaram|clonaram|bloquearam)\b.{0,25}\b(numero|chip|celular|whatsapp|telefone|linha)\b|\bnumero antigo\b|^(trocar|mudar) (de |o |meu )?(numero|whatsapp|chip)/.test(t) && !/\d+ ?(reais|conto|pila)|r\$/.test(t))
     return pedirTrocaNumero(env, tel, cli, fala);
@@ -443,11 +449,25 @@ async function apagarTudo(env, tel) {
 }
 
 /* Resumo do dia: uma vez por dia, depois da primeira conversa (janela grátis aberta) */
+/* Nos 2 últimos dias do teste grátis, uma vez por dia (na primeira conversa do dia, dentro da janela de 24h):
+   avisa até quando vai o teste e como continuar. Cortesia e assinantes não recebem. */
+export async function avisoFimDoTeste(env, tel) {
+  const cli = ((await sb(env, 'wa_clientes?telefone=eq.' + encodeURIComponent(tel) + '&select=plano,criado_em&limit=1')) || [])[0];
+  if (!cli || !cli.criado_em) return '';
+  const a = acesso(cli, env);
+  if (a.plano !== 'teste' || !a.ok || a.resta > 2) return '';
+  const fim = new Date(new Date(cli.criado_em).getTime() + DIAS_TESTE * 864e5 - 3 * 3600e3).toISOString().slice(0, 10); // horário de Brasília
+  return '⏳ Seu teste grátis vai até ' + fim.slice(8) + '/' + fim.slice(5, 7) + '. Tudo o que você anotou continua guardado.\n\nPara continuar anotando depois: R$ 29,99/mês → ' + linkAssinar(env) +
+    '\nOu o plano anual, R$ 299,90 à vista (2 meses grátis): ' + SITE + '/assinar/anual\n\nNo pagamento, use este mesmo número de WhatsApp que eu libero sozinho.';
+}
+
 export async function agenteDoDia(env, tel, extra) {
   try {
     const dia = hojeSP();
     const novo = await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: [{ id: 'agente:' + tel + ':' + dia, telefone: tel }] });
     if (!Array.isArray(novo) || !novo.length) return false;
+    const fimTeste = await avisoFimDoTeste(env, tel).catch(function () { return ''; });
+    if (fimTeste) await texto(env, tel, fimTeste);
     const [lanc, av] = await Promise.all([lancamentosDe(env, tel), sb(env, 'wa_mensagens?id=like.' + encodeURIComponent('avisado:' + tel + ':') + '*&select=id').catch(function () { return []; })]);
     const ja = {}; (av || []).forEach(function (r) { ja[r.id.split(':').slice(2).join(':')] = 1; });
     const r = resumoDoDia(lanc, dia, ja);
@@ -830,7 +850,7 @@ async function responderConsulta(env, tel, qual, hoje) {
       return { id: 'quitar:' + l.id, titulo: l.descricao || 'Conta', desc: brl(l.valor) + (l.data && !l.sem_data ? ' · vence ' + l.data.slice(8) + '/' + l.data.slice(5, 7) : ' · sem data') };
     }));
   }
-  if (qual === 'resumo') return texto(env, tel, textoResumo(lanc, hoje));
+  if (qual === 'resumo' || qual.indexOf('resumo:') === 0) return texto(env, tel, textoResumo(lanc, hoje, qual.split(':')[1]));
   const d = devedores(lanc);
   if (!d.length) return texto(env, tel, textoFiado(lanc));
   return listaOpcoes(env, tel, textoFiado(lanc).split('\n\n')[0] + '\n\nToque em *Cobrar alguém* e escolha: eu mando a mensagem pronta' + ((await lerPerfil(env, tel)).pix ? ' e o Pix copia e cola' : '') + ' para você encaminhar.', 'Cobrar alguém', d.slice(0, 10).map(function (p) { return { id: 'cobrar:' + encodeURIComponent(p.nome), titulo: p.nome, desc: 'Deve ' + brl(p.deve) }; }));
