@@ -12,6 +12,7 @@
 - Agenda online com link para o cliente marcar, confirmação no WhatsApp e sinal no Pix.
 - Cardápio digital com QR code na mesa, painel da cozinha e pedido de entrega no WhatsApp.
 - Resumo do dia às 8h, painel do mês e planilhas (contas, fiado, ano, pacote para o contador).
+- Divulgar promoções: o dono manda "promoção: bolo de pote 3 por 20 até sábado" (ou a foto do produto com essa legenda) e recebe a arte para o feed e para o Status, a legenda com hashtags e um lembrete para postar.
 - Declaração anual do MEI (DASN-SIMEI): separa as vendas anotadas do ano em comércio/indústria/refeições e serviços e mostra os valores para copiar no formulário; avisa em janeiro e na reta final de maio.
 - Pacote do contador com aba de lançamentos contábeis (data, conta débito, conta crédito, valor, histórico) e aba de de-para, para importar no Domínio, Alterdata e outros sistemas.
 - Pedido de avaliação no Google e aviso de cliente sumido.

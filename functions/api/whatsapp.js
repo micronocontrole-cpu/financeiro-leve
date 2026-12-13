@@ -13,7 +13,8 @@ import { chavePix, pixCopiaECola } from '../../lib/pix.js';
 import { resumoDoDia, mensagemDeVolta } from '../../lib/agentes.js';
 import { lerProdutos, salvarCardapio, mostrarCardapio, abrirFecharCardapio, anotarPedido, mudarPedido, qrMesas } from '../../lib/cardapio.js';
 import { negocioDe, linkAgenda, ativarAgenda, salvarServicos, salvarExpediente, agendaDoDia, responderPedido, lerServicos, lerExpediente } from '../../lib/agenda.js';
-import { guardarTemporario, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
+import { guardarTemporario, guardarArquivo, extensao, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
+import { pedidoPromo, lerPromo, legendas, textoOferta, COMO_PROMO } from '../../lib/promo.js';
 import { museLigado, museConfig, entenderFrase, lerExtratoMuse } from '../../lib/muse.js';
 import { lerExtratoArquivo, lerExtratoTexto, pareceExtrato, conciliar, textoConciliacao, limparDesc } from '../../lib/extrato.js';
 import { pareceNota, lerNota, lancamentoDaNota, limiteMEI, NOME_MODELO } from '../../lib/notas.js';
@@ -207,6 +208,9 @@ export async function botaoPainel(env, para, corpo) {
 function semAcento(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
 async function comandoConfig(env, tel, cli, fala) {
   const t = semAcento(fala).replace(/[?!.]+$/, '');
+  // divulgar uma promoção: "promoção: bolo de pote 3 por 20 até sábado"
+  const pPromo = pedidoPromo(fala);
+  if (pPromo) return criarPromo(env, tel, pPromo.texto, null);
   // declaração anual do MEI (DASN-SIMEI): "declaração", "declaração anual 2026", "dasn"
   const pDasn = pedidoDasn(fala);
   if (pDasn) return responderDasn(env, tel, pDasn.ano);
@@ -547,6 +551,35 @@ export const GUIA_SCANNER = '📄 Para o papel sair nítido, manda pelo scanner 
   'Ou me manda um áudio com o valor e o vencimento, que eu anoto.';
 
 /* ---------- regras da conversa ---------- */
+/* Divulgar: guarda a promoção (e a foto), manda o link da arte e a legenda pronta */
+async function criarPromo(env, tel, textoPromo, arq) {
+  if (!textoPromo) return texto(env, tel, COMO_PROMO);
+  const p = lerPromo(textoPromo);
+  if (!p.produto) return texto(env, tel, 'Qual é o produto da promoção? Me mande assim: "promoção: bolo de pote 3 por 20 até sábado".');
+  const pid = Date.now().toString(36);
+  let foto = '';
+  if (arq && arq.bytes) {
+    try { foto = await guardarArquivo(env, tel + '/promo/' + pid + '.' + extensao(arq.mime), arq.bytes, arq.mime || 'image/jpeg'); }
+    catch (e) { await registrar(env, 'promo', 'foto não guardou: ' + String(e && e.message || e).slice(0, 120)); }
+  }
+  const perfil = await lerPerfil(env, tel);
+  const leg = legendas(p, perfil, tel, Date.now() >> 10);
+  await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: [{ id: 'promo:' + tel + ':' + pid, telefone: JSON.stringify({ p: p, leg: leg, foto: foto, quando: new Date().toISOString() }), criado_em: '2099-01-01T00:00:00Z' }] });
+  await registrar(env, 'promo', p.produto + (foto ? ' (com foto)' : ''));
+  const t = await linkPessoal(env, tel, 'promo', 30);
+  const oferta = textoOferta(p);
+  const corpo = '✅ Sua promoção está pronta!\n\n*' + p.produto.charAt(0).toUpperCase() + p.produto.slice(1) + '*' + (oferta ? ' — ' + oferta : '') + (p.validade ? ', ' + p.validade : '') +
+    '\n\nNa arte você escolhe a cor e o formato (feed ou Status) e compartilha direto no Instagram, no Facebook ou no Status do WhatsApp.' +
+    '\n\n⏰ Bons horários para postar: entre 11h e 13h ou entre 18h e 20h, quando mais gente está no celular. Na arte tem um botão para o celular te lembrar.' +
+    (foto ? '' : '\n\n📸 Com foto fica melhor: mande a foto do produto com a frase da promoção na legenda.') +
+    (oferta ? '' : '\n\n💰 Faltou o preço. Se quiser, mande de novo com ele: "promoção ' + p.produto + ' por 20 até sábado".') +
+    '\n\nA legenda vem na próxima mensagem: é só copiar.';
+  await wa(env, tel, { type: 'interactive', interactive: { type: 'cta_url', body: { text: corpo.slice(0, 1024) },
+    action: { name: 'cta_url', parameters: { display_text: '🎨 Abrir minha arte', url: SITE + '/divulgar/#t=' + t + '&p=' + pid } } } });
+  return texto(env, tel, leg.feed);
+}
+
 /* valores da declaração anual (DASN-SIMEI) com as vendas anotadas */
 async function vendasDe(env, tel) {
   return (await sb(env, 'wa_lancamentos?telefone=eq.' + encodeURIComponent(tel) + '&tipo=eq.venda&select=id,tipo,valor,nome,descricao,data,forma,criado_em&limit=10000')) || [];
@@ -723,8 +756,15 @@ export async function tratar(env, m, contato, agora) {
         return texto(env, tel, 'Recebi o arquivo, mas não achei os movimentos de um extrato (data e valor). ' + COMO_EXTRATO);
       return texto(env, tel, 'Esse tipo de arquivo eu ainda não leio. Manda foto ou PDF do boleto, o extrato do banco (OFX, Excel ou PDF), o relatório de vendas da maquininha ou do iFood (Excel ou CSV), o XML de uma nota fiscal, ou um áudio.');
     }
-    if (!env.AI) return texto(env, tel, 'Ainda não consigo ler arquivos por aqui. Me manda num áudio o valor e o vencimento.');
     const legendaFoto = String(midia.caption || '');
+    // foto com legenda "promoção ..." → arte da promoção com a foto
+    const pFoto = /image/i.test(mime) ? pedidoPromo(legendaFoto) : null;
+    if (pFoto) {
+      let arqP = null;
+      try { arqP = await baixarMidia(env, midia.id); } catch (e) { await registrar(env, 'promo', 'foto não baixou: ' + String(e && e.message || e).slice(0, 120)); }
+      return criarPromo(env, tel, pFoto.texto, arqP && Object.assign(arqP, { mime: mime || arqP.mime }));
+    }
+    if (!env.AI) return texto(env, tel, 'Ainda não consigo ler arquivos por aqui. Me manda num áudio o valor e o vencimento.');
     if (/image/i.test(mime) && /(tabela|pre[cç]os?|servi[cç]os|card[aá]pio|\bmenu\b)/i.test(legendaFoto)) {
       try { return tabelaDePrecos(env, tel, await baixarMidia(env, midia.id), legendaFoto); }
       catch (e) { await registrar(env, 'tabela', 'falhou: ' + String(e && e.message || e)); return texto(env, tel, 'Não consegui abrir essa foto. Tenta mandar de novo.'); }

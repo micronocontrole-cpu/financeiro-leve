@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minha promoção — Micro no Controle</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0E3B3C">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fontes.css">
+<style>
+:root{--deep:#0E3B3C;--mint:#22C3A6;--mint-ink:#0A6B5E;--mint-soft:#DDF5EF;--sol:#FFCF3A;--tomate:#E5482F;
+--bg:#F2F7F6;--paper:#fff;--ink:#152224;--muted:#4D6063;--line:#D3DFDD;--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;min-height:100vh}
+.bar{background:var(--deep);color:#fff;padding:14px 16px 18px}
+.bar .marca{font-family:var(--display);font-weight:800;font-size:15px;opacity:.75}
+.bar h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1.1;letter-spacing:-.02em;margin-top:4px}
+main{max-width:560px;margin:0 auto;padding:14px 14px 48px}
+.palco{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;justify-content:center}
+canvas{width:100%;height:auto;border-radius:10px;display:block;max-height:68vh;object-fit:contain}
+.grupo{margin-top:14px}
+.grupo>b{display:block;font-size:14px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 14px;font:600 15px var(--body);color:var(--ink);cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+.chips button[aria-pressed=true]{border-color:var(--deep);background:var(--mint-soft)}
+.chips i{width:18px;height:18px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15)}
+.acoes{display:grid;gap:10px;margin-top:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;border:0;font:700 17px var(--body);cursor:pointer;text-decoration:none}
+.btn.p{background:var(--deep);color:#fff}
+.btn.s{background:var(--paper);color:var(--ink);border:2px solid var(--line)}
+.btn:focus-visible,.chips button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.texto{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;white-space:pre-wrap;font-size:15px;margin-top:8px}
+.linha{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px}
+.linha input{width:22px;height:22px}
+.aviso{background:#FFF4CC;border-radius:14px;padding:14px;margin-top:14px}
+.ok{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.ok.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.ok{transition:none}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="marca">Micro no Controle</div><h1>Sua promoção</h1></header>
+<main>
+  <div id="erro" class="aviso" hidden></div>
+  <div id="tudo" hidden>
+    <div class="palco"><canvas id="arte" width="1080" height="1350" role="img" aria-label="Arte da promoção"></canvas></div>
+
+    <div class="grupo"><b>Formato</b>
+      <div class="chips" id="formatos">
+        <button data-f="feed" aria-pressed="true">Feed (Instagram e Facebook)</button>
+        <button data-f="status" aria-pressed="false">Status e Stories</button>
+      </div>
+    </div>
+    <div class="grupo"><b>Cor</b>
+      <div class="chips" id="cores">
+        <button data-c="tomate" aria-pressed="true"><i style="background:#E5482F"></i>Vermelho</button>
+        <button data-c="deep" aria-pressed="false"><i style="background:#0E3B3C"></i>Verde</button>
+        <button data-c="sol" aria-pressed="false"><i style="background:#FFCF3A"></i>Amarelo</button>
+      </div>
+    </div>
+    <label class="linha"><input type="checkbox" id="credito" checked> Mostrar "feito no Micro no Controle" na arte</label>
+
+    <div class="acoes">
+      <button class="btn p" id="compartilhar">Compartilhar a arte</button>
+      <button class="btn s" id="baixar">Baixar a arte</button>
+    </div>
+
+    <div class="grupo"><b>Legenda do feed</b>
+      <div class="texto" id="legenda"></div>
+      <div class="acoes"><button class="btn s" data-copiar="legenda">Copiar legenda</button></div>
+    </div>
+    <div class="grupo"><b>Texto para o Status</b>
+      <div class="texto" id="status"></div>
+      <div class="acoes"><button class="btn s" data-copiar="status">Copiar texto do Status</button></div>
+    </div>
+    <div class="grupo"><b>Me lembrar de postar</b>
+      <div class="chips" id="lembrar">
+        <button data-h="12">Às 12h</button><button data-h="18">Às 18h</button><button data-h="20">Às 20h</button>
+      </div>
+      <p style="font-size:14px;color:var(--muted);margin-top:6px">O celular abre o calendário com o lembrete. Se o horário já passou, fica para amanhã.</p>
+    </div>
+  </div>
+</main>
+<div class="ok" id="ok" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  var h = new URLSearchParams(location.hash.slice(1));
+  var T = h.get('t') || '', P = h.get('p') || '';
+  var api = '/api/promo?t=' + encodeURIComponent(T) + '&p=' + encodeURIComponent(P);
+  var cv = document.getElementById('arte'), cx = cv.getContext('2d');
+  var D = null, foto = null, formato = 'feed', cor = 'tomate';
+  var TEMAS = {
+    tomate: { fundo: '#E5482F', tinta: '#FFFFFF', etiqueta: '#FFCF3A', etiquetaTinta: '#152224', selo: '#152224', seloTinta: '#FFFFFF' },
+    deep: { fundo: '#0E3B3C', tinta: '#FFFFFF', etiqueta: '#FFCF3A', etiquetaTinta: '#152224', selo: '#22C3A6', seloTinta: '#0E3B3C' },
+    sol: { fundo: '#FFCF3A', tinta: '#152224', etiqueta: '#E5482F', etiquetaTinta: '#FFFFFF', selo: '#152224', seloTinta: '#FFCF3A' }
+  };
+  var DISP = "'Bricolage Grotesque', system-ui, sans-serif", CORPO = "'Figtree', system-ui, sans-serif";
+
+  function aviso(t) { var e = document.getElementById('erro'); e.textContent = t; e.hidden = false; }
+  function ok(t) { var e = document.getElementById('ok'); e.textContent = t; e.classList.add('on'); setTimeout(function () { e.classList.remove('on'); }, 1800); }
+  function cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function quebrar(txt, larg, fonte, maxLinhas) {
+    cx.font = fonte;
+    var pal = String(txt).split(/\s+/), linhas = [], atual = '';
+    pal.forEach(function (p) { var t = atual ? atual + ' ' + p : p; if (cx.measureText(t).width <= larg || !atual) atual = t; else { linhas.push(atual); atual = p; } });
+    if (atual) linhas.push(atual);
+    return linhas.length <= maxLinhas ? linhas : null;
+  }
+  /* maior tamanho que cabe em até n linhas */
+  function caber(txt, larg, peso, familia, max, min, n) {
+    for (var s = max; s >= min; s -= 4) { var f = peso + ' ' + s + 'px ' + familia, l = quebrar(txt, larg, f, n); if (l && l.every(function (x) { cx.font = f; return cx.measureText(x).width <= larg; })) return { fonte: f, tam: s, linhas: l }; }
+    var f2 = peso + ' ' + min + 'px ' + familia; return { fonte: f2, tam: min, linhas: (quebrar(txt, larg, f2, 99) || [txt]).slice(0, n) };
+  }
+  function ret(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+  function capa(img, x, y, w, h) {
+    var s = Math.max(w / img.width, h / img.height), iw = img.width * s, ih = img.height * s;
+    cx.save(); cx.beginPath(); cx.rect(x, y, w, h); cx.clip(); cx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); cx.restore();
+  }
+
+  function desenhar() {
+    var W = 1080, H = formato === 'feed' ? 1350 : 1920, t = TEMAS[cor], M = 72;
+    cv.width = W; cv.height = H;
+    cx.fillStyle = t.fundo; cx.fillRect(0, 0, W, H);
+    var topo = formato === 'status' ? 150 : 0;           // área segura do Status
+    var base = H - (formato === 'status' ? 230 : 70);   // linha do WhatsApp
+    var rodape = base - (D.negocio ? 64 + 46 : 42) - 48; // onde o texto tem que acabar
+    // mede o bloco de texto (produto, preço, validade) para um tamanho de letra
+    function medir(maxP) {
+      var pr = caber(cap(D.produto), W - 2 * M, '800', DISP, maxP, 56, foto ? 2 : 3);
+      var of = D.oferta ? caber(D.oferta, W - 2 * M - 80, '800', DISP, Math.min(104, maxP), 52, 1) : null;
+      var h = pr.linhas.length * pr.tam * 1.02 + 34 + (of ? of.tam + 64 + 40 : 0) + (D.validade ? 80 : 0);
+      return { pr: pr, of: of, h: h };
+    }
+    var m = medir(foto ? 120 : 150), y;
+    if (foto) {
+      var fh = Math.min(Math.round(H * (formato === 'feed' ? 0.56 : 0.52)), rodape - m.h - 56);
+      if (fh < H * 0.36) { m = medir(92); fh = Math.max(Math.round(H * 0.32), Math.min(Math.round(H * 0.56), rodape - m.h - 56)); }
+      capa(foto, 0, 0, W, fh);
+      y = fh + 56;
+    } else {
+      cx.fillStyle = t.etiqueta; cx.globalAlpha = 0.16; cx.beginPath(); cx.arc(W - 120, topo + 260, 420, 0, Math.PI * 2); cx.fill(); cx.globalAlpha = 1;
+      y = topo + 120;
+    }
+    // selo PROMOÇÃO
+    var selo = 'PROMOÇÃO' + (D.tema ? ' DE ' + D.tema.toUpperCase() : '');
+    cx.font = '800 40px ' + DISP; var sw = cx.measureText(selo).width + 56;
+    var sy = foto ? topo + 48 : y; ret(M, sy, sw, 76, 38); cx.fillStyle = t.selo; cx.fill();
+    cx.fillStyle = t.seloTinta; cx.textBaseline = 'middle'; cx.fillText(selo, M + 28, sy + 40);
+    if (!foto) { y = sy + 76 + 60; var sobra = rodape - y - m.h; if (sobra > 0) y += Math.min(sobra * 0.45, 260); }
+    // produto
+    var pr = m.pr;
+    cx.fillStyle = t.tinta; cx.textBaseline = 'alphabetic';
+    pr.linhas.forEach(function (l, i) { cx.font = pr.fonte; cx.fillText(l, M, y + pr.tam * 0.85 + i * pr.tam * 1.02); });
+    y += pr.linhas.length * pr.tam * 1.02 + 34;
+    // etiqueta do preço, levemente inclinada
+    if (m.of) {
+      var of = m.of;
+      cx.font = of.fonte; var ow = Math.min(W - 2 * M, cx.measureText(of.linhas[0]).width + 80), oh = of.tam + 64;
+      cx.save(); cx.translate(M + ow / 2, y + oh / 2); cx.rotate(-0.035);
+      ret(-ow / 2, -oh / 2, ow, oh, 22); cx.fillStyle = t.etiqueta; cx.fill();
+      cx.fillStyle = t.etiquetaTinta; cx.textBaseline = 'middle'; cx.textAlign = 'center'; cx.font = of.fonte; cx.fillText(of.linhas[0], 0, 4);
+      cx.restore(); cx.textAlign = 'left';
+      y += oh + 40;
+    }
+    // validade
+    if (D.validade) {
+      cx.font = '700 52px ' + CORPO; cx.fillStyle = t.tinta; cx.textBaseline = 'alphabetic';
+      var v = cap(D.validade); if (!/^(só|até|enquanto|neste|nesse|este|esse|no )/i.test(D.validade)) v = 'Válido ' + D.validade;
+      cx.fillText(v + (/[.!]$/.test(v) ? '' : '!'), M, y + 44); y += 80;
+    }
+    // rodapé: negócio e WhatsApp
+    cx.textBaseline = 'alphabetic'; cx.fillStyle = t.tinta;
+    if (D.negocio) { cx.font = '800 46px ' + DISP; cx.fillText(D.negocio.slice(0, 32), M, base - 64); }
+    cx.font = '600 42px ' + CORPO; cx.fillText('Peça no WhatsApp ' + D.whats, M, base);
+    if (document.getElementById('credito').checked) {
+      cx.font = '500 26px ' + CORPO; cx.globalAlpha = 0.7; cx.textAlign = 'right';
+      cx.fillText('feito no Micro no Controle', W - 36, H - 28 - (formato === 'status' ? 120 : 0)); cx.globalAlpha = 1; cx.textAlign = 'left';
+    }
+  }
+
+  function arquivo(cb) { cv.toBlob(function (b) { cb(new File([b], 'promocao-' + (D.produto || 'arte').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').slice(0, 30) + '.png', { type: 'image/png' })); }, 'image/png'); }
+  function baixar() { arquivo(function (f) { var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); ok('Arte salva no celular'); }); }
+
+  document.getElementById('compartilhar').onclick = function () {
+    arquivo(function (f) {
+      if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: formato === 'status' ? D.status : D.legenda }).catch(function () {});
+      else baixar();
+    });
+  };
+  document.getElementById('baixar').onclick = baixar;
+  document.querySelectorAll('[data-copiar]').forEach(function (b) {
+    b.onclick = function () { var t = D[b.dataset.copiar]; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { ok('Copiado'); }, function () { ok('Toque e segure o texto para copiar'); }); };
+  });
+  function escolher(id, attr, fn) {
+    document.querySelectorAll('#' + id + ' button').forEach(function (b) {
+      b.onclick = function () { document.querySelectorAll('#' + id + ' button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); fn(b.dataset[attr]); desenhar(); };
+    });
+  }
+  escolher('formatos', 'f', function (v) { formato = v; });
+  escolher('cores', 'c', function (v) { cor = v; });
+  document.getElementById('credito').onchange = desenhar;
+  document.querySelectorAll('#lembrar button').forEach(function (b) { b.onclick = function () { location.href = api + '&ics=' + b.dataset.h; }; });
+
+  if (!T || !P) { aviso('Link incompleto. Abra a arte pelo botão que o assistente mandou no WhatsApp.'); return; }
+  fetch(api).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+    if (!res.ok) { aviso(res.j.erro || 'Não consegui abrir a promoção.'); return; }
+    D = res.j;
+    document.getElementById('legenda').textContent = D.legenda;
+    document.getElementById('status').textContent = D.status;
+    document.getElementById('tudo').hidden = false;
+    var fontes = document.fonts ? Promise.all([document.fonts.load('800 60px "Bricolage Grotesque"'), document.fonts.load('700 40px "Figtree"'), document.fonts.load('600 40px "Figtree"')]).catch(function () {}) : Promise.resolve();
+    var img = new Promise(function (ok1) {
+      if (!D.foto) return ok1(null);
+      var i = new Image(); i.onload = function () { ok1(i); }; i.onerror = function () { ok1(null); }; i.src = api + '&foto=1';
+    });
+    Promise.all([fontes, img]).then(function (r) { foto = r[1]; desenhar(); });
+  }).catch(function () { aviso('Sem conexão. Tente de novo em instantes.'); });
+})();
+</script>
+</body>
+</html>
