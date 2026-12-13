@@ -145,7 +145,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebPage","name":"Para contadores: clientes MEI com o mês organizado","url":"https://micronocontrole.com/contadores/","inLanguage":"pt-BR","isPartOf":{"@type":"WebSite","name":"Micro no Controle","url":"https://micronocontrole.com/"}},
 {"@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"O que o contador recebe do cliente?","acceptedAnswer":{"@type":"Answer","text":"No fim do mês o cliente pede \"pacote do contador\" ao assistente no WhatsApp e encaminha a planilha: uma aba com o resumo do mês e outra com todos os lançamentos (data, tipo, descrição, cliente ou fornecedor, forma de pagamento, categoria, situação, entrada e saída)."}},
+{"@type":"Question","name":"O que o contador recebe do cliente?","acceptedAnswer":{"@type":"Answer","text":"No fim do mês o cliente pede \"pacote do contador\" ao assistente no WhatsApp e encaminha a planilha: uma aba com o resumo do mês e outra com todos os lançamentos (data, tipo, descrição, cliente ou fornecedor, forma de pagamento, categoria, situação, entrada e saída), além de uma aba de lançamentos contábeis com data, conta débito, conta crédito, valor e histórico, pronta para importar no sistema contábil."}},
 {"@type":"Question","name":"O Micro no Controle emite nota fiscal ou faz a declaração do MEI?","acceptedAnswer":{"@type":"Answer","text":"Não. Ele organiza o caixa, as contas, o fiado e os comprovantes. Nota fiscal, DASN-SIMEI e orientação contábil continuam com o contador."}},
 {"@type":"Question","name":"Quanto o contador ganha indicando?","acceptedAnswer":{"@type":"Answer","text":"20% de cada mensalidade paga pelo cliente indicado, todo mês, pelo programa de afiliados da Hotmart. No plano mensal de R$ 29,99, depois da taxa da Hotmart, são cerca de R$ 4,91 por cliente por mês."}},
 {"@type":"Question","name":"O cliente precisa instalar um aplicativo?","acceptedAnswer":{"@type":"Answer","text":"Não. Tudo funciona no WhatsApp, com um painel na web para ver o resumo e baixar as planilhas. O teste é de 7 dias grátis, sem cartão."}}
@@ -195,8 +195,8 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
           <tr class="tot"><td>Sobrou no mês</td><td class="v">2.364,60</td></tr>
         </tbody>
       </table>
-      <div class="abas" aria-hidden="true"><span class="on">Resumo do mês</span><span>Lançamentos</span></div>
-      <figcaption class="rod">Na aba Lançamentos vem cada venda, gasto e conta, com data, forma de pagamento, categoria e situação. Dados de exemplo.</figcaption>
+      <div class="abas" aria-hidden="true"><span class="on">Resumo do mês</span><span>Lançamentos</span><span>Lançamentos contábeis</span></div>
+      <figcaption class="rod">Na aba Lançamentos vem cada venda, gasto e conta, com data, forma de pagamento, categoria e situação. A aba Lançamentos contábeis já vem com débito, crédito e histórico para importar no seu sistema. Dados de exemplo.</figcaption>
     </figure>
   </div>
 </section>
@@ -207,7 +207,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
     <p class="sub">Menos mensagem pedindo extrato, menos papel solto no fim do mês. O cliente anota no dia, do jeito que fala.</p>
     <div class="ganhos">
       <article class="ganho"><h3>Movimento anotado no dia</h3><p>Venda, gasto, conta e retirada pra casa entram por áudio ou texto. O assistente separa o que é do negócio e o que foi pra casa.</p><span class="frase">"vendi 80 no pix, paguei 30 de gás"</span></article>
-      <article class="ganho"><h3>Pacote do mês em planilha</h3><p>O cliente pede e encaminha: resumo do mês e todos os lançamentos, com a situação de cada conta. Abre no Excel e no Google Planilhas.</p><span class="frase">"pacote do contador"</span></article>
+      <article class="ganho"><h3>Pacote do mês em planilha</h3><p>O cliente pede e encaminha: resumo do mês, todos os lançamentos e uma aba com débito, crédito, valor e histórico para importar no Domínio, Alterdata e outros. Você faz o de-para das contas uma vez.</p><span class="frase">"pacote do contador"</span></article>
       <article class="ganho"><h3>Comprovantes guardados</h3><p>Fotos e PDFs de boletos, comprovantes e o XML das notas (NF-e ou NFS-e) ficam guardados, e o cliente reenvia quando você pedir.</p><span class="frase">"me manda o boleto da luz"</span></article>
     </div>
   </div>
@@ -252,8 +252,8 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
   <div class="wrap">
     <h2 id="t-lim">O que ele faz e o que continua com você</h2>
     <div class="limites">
-      <div class="faz"><h3>O assistente faz</h3><ul><li>Anota vendas, gastos, fiado e retiradas</li><li>Lê boletos e avisa o que vence na semana</li><li>Guarda comprovantes e XML de notas</li><li>Monta o pacote do mês em planilha</li><li>Confere o relatório da maquininha e o extrato do banco</li></ul></div>
-      <div class="nao"><h3>Continua com o contador</h3><ul><li>Emissão de nota fiscal</li><li>Declaração anual do MEI (DASN-SIMEI)</li><li>Enquadramento, desenquadramento e mudança para ME</li><li>Orientação contábil e tributária</li></ul></div>
+      <div class="faz"><h3>O assistente faz</h3><ul><li>Anota vendas, gastos, fiado e retiradas</li><li>Lê boletos e avisa o que vence na semana</li><li>Guarda comprovantes e XML de notas</li><li>Monta o pacote do mês em planilha, com os lançamentos prontos para importar</li><li>Separa o faturamento do ano em comércio e serviços para a declaração anual (DASN-SIMEI)</li><li>Confere o relatório da maquininha e o extrato do banco</li></ul></div>
+      <div class="nao"><h3>Continua com o contador</h3><ul><li>Emissão de nota fiscal</li><li>Conferir e transmitir a declaração anual (DASN-SIMEI)</li><li>Enquadramento, desenquadramento e mudança para ME</li><li>Orientação contábil e tributária</li></ul></div>
     </div>
   </div>
 </section>
@@ -262,7 +262,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
   <div class="wrap">
     <h2 id="t-perg">Perguntas de contadores</h2>
     <div class="perguntas">
-      <details><summary>O que exatamente o cliente me manda?</summary><p>Uma planilha .xlsx com duas abas: o resumo do mês (vendas recebidas, fiado recebido, gastos por categoria, retirada pra casa e quanto sobrou) e os lançamentos, um por linha, com data, tipo, descrição, cliente ou fornecedor, forma de pagamento, categoria, situação, entrada e saída. Se o cliente mandou o extrato do banco, vêm também as abas da conferência.</p></details>
+      <details><summary>O que exatamente o cliente me manda?</summary><p>Uma planilha .xlsx com duas abas: o resumo do mês (vendas recebidas, fiado recebido, gastos por categoria, retirada pra casa e quanto sobrou) e os lançamentos, um por linha, com data, tipo, descrição, cliente ou fornecedor, forma de pagamento, categoria, situação, entrada e saída. Se o cliente mandou o extrato do banco, vêm também as abas da conferência. E sempre vem a aba "Lançamentos contábeis", uma linha por lançamento com data, conta débito, conta crédito, valor e histórico, mais a aba "De-para" para você ligar cada conta ao seu plano de contas uma vez e importar em lote.</p></details>
       <details><summary>Eu preciso ser cliente para indicar?</summary><p>Não. Basta se afiliar na Hotmart. Se quiser ver como funciona antes, teste 7 dias grátis pelo WhatsApp como se fosse um cliente.</p></details>
       <details><summary>Quanto custa para o cliente?</summary><p>R$ 29,99 por mês ou R$ 299,90 por ano, pago pela Hotmart (cartão, Pix ou boleto). Os 7 primeiros dias são grátis e não pedem cartão.</p></details>
       <details><summary>Quem vê os dados do cliente?</summary><p>Os dados ficam na conta do próprio cliente. O contador recebe só o que o cliente encaminhar. Os detalhes estão na <a href="/privacidade/">política de privacidade</a>.</p></details>

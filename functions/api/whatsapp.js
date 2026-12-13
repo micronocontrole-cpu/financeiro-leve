@@ -20,6 +20,7 @@ import { pareceNota, lerNota, lancamentoDaNota, limiteMEI, NOME_MODELO } from '.
 import { consultarCnpj, textoCnpj, limparCnpj, cnpjValido, formatarCnpj } from '../../lib/cnpj.js';
 import { resumoCliques } from '../../lib/cliques.js';
 import { textoFunil } from '../../lib/funil.js';
+import { resumoDasn, textoDasn, pedidoDasn, tipoDito, anoDaDeclaracao, faseAvisoDasn, textoAvisoDasn } from '../../lib/dasn.js';
 import { passoDesafio, ehDesafio, ehRecomecar } from '../../lib/desafio.js';
 import { linhasDoArquivo, identificar, conferirMaquininha, conferirRepasses, conferirIFood, conferirIFoodConciliacao, conferirIFoodPedidos } from '../../lib/relatorios.js';
 import { contaVencida, interpretar, resumoPendente, faltaAlgo, MENU, ehMenu, comando, textoFiado, textoResumo, devedores, brl } from '../../lib/robo.js';
@@ -206,6 +207,14 @@ export async function botaoPainel(env, para, corpo) {
 function semAcento(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
 async function comandoConfig(env, tel, cli, fala) {
   const t = semAcento(fala).replace(/[?!.]+$/, '');
+  // declaração anual do MEI (DASN-SIMEI): "declaração", "declaração anual 2026", "dasn"
+  const pDasn = pedidoDasn(fala);
+  if (pDasn) return responderDasn(env, tel, pDasn.ano);
+  const tDito = tipoDito(fala);
+  if (tDito) {
+    await salvarPerfil(env, tel, { tipoDasn: tDito });
+    return texto(env, tel, '✅ Anotado: ' + (tDito === 'comercio' ? 'comércio (vendas de produtos ou comida)' : tDito === 'servico' ? 'prestação de serviços' : 'comércio e serviços. Vendas com palavras como "conserto", "corte" ou "aula" eu separo como serviço') + '.\n\nMande *declaração* para ver os valores da declaração anual do MEI.');
+  }
   if (/^((ativar|criar|quero|fazer|montar|configurar)( a| minha| uma)? agenda( online)?|agenda online|(meu )?link (de|da) agenda(mento)?|minha agenda online)$/.test(t)) return ativarAgenda(env, ctxRobo, tel, cli);
   if (/^(?:meu |o |link (?:do|de) )?(?:cardapio|catalogo)(?: digital| online)?$|^(?:ativar|criar|montar|fazer|quero) (?:o |meu |um )?(?:cardapio|catalogo)(?: digital| online)?$/.test(t)) return mostrarCardapio(env, ctxRobo, tel);
   if (/^(?:cardapio|catalogo|produtos)\s*[:\n-]/.test(t)) return salvarCardapio(env, ctxRobo, tel, cli, lerProdutos(fala));
@@ -237,7 +246,7 @@ async function comandoConfig(env, tel, cli, fala) {
     return wa(env, tel, { type: 'interactive', interactive: { type: 'cta_url', body: { text: '🧾 *Recibo e orçamento em PDF*\n\nPreencha no celular, com o nome do seu negócio, os itens e o valor (o recibo já sai com o valor por extenso). Toque em Enviar e mande o PDF direto no WhatsApp do seu cliente.\n\nÉ grátis e o que você digita fica no seu celular.' },
       action: { name: 'cta_url', parameters: { display_text: 'Fazer recibo', url: SITE + '/ferramentas/recibo/' } } } });
   if (/^(minhas |as |ver |quero (as )?)?(planilhas|modelos( de planilhas?)?|planilhas prontas)$/.test(t))
-    return botaoPainel(env, tel, '📊 Suas planilhas ficam no painel, na parte *Planilhas*:\n• já preenchidas com o que você anotou aqui: contas por semana, quem me deve, seu ano mês a mês e o pacote do mês para o contador;\n• e 7 modelos prontos (Gestão do Mês, Preço e Margem, Estoque, MEI em Dia, Fechamento de Caixa e mais).\n\nPor aqui também mando: *planilha de contas*, *planilha do fiado* ou *planilha do ano*.');
+    return botaoPainel(env, tel, '📊 Suas planilhas ficam no painel, na parte *Planilhas*:\n• já preenchidas com o que você anotou aqui: contas por semana, quem me deve, seu ano mês a mês (com a declaração anual do MEI) e o pacote do mês para o contador (já com os lançamentos para o sistema contábil);\n• e 7 modelos prontos (Gestão do Mês, Preço e Margem, Estoque, MEI em Dia, Fechamento de Caixa e mais).\n\nPor aqui também mando: *planilha de contas*, *planilha do fiado* ou *planilha do ano*.');
   if (/^(planilha|tabela|excel) (do |de |dos )?(fiado|fiados|quem me deve|devedores)$/.test(t)) {
     const hj = hojeSP();
     return (await enviarPlanilha(env, tel, 'fiado', '', 'fiado-' + hj + '.xlsx', '📎 Quem me deve: quanto cada cliente comprou fiado, já pagou e ainda deve, com os movimentos.')) || texto(env, tel, 'Não consegui gerar agora.');
@@ -250,7 +259,7 @@ async function comandoConfig(env, tel, cli, fala) {
   if (/^((a |minha |o |meu )?(planilha|pacote|relatorio)( (do|de|pro|para o|pra o))? (mes|mes passado|contador)( (do|de) mes( passado)?)?|(manda|mande|mandar|envia|envie|enviar|gera|gerar)( o| a)? (pacote|planilha)( (do|de|pro|para o|pra o))? (contador|mes)( (do|de) mes( passado)?)?( passado)?)$/.test(t)) {
     const hj = hojeSP(); let mes = hj.slice(0, 7);
     if (/passado/.test(t)) { const d = new Date(hj + 'T12:00:00Z'); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1); mes = d.toISOString().slice(0, 7); }
-    return (await enviarPlanilha(env, tel, 'pacote', '&mes=' + mes, 'pacote-contador-' + mes + '.xlsx', '📎 Pacote de ' + mes.slice(5) + '/' + mes.slice(0, 4) + ' para o contador: o resumo do mês e todos os lançamentos (vendas, gastos, contas e pra casa) numa planilha. É só encaminhar para ele.')) || texto(env, tel, 'Não consegui gerar agora.');
+    return (await enviarPlanilha(env, tel, 'pacote', '&mes=' + mes, 'pacote-contador-' + mes + '.xlsx', '📎 Pacote de ' + mes.slice(5) + '/' + mes.slice(0, 4) + ' para o contador: o resumo do mês, todos os lançamentos (vendas, gastos, contas e pra casa) e uma aba pronta para importar no sistema contábil. É só encaminhar para ele.')) || texto(env, tel, 'Não consegui gerar agora.');
   }
   if (/^(minhas |as )?(conciliac(ao|oes)|conferencias?( do banco)?|extratos conferidos)( d[oae]s?\b.*| \d{1,2}\/\d{2,4})?$/.test(t)) return conferencias(env, tel, fala);
   if (/\b(troquei|mudei|perdi|roubaram|clonaram|bloquearam)\b.{0,25}\b(numero|chip|celular|whatsapp|telefone|linha)\b|\bnumero antigo\b|^(trocar|mudar) (de |o |meu )?(numero|whatsapp|chip)/.test(t) && !/\d+ ?(reais|conto|pila)|r\$/.test(t))
@@ -476,6 +485,8 @@ export async function agenteDoDia(env, tel, extra) {
     if (!Array.isArray(novo) || !novo.length) return false;
     const fimTeste = await avisoFimDoTeste(env, tel).catch(function () { return ''; });
     if (fimTeste) await texto(env, tel, fimTeste);
+    const dasn = await avisoDasn(env, tel, dia).catch(function () { return ''; });
+    if (dasn) await texto(env, tel, dasn);
     const [lanc, av] = await Promise.all([lancamentosDe(env, tel), sb(env, 'wa_mensagens?id=like.' + encodeURIComponent('avisado:' + tel + ':') + '*&select=id').catch(function () { return []; })]);
     const ja = {}; (av || []).forEach(function (r) { ja[r.id.split(':').slice(2).join(':')] = 1; });
     const r = resumoDoDia(lanc, dia, ja);
@@ -536,6 +547,31 @@ export const GUIA_SCANNER = '📄 Para o papel sair nítido, manda pelo scanner 
   'Ou me manda um áudio com o valor e o vencimento, que eu anoto.';
 
 /* ---------- regras da conversa ---------- */
+/* valores da declaração anual (DASN-SIMEI) com as vendas anotadas */
+async function vendasDe(env, tel) {
+  return (await sb(env, 'wa_lancamentos?telefone=eq.' + encodeURIComponent(tel) + '&tipo=eq.venda&select=id,tipo,valor,nome,descricao,data,forma,criado_em&limit=10000')) || [];
+}
+async function responderDasn(env, tel, ano) {
+  const hoje = hojeSP(), a = ano || anoDaDeclaracao(hoje);
+  const [vendas, perfil] = await Promise.all([vendasDe(env, tel), lerPerfil(env, tel)]);
+  await registrar(env, 'dasn', String(a));
+  return texto(env, tel, textoDasn(resumoDasn(vendas, a, perfil), hoje));
+}
+/* de 15/01 a 31/05 (duas vezes: no início e na reta final), para quem vendeu no ano da declaração e não saiu do MEI */
+export async function avisoDasn(env, tel, hoje) {
+  const fase = faseAvisoDasn(hoje);
+  if (!fase) return '';
+  const perfil = await lerPerfil(env, tel);
+  if (perfil.mei === false) return '';
+  const ano = +hoje.slice(0, 4) - 1;
+  const r = resumoDasn(await vendasDe(env, tel), ano, perfil);
+  if (!r.n) return '';
+  const novo = await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
+    body: [{ id: 'dasnaviso:' + tel + ':' + ano + ':' + fase, telefone: tel, criado_em: '2099-01-01T00:00:00Z' }] });
+  if (!Array.isArray(novo) || !novo.length) return '';
+  return textoAvisoDasn(r, fase);
+}
+
 async function lancamentosDe(env, tel) {
   return sb(env, 'wa_lancamentos?telefone=eq.' + encodeURIComponent(tel) + '&order=criado_em.desc&limit=1000');
 }

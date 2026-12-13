@@ -52,7 +52,7 @@ export async function onRequestGet({ request, env }) {
     else {
       const ano = String(u.searchParams.get('ano') || hoje.slice(0, 4)).replace(/\D/g, '').slice(0, 4);
       if (!/^20\d\d$/.test(ano)) return erro('Ano inválido.', 400);
-      bytes = planilhaAno(lanc, ano, negocio); nome = 'ano-' + ano + '.xlsx';
+      bytes = planilhaAno(lanc, ano, negocio, dono.perfil, hoje); nome = 'ano-' + ano + '.xlsx';
     }
   } else if (tipo === 'pacote' || tipo === 'comprovantes') {
     const mes = String(u.searchParams.get('mes') || '').replace(/[^\d-]/g, '');
@@ -63,7 +63,7 @@ export async function onRequestGet({ request, env }) {
     ]);
     if (tipo === 'pacote') {
       const confs = conferenciasDoMes(await conferenciasDe(env, tel).catch(function () { return []; }), mes);
-      bytes = planilhaPacote(lanc || [], mes, negocio, arqs, confs); nome = 'pacote-contador-' + mes + '.xlsx';
+      bytes = planilhaPacote(lanc || [], mes, negocio, arqs, confs, dono.perfil); nome = 'pacote-contador-' + mes + '.xlsx';
     } else {
       // comprovantes do mês num .zip (sem compressão: fotos e PDFs já vêm comprimidos)
       const doMes = (lanc || []).filter(function (l) { return arqs[l.id] && dataDe(l).slice(0, 7) === mes; }).sort(function (a, b) { return dataDe(a) < dataDe(b) ? 1 : -1; });
