@@ -32,6 +32,7 @@ export async function onRequestGet({ request, env }) {
     return new Response(icsPostar(d.p.produto, dia, hora, link), { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="postar-promocao.ics"', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
   }
   const perfil = await lerPerfil(env, tel);
-  return json({ produto: d.p.produto, tema: d.p.tema || '', oferta: textoOferta(d.p), validade: d.p.validade || '', legenda: d.leg.feed, status: d.leg.status,
+  return json({ produto: d.p.produto, tema: d.p.tema || '', oferta: textoOferta(d.p), validade: d.p.validade || '', extra: d.p.extra || '', legenda: d.leg.feed, status: d.leg.status,
+    tons: d.leg.tons || { carinho: { feed: d.leg.feed, status: d.leg.status } },
     negocio: perfil.negocio || '', whats: telefoneBonito(tel), foto: !!d.foto });
 }

@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#0E3B3C">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/fontes.css">
+<style>@font-face{font-family:'Caveat';font-style:normal;font-display:swap;font-weight:700;src:url(/assets/fontes/caveat-latin-700-normal.woff2) format('woff2')}</style>
 <style>
 :root{--deep:#0E3B3C;--mint:#22C3A6;--mint-ink:#0A6B5E;--mint-soft:#DDF5EF;--sol:#FFCF3A;--tomate:#E5482F;
 --bg:#F2F7F6;--paper:#fff;--ink:#152224;--muted:#4D6063;--line:#D3DFDD;--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif}
@@ -53,9 +54,11 @@ canvas{width:100%;height:auto;border-radius:10px;display:block;max-height:68vh;o
         <button data-f="status" aria-pressed="false">Status e Stories</button>
       </div>
     </div>
-    <div class="grupo"><b>Cor</b>
+    <div class="grupo"><b>Estilo</b>
       <div class="chips" id="cores">
-        <button data-c="tomate" aria-pressed="true"><i style="background:#E5482F"></i>Vermelho</button>
+        <button data-c="bilhete" aria-pressed="true"><i style="background:#E8D5B0"></i>Bilhete</button>
+        <button data-c="giz" aria-pressed="false"><i style="background:#2E3B36"></i>Quadro de giz</button>
+        <button data-c="tomate" aria-pressed="false"><i style="background:#E5482F"></i>Vermelho</button>
         <button data-c="deep" aria-pressed="false"><i style="background:#0E3B3C"></i>Verde</button>
         <button data-c="sol" aria-pressed="false"><i style="background:#FFCF3A"></i>Amarelo</button>
       </div>
@@ -67,6 +70,13 @@ canvas{width:100%;height:auto;border-radius:10px;display:block;max-height:68vh;o
       <button class="btn s" id="baixar">Baixar a arte</button>
     </div>
 
+    <div class="grupo"><b>Jeito da legenda</b>
+      <div class="chips" id="tons">
+        <button data-t="carinho" aria-pressed="true">Carinhoso</button>
+        <button data-t="direto" aria-pressed="false">Direto</button>
+        <button data-t="divertido" aria-pressed="false">Divertido</button>
+      </div>
+    </div>
     <div class="grupo"><b>Legenda do feed</b>
       <div class="texto" id="legenda"></div>
       <div class="acoes"><button class="btn s" data-copiar="legenda">Copiar legenda</button></div>
@@ -90,13 +100,13 @@ canvas{width:100%;height:auto;border-radius:10px;display:block;max-height:68vh;o
   var T = h.get('t') || '', P = h.get('p') || '';
   var api = '/api/promo?t=' + encodeURIComponent(T) + '&p=' + encodeURIComponent(P);
   var cv = document.getElementById('arte'), cx = cv.getContext('2d');
-  var D = null, foto = null, formato = 'feed', cor = 'tomate';
+  var D = null, foto = null, formato = 'feed', cor = 'bilhete', tom = 'carinho';
   var TEMAS = {
     tomate: { fundo: '#E5482F', tinta: '#FFFFFF', etiqueta: '#FFCF3A', etiquetaTinta: '#152224', selo: '#152224', seloTinta: '#FFFFFF' },
     deep: { fundo: '#0E3B3C', tinta: '#FFFFFF', etiqueta: '#FFCF3A', etiquetaTinta: '#152224', selo: '#22C3A6', seloTinta: '#0E3B3C' },
     sol: { fundo: '#FFCF3A', tinta: '#152224', etiqueta: '#E5482F', etiquetaTinta: '#FFFFFF', selo: '#152224', seloTinta: '#FFCF3A' }
   };
-  var DISP = "'Bricolage Grotesque', system-ui, sans-serif", CORPO = "'Figtree', system-ui, sans-serif";
+  var DISP = "'Bricolage Grotesque', system-ui, sans-serif", CORPO = "'Figtree', system-ui, sans-serif", MAO = "'Caveat', 'Bradley Hand', cursive";
 
   function aviso(t) { var e = document.getElementById('erro'); e.textContent = t; e.hidden = false; }
   function ok(t) { var e = document.getElementById('ok'); e.textContent = t; e.classList.add('on'); setTimeout(function () { e.classList.remove('on'); }, 1800); }
@@ -120,7 +130,9 @@ canvas{width:100%;height:auto;border-radius:10px;display:block;max-height:68vh;o
     cx.save(); cx.beginPath(); cx.rect(x, y, w, h); cx.clip(); cx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); cx.restore();
   }
 
-  function desenhar() {
+  function desenhar() { if (cor === 'bilhete' || cor === 'giz') return desenharMao(); desenharOferta(); }
+
+  function desenharOferta() {
     var W = 1080, H = formato === 'feed' ? 1350 : 1920, t = TEMAS[cor], M = 72;
     cv.width = W; cv.height = H;
     cx.fillStyle = t.fundo; cx.fillRect(0, 0, W, H);
@@ -181,18 +193,114 @@ canvas{width:100%;height:auto;border-radius:10px;display:block;max-height:68vh;o
     }
   }
 
+
+  /* estilos feitos à mão: bilhete (papel kraft) e quadro de giz */
+  function sorte(semente) { var x = semente || 7; return function () { x = (x * 16807) % 2147483647; return (x - 1) / 2147483646; }; }
+  function textura(W, H, cores, n, rnd) {
+    for (var i = 0; i < n; i++) { cx.fillStyle = cores[i % cores.length]; cx.globalAlpha = 0.05 + rnd() * 0.08; var r = 1 + rnd() * 2.6; cx.beginPath(); cx.arc(rnd() * W, rnd() * H, r, 0, 6.3); cx.fill(); }
+    cx.globalAlpha = 1;
+  }
+  function elipseMao(x, y, w, h, corT, rnd) {
+    cx.strokeStyle = corT; cx.lineWidth = 7; cx.lineCap = 'round';
+    for (var v = 0; v < 2; v++) {
+      cx.beginPath();
+      for (var a = 0; a <= 6.6; a += 0.12) {
+        var j = 1 + (rnd() - 0.5) * 0.025, px = x + w / 2 + Math.cos(a - 0.3) * (w / 2 + v * 10) * j, py = y + h / 2 + Math.sin(a - 0.3) * (h / 2 + v * 6) * j;
+        if (a === 0) cx.moveTo(px, py); else cx.lineTo(px, py);
+      }
+      cx.globalAlpha = v ? 0.55 : 1; cx.stroke();
+    }
+    cx.globalAlpha = 1;
+  }
+  function ondinha(x, y, w, corT) {
+    cx.strokeStyle = corT; cx.lineWidth = 6; cx.lineCap = 'round'; cx.beginPath();
+    for (var i = 0; i <= w; i += 8) { var py = y + Math.sin(i / 18) * 6; if (i === 0) cx.moveTo(x + i, py); else cx.lineTo(x + i, py); }
+    cx.stroke();
+  }
+  function fotoPresa(img, cx0, cy0, w, h, ang, papel, fita) {
+    cx.save(); cx.translate(cx0, cy0); cx.rotate(ang);
+    cx.shadowColor = 'rgba(0,0,0,.28)'; cx.shadowBlur = 30; cx.shadowOffsetY = 12;
+    cx.fillStyle = papel; cx.fillRect(-w / 2 - 22, -h / 2 - 22, w + 44, h + 90);
+    cx.shadowColor = 'transparent';
+    capa(img, -w / 2, -h / 2, w, h);
+    cx.fillStyle = fita; cx.globalAlpha = 0.7; cx.save(); cx.rotate(-0.05); cx.fillRect(-90, -h / 2 - 50, 180, 56); cx.restore(); cx.globalAlpha = 1;
+    cx.restore();
+  }
+  function desenharMao() {
+    var W = 1080, H = formato === 'feed' ? 1350 : 1920, M = 84, giz = cor === 'giz';
+    var rnd = sorte(String(D.produto).length * 977 + 13);
+    cv.width = W; cv.height = H;
+    var tinta = giz ? '#F4F1E8' : '#2B2118', destaque = giz ? '#F2D25C' : '#C8362B', fundo = giz ? '#2E3B36' : '#E8D5B0';
+    cx.fillStyle = fundo; cx.fillRect(0, 0, W, H);
+    textura(W, H, giz ? ['#FFFFFF', '#C9D3CC'] : ['#8A6A3F', '#FFF6E0', '#5C4528'], giz ? 2600 : 3200, rnd);
+    if (giz) { cx.strokeStyle = '#8B5E34'; cx.lineWidth = 36; cx.strokeRect(18, 18, W - 36, H - 36); cx.strokeStyle = 'rgba(0,0,0,.25)'; cx.lineWidth = 4; cx.strokeRect(38, 38, W - 76, H - 76); }
+    if (giz) { cx.shadowColor = 'rgba(255,255,255,.35)'; cx.shadowBlur = 3; }
+    var topo = formato === 'status' ? 170 : 70, y = topo;
+    // chamada no alto
+    cx.fillStyle = destaque; cx.font = '700 72px ' + MAO; cx.textBaseline = 'alphabetic';
+    var cham = 'Promoção' + (D.tema ? ' de ' + D.tema : '') + '!';
+    cx.fillText(cham, M, y + 60);
+    ondinha(M, y + 82, Math.min(cx.measureText(cham).width, W - 2 * M), destaque);
+    y += 130;
+    var base = H - (formato === 'status' ? 250 : 90), limite = base - 70 - 70;
+    function medirMao(pmax, omax) {
+      var pr = caber(cap(D.produto), W - 2 * M, '700', MAO, pmax, 64, foto ? 2 : 3);
+      var of = D.oferta ? caber(D.oferta, W - 2 * M - 150, '700', MAO, omax, 64, 1) : null;
+      return { pr: pr, of: of, h: pr.linhas.length * pr.tam * 0.95 + 30 + (of ? of.tam + 70 : 0) + (D.validade ? 110 : 0) };
+    }
+    var m = medirMao(foto ? 130 : 170, 120);
+    if (foto) {
+      var fhMax = Math.round((formato === 'feed' ? 560 : 680) * 0.8), fh = Math.min(fhMax, limite - y - m.h - 150);
+      if (fh < 300) { m = medirMao(100, 96); fh = Math.max(240, Math.min(fhMax, limite - y - m.h - 150)); }
+      var fw = Math.round(fh / 0.8);
+      cx.shadowColor = 'transparent';
+      fotoPresa(foto, W - M - fw / 2 + 10, y + fh / 2 + 20, fw, fh, giz ? 0.03 : -0.045, giz ? '#F4F1E8' : '#FFFFFF', giz ? '#DCCFA8' : '#F2E6C4');
+      if (giz) { cx.shadowColor = 'rgba(255,255,255,.35)'; cx.shadowBlur = 3; }
+      y += fh + 150;
+    } else { y += 40; }
+    // produto em letra de mão
+    cx.fillStyle = tinta;
+    var pr = m.pr;
+    pr.linhas.forEach(function (l, i) { cx.font = pr.fonte; cx.fillText(l, M, y + pr.tam * 0.8 + i * pr.tam * 0.95); });
+    y += pr.linhas.length * pr.tam * 0.95 + 30;
+    // preço circulado
+    if (m.of) {
+      var of = m.of;
+      cx.font = of.fonte; var ow = cx.measureText(of.linhas[0]).width;
+      cx.fillStyle = destaque; cx.fillText(of.linhas[0], M + 50, y + of.tam * 0.8);
+      cx.shadowColor = 'transparent';
+      elipseMao(M - 12, y - 16, ow + 124, of.tam + 38, destaque, rnd);
+      if (giz) { cx.shadowColor = 'rgba(255,255,255,.35)'; cx.shadowBlur = 3; }
+      y += of.tam + 70;
+    }
+    // validade sublinhada
+    cx.fillStyle = tinta;
+    if (D.validade) { cx.font = '700 70px ' + MAO; var v = cap(D.validade) + '!'; cx.fillText(v, M, y + 50); ondinha(M, y + 70, cx.measureText(v).width, tinta); y += 110; }
+    // detalhe do dono, se couber
+    if (D.extra && y + 70 < limite) { var ex = caber(D.extra, W - 2 * M, '700', MAO, 54, 40, 2); cx.globalAlpha = 0.85; ex.linhas.forEach(function (l, i) { cx.font = ex.fonte; cx.fillText(l, M, y + 40 + i * ex.tam); }); cx.globalAlpha = 1; }
+    // rodapé
+    cx.font = '700 60px ' + MAO; cx.fillStyle = tinta;
+    cx.fillText('Me chama no WhatsApp 💬', M, base - 70);
+    cx.font = '700 44px ' + CORPO; cx.fillText(D.whats + (D.negocio ? '  ·  ' + D.negocio.slice(0, 26) : ''), M, base);
+    cx.shadowColor = 'transparent'; cx.shadowBlur = 0;
+    if (document.getElementById('credito').checked) {
+      cx.font = '500 26px ' + CORPO; cx.globalAlpha = 0.6; cx.textAlign = 'right'; cx.fillStyle = tinta;
+      cx.fillText('feito no Micro no Controle', W - 56, H - (giz ? 56 : 34) - (formato === 'status' ? 120 : 0)); cx.globalAlpha = 1; cx.textAlign = 'left';
+    }
+  }
+
   function arquivo(cb) { cv.toBlob(function (b) { cb(new File([b], 'promocao-' + (D.produto || 'arte').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').slice(0, 30) + '.png', { type: 'image/png' })); }, 'image/png'); }
   function baixar() { arquivo(function (f) { var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); ok('Arte salva no celular'); }); }
 
   document.getElementById('compartilhar').onclick = function () {
     arquivo(function (f) {
-      if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: formato === 'status' ? D.status : D.legenda }).catch(function () {});
+      if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: formato === 'status' ? txt('status') : txt('feed') }).catch(function () {});
       else baixar();
     });
   };
   document.getElementById('baixar').onclick = baixar;
   document.querySelectorAll('[data-copiar]').forEach(function (b) {
-    b.onclick = function () { var t = D[b.dataset.copiar]; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { ok('Copiado'); }, function () { ok('Toque e segure o texto para copiar'); }); };
+    b.onclick = function () { var t = txt(b.dataset.copiar === 'legenda' ? 'feed' : 'status'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { ok('Copiado'); }, function () { ok('Toque e segure o texto para copiar'); }); };
   });
   function escolher(id, attr, fn) {
     document.querySelectorAll('#' + id + ' button').forEach(function (b) {
@@ -201,6 +309,9 @@ canvas{width:100%;height:auto;border-radius:10px;display:block;max-height:68vh;o
   }
   escolher('formatos', 'f', function (v) { formato = v; });
   escolher('cores', 'c', function (v) { cor = v; });
+  function txt(qual) { var t = (D.tons && D.tons[tom]) || { feed: D.legenda, status: D.status }; return t[qual]; }
+  function mostrarTextos() { document.getElementById('legenda').textContent = txt('feed'); document.getElementById('status').textContent = txt('status'); }
+  escolher('tons', 't', function (v) { tom = v; mostrarTextos(); });
   document.getElementById('credito').onchange = desenhar;
   document.querySelectorAll('#lembrar button').forEach(function (b) { b.onclick = function () { location.href = api + '&ics=' + b.dataset.h; }; });
 
@@ -208,10 +319,10 @@ canvas{width:100%;height:auto;border-radius:10px;display:block;max-height:68vh;o
   fetch(api).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
     if (!res.ok) { aviso(res.j.erro || 'Não consegui abrir a promoção.'); return; }
     D = res.j;
-    document.getElementById('legenda').textContent = D.legenda;
-    document.getElementById('status').textContent = D.status;
+    mostrarTextos();
+    if (!D.tons || !D.tons.direto) document.getElementById('tons').parentNode.hidden = true;
     document.getElementById('tudo').hidden = false;
-    var fontes = document.fonts ? Promise.all([document.fonts.load('800 60px "Bricolage Grotesque"'), document.fonts.load('700 40px "Figtree"'), document.fonts.load('600 40px "Figtree"')]).catch(function () {}) : Promise.resolve();
+    var fontes = document.fonts ? Promise.all([document.fonts.load('800 60px "Bricolage Grotesque"'), document.fonts.load('700 40px "Figtree"'), document.fonts.load('600 40px "Figtree"'), document.fonts.load('700 60px "Caveat"')]).catch(function () {}) : Promise.resolve();
     var img = new Promise(function (ok1) {
       if (!D.foto) return ok1(null);
       var i = new Image(); i.onload = function () { ok1(i); }; i.onerror = function () { ok1(null); }; i.src = api + '&foto=1';

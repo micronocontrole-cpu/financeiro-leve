@@ -570,7 +570,7 @@ async function criarPromo(env, tel, textoPromo, arq) {
   const t = await linkPessoal(env, tel, 'promo', 30);
   const oferta = textoOferta(p);
   const corpo = '✅ Sua promoção está pronta!\n\n*' + p.produto.charAt(0).toUpperCase() + p.produto.slice(1) + '*' + (oferta ? ' — ' + oferta : '') + (p.validade ? ', ' + p.validade : '') +
-    '\n\nNa arte você escolhe a cor e o formato (feed ou Status) e compartilha direto no Instagram, no Facebook ou no Status do WhatsApp.' +
+    '\n\nNa arte você escolhe o estilo (bilhete, quadro de giz ou cores fortes), o formato (feed ou Status) e o jeito da legenda (carinhoso, direto ou divertido), e compartilha direto no Instagram, no Facebook ou no Status do WhatsApp.' +
     '\n\n⏰ Bons horários para postar: entre 11h e 13h ou entre 18h e 20h, quando mais gente está no celular. Na arte tem um botão para o celular te lembrar.' +
     (foto ? '' : '\n\n📸 Com foto fica melhor: mande a foto do produto com a frase da promoção na legenda.') +
     (oferta ? '' : '\n\n💰 Faltou o preço. Se quiser, mande de novo com ele: "promoção ' + p.produto + ' por 20 até sábado".') +
