@@ -56,7 +56,7 @@ section{scroll-margin-top:72px}
 /* hero */
 .hero{background:var(--deep);color:#fff;padding:56px 0 72px;overflow:hidden}
 .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
-.hero h1{font-size:clamp(40px,6vw,68px)}
+.hero h1{font-size:clamp(34px,4.4vw,52px)}
 .hero h1 em{font-style:normal;color:var(--sol)}
 .hero .sub{color:#CDE9E5;font-size:20px}
 .hero .acoes{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px;align-items:center}
@@ -187,6 +187,17 @@ footer .legal{margin-top:30px;font-size:13.5px;color:#89AFA9}
 .fixa{position:fixed;left:12px;right:12px;bottom:12px;z-index:40;display:none}
 .fixa .btn{width:100%}
 @media (max-width:760px){.fixa.mostra{display:block}}
+.limites{display:grid;gap:16px;margin-top:22px}
+@media(min-width:820px){.limites{grid-template-columns:1fr 1fr}}
+.limites>div{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.limites h3{font-family:var(--display);font-size:22px;margin-bottom:10px}
+.limites .naofaz{background:var(--sol-soft);border-color:#F1DE9A}
+.limites ul{list-style:none;display:grid;gap:10px}
+.limites li{padding-left:28px;position:relative;font-size:16px;line-height:1.45}
+.limites .faz li::before{content:"✓";position:absolute;left:4px;top:0;color:var(--mint-ink);font-weight:800}
+.limites .naofaz li::before{content:"✕";position:absolute;left:4px;top:0;color:var(--tomate);font-weight:800}
+.fine-limites{margin-top:14px;color:var(--muted);font-size:15px}
+.fine-limites a{color:var(--mint-ink);font-weight:600}
 </style>
 </head>
 <body>
@@ -198,9 +209,9 @@ footer .legal{margin-top:30px;font-size:13.5px;color:#89AFA9}
     </a>
     <nav class="nav" aria-label="Principal">
       <a class="l" href="#faz">O que ele faz</a>
-      <a class="l" href="#como">Como funciona</a>
       <a class="l" href="#preco">Preço</a>
-      <a class="l" href="/afiliados/">Afiliados</a>
+      <a class="l" href="/ferramentas/">Ferramentas grátis</a>
+      <a class="l" href="/novidades/">Novidades</a>
       <a class="l entrar" href="/entrar/">Entrar</a>
       <a class="btn zap" href="/w?o=home-topo&amp;text=Oi%2C%20quero%20testar%20o%20Micro%20no%20Controle" data-cta="topo">Testar grátis</a>
     </nav>
@@ -211,24 +222,25 @@ footer .legal{margin-top:30px;font-size:13.5px;color:#89AFA9}
 <section class="hero" aria-labelledby="titulo">
   <div class="wrap">
     <div>
-      <h1 id="titulo">O braço direito do seu negócio, no WhatsApp, por <em>R$ 29,99</em>.</h1>
-      <p class="sub">Manda um áudio do jeito que você fala. Ele anota o caixa, cobra o fiado com Pix e confere se a maquininha pagou certo. Sem trocar de banco nem de maquininha.</p>
+      <h1 id="titulo">Manda um áudio. Ele anota o caixa, lembra das contas e faz a arte da sua promoção.</h1>
+      <p class="sub">É o assistente do MEI no WhatsApp, por R$ 29,99 por mês. Sem baixar app e sem trocar de banco nem de maquininha.</p>
       <div class="acoes">
         <a class="btn zap" href="/w?o=home-hero&amp;text=Oi%2C%20quero%20testar%20o%20Micro%20no%20Controle" data-cta="hero">Testar 7 dias grátis no WhatsApp</a>
       </div>
-      <p class="garantia">Para MEI e pequeno negócio. Sem baixar app, sem senha, sem cartão para testar.</p>
+      <p class="garantia">7 dias grátis, sem cartão. Depois, cancela quando quiser pela Hotmart.</p>
     </div>
     <div class="cel" aria-label="Exemplo de conversa com o assistente">
       <div class="tela">
         <div class="cab"><span class="av" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10.5" fill="none" stroke="#fff" stroke-width="3"/><circle cx="13" cy="13" r="4" fill="#FFCF3A"/></svg></span><div><b>Micro no Controle</b><small>assistente do seu negócio</small></div></div>
         <div class="msgs" id="msgs">
           <div class="b eu"><div class="audio">🎤 <i></i> 0:06</div><small>18:42</small></div>
-          <div class="b">Anotei assim:<br>💰 Venda: 3 cortes R$ 120,00 no Pix<br>🧾 Gasto: Gás R$ 80,00<br><br>Está certo?<small>18:42</small></div>
-          <div class="botoes"><span>✅ Está certo</span><span>✏️ Corrigir</span></div>
+          <div class="b">✅ Anotado:<br>💰 Venda: 3 cortes R$ 120,00 no Pix<br>🧾 Gasto: Gás R$ 80,00<small>18:42</small></div>
+          <div class="botoes"><span>↩️ Desfazer</span></div>
           <div class="b eu">📄 boleto-distribuidora.pdf<small>18:43</small></div>
-          <div class="b">📅 Conta a pagar: Distribuidora R$ 187,45 🟡 vence em 3 dias<br>🔎 Conferi pelos números do boleto. 📁 Guardei o arquivo.<small>18:43</small></div>
-          <div class="b">☀️ Pedro não volta há 36 dias (costumava vir a cada 20). Quer chamar ele de volta?<small>18:43</small></div>
-          <div class="botoes"><span>📲 Chamar Pedro</span></div>
+          <div class="b">📅 Distribuidora R$ 187,45 🟡 vence em 3 dias<br>📁 Guardei o arquivo.<small>18:43</small></div>
+          <div class="b eu">promoção: escova de 60 por 45 até sábado<small>18:44</small></div>
+          <div class="b">✅ Sua promoção está pronta! A legenda vai na próxima mensagem.<small>18:44</small></div>
+          <div class="botoes"><span>🎨 Abrir minha arte</span></div>
         </div>
       </div>
     </div>
@@ -249,6 +261,8 @@ footer .legal{margin-top:30px;font-size:13.5px;color:#89AFA9}
           <li><b>Extrato do banco conferido</b><span>marca o que já foi pago e acha o que você esqueceu</span></li>
           <li><b>Fiado com Pix</b><span>quem deve, há quanto tempo, e a cobrança pronta com o Pix do valor</span></li>
           <li><b>Painel do mês</b><span>quanto sobrou, para onde foi o dinheiro e a planilha para baixar</span></li>
+          <li><b>Promoção pronta para postar</b><span>"promoção: bolo de pote 3 por 20" vira arte, legenda e texto do Status</span></li>
+          <li><b>MEI em dia</b><span>lembrete do DAS, limite de faturamento e os valores da declaração anual</span></li>
         </ul>
       </article>
       <article class="tipo beleza">
@@ -274,6 +288,38 @@ footer .legal{margin-top:30px;font-size:13.5px;color:#89AFA9}
         </ul>
       </article>
     </div>
+  </div>
+</section>
+
+<section class="sec" id="limites" style="padding-top:8px" aria-labelledby="t-limites">
+  <div class="wrap">
+    <h2 id="t-limites">O que ele faz e o que ele não faz.</h2>
+    <p class="sub">Antes de testar, saiba exatamente o que esperar.</p>
+    <div class="limites">
+      <div class="faz">
+        <h3>Faz</h3>
+        <ul>
+          <li>Anota vendas, gastos, fiado e o que foi pra casa, por áudio ou texto</li>
+          <li>Lê boletos, avisa antes de vencer e guarda os comprovantes</li>
+          <li>Confere o extrato do banco e o relatório da maquininha ou do iFood</li>
+          <li>Monta a cobrança do fiado com o Pix no valor certo</li>
+          <li>Faz a arte e a legenda da sua promoção</li>
+          <li>Prepara o pacote do mês para o contador e os valores da declaração anual</li>
+        </ul>
+      </div>
+      <div class="naofaz">
+        <h3>Não faz</h3>
+        <ul>
+          <li><b>Não emite nota fiscal.</b> Lê o XML das notas que você emite e guarda para o contador.</li>
+          <li><b>Não entra no seu banco.</b> Nunca pede senha. Você manda o extrato se quiser.</li>
+          <li><b>Não paga contas por você.</b> Avisa e guarda o comprovante.</li>
+          <li><b>Não substitui o contador.</b> Deixa tudo pronto para ele.</li>
+          <li><b>Não posta sozinho nas suas redes.</b> Prepara a arte; você toca em compartilhar.</li>
+          <li><b>Não manda mensagem para quem não pediu.</b> Só conversa com você; a cobrança e o convite, você encaminha.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="fine-limites">O que mudou nas últimas semanas está em <a href="/novidades/">Novidades</a>.</p>
   </div>
 </section>
 
@@ -342,6 +388,8 @@ footer .legal{margin-top:30px;font-size:13.5px;color:#89AFA9}
         <li>Cardápio digital, QR na mesa e painel da cozinha</li>
         <li>Pedidos de avaliação no Google</li>
         <li>Resumo do dia e painel do mês</li>
+        <li>Arte e legenda das suas promoções</li>
+        <li>Pacote do contador e valores da declaração anual</li>
         <li>Atendimento de gente de verdade quando precisar</li>
       </ul>
     </div>
@@ -384,8 +432,8 @@ footer .legal{margin-top:30px;font-size:13.5px;color:#89AFA9}
       <details><summary>Preciso baixar algum aplicativo?</summary><p>Não. Tudo funciona no WhatsApp que você já usa. As páginas (agenda, cardápio, painel) abrem no navegador do celular, sem instalar nada.</p></details>
       <details><summary>Funciona com o meu banco e a minha maquininha?</summary><p>Sim. Você conta as vendas por áudio ou manda o extrato do banco (OFX, Excel ou PDF) e ele confere. Não pedimos senha de banco, nunca.</p></details>
       <details><summary>Meus clientes precisam fazer alguma coisa?</summary><p>Só abrir o link que você manda: a agenda para marcar horário ou o cardápio para pedir. Sem cadastro e sem baixar nada.</p></details>
-      <details><summary>E se ele entender errado?</summary><p>Ele sempre mostra o que entendeu e pergunta "Está certo?" antes de guardar. Um toque em "Corrigir" e você manda de novo.</p></details>
-      <details><summary>Ele emite nota fiscal?</summary><p>Ainda não. A emissão de nota de serviço está sendo preparada e vai entrar na mesma assinatura.</p></details>
+      <details><summary>E se ele entender errado?</summary><p>Ele anota na hora e mostra o que entendeu, com o botão Desfazer. Um toque e você manda de novo. Quando fica em dúvida, pergunta antes de guardar.</p></details>
+      <details><summary>Ele emite nota fiscal?</summary><p>Não. Você emite a nota onde já emite hoje (para o MEI, no emissor nacional do gov.br) e manda o XML para ele: o assistente anota a venda e guarda a nota para o contador.</p></details>
       <details><summary>Meus dados ficam seguros?</summary><p>Ficam num arquivo privado, só para você. Quer apagar tudo? Mande "apagar meus dados" e ele apaga. Não vendemos dados e o site não usa pixel de anúncios. Veja a <a href="/privacidade/">política de privacidade</a>.</p></details>
       <details><summary>Como cancelo?</summary><p>Pela própria Hotmart, a qualquer momento, sem multa. O que você anotou continua lá para consultar.</p></details>
       <details><summary>Tem plano anual?</summary><p>Tem: R$ 299,90 à vista por ano, o mesmo que pagar 10 meses e usar 12. Também dá para parcelar no cartão, com os juros da Hotmart. <a href="/assinar/anual">Assinar o anual</a>.</p></details>
@@ -413,12 +461,12 @@ footer .legal{margin-top:30px;font-size:13.5px;color:#89AFA9}
         <p>Assistente no WhatsApp para MEI e pequeno negócio. Organiza, avisa e cobra; não substitui contador nem advogado.</p>
       </div>
       <div>
-        <h4>Grátis</h4>
+        <h4>Ferramentas grátis</h4>
         <ul><li><a href="/conferencia-gratis">Conferência de maquininha e iFood</a></li><li><a href="/conferir/">Conferir no navegador</a></li><li><a href="/ferramentas/">Ferramentas</a></li><li><a href="/planilhas/">Planilhas</a></li><li><a href="/ferramentas/recibo/">Recibo e orçamento em PDF</a></li><li><a href="/desafio?o=home-rodape">Desafio de 7 dias no WhatsApp</a></li><li><a href="/blog/">Blog: guias práticos</a></li></ul>
       </div>
       <div>
         <h4>Assinar e indicar</h4>
-        <ul><li><a href="/#seguro">Compra segura pela Hotmart</a></li><li><a href="/#preco">Planos mensal e anual</a></li><li><a href="/afiliados/">Torne-se afiliado</a></li><li><a href="/contadores/">Para contadores</a></li></ul>
+        <ul><li><a href="/#seguro">Compra segura pela Hotmart</a></li><li><a href="/#preco">Planos mensal e anual</a></li><li><a href="/afiliados/">Torne-se afiliado</a></li><li><a href="/contadores/">Para contadores</a></li><li><a href="/novidades/">Novidades</a></li></ul>
       </div>
       <div>
         <h4>Contato</h4>

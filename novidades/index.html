@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novidades — Micro no Controle</title>
+<meta name="description" content="O que mudou no assistente do MEI no WhatsApp, semana a semana. Só entra aqui o que já está funcionando.">
+<meta property="og:title" content="Novidades do Micro no Controle">
+<meta property="og:description" content="O que mudou no assistente do MEI no WhatsApp, semana a semana.">
+<meta property="og:image" content="https://micronocontrole.com/img/og.png">
+<meta property="og:url" content="https://micronocontrole.com/novidades/">
+<link rel="canonical" href="https://micronocontrole.com/novidades/">
+<meta name="theme-color" content="#0E3B3C">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fontes.css">
+<style>
+:root{
+  --deep:#0E3B3C;--deep2:#134E4D;--mint:#22C3A6;--mint-ink:#0A6B5E;--mint-soft:#DDF5EF;
+  --sol:#FFCF3A;--sol-soft:#FFF4CC;--bg:#F2F7F6;--paper:#FFFFFF;--ink:#152224;--muted:#4D6063;--line:#D3DFDD;
+  --planilha:#1F7A4D;--grade:#DCE3E1;
+  --display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--display);line-height:1.06;letter-spacing:-.02em;font-weight:800}
+h2{font-size:clamp(28px,4vw,42px);max-width:24ch}
+h3{font-size:21px;letter-spacing:-.01em}
+p{max-width:62ch}
+section{scroll-margin-top:72px}
+.sec{padding:76px 0}
+.sub{color:var(--muted);margin-top:14px;font-size:19px}
+.fine{font-size:14.5px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--sol);color:#2A1F00;font-family:var(--display);font-weight:800;font-size:18px;padding:17px 28px;border-radius:14px;text-decoration:none;box-shadow:0 4px 0 #C99A00;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 #C99A00}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #C99A00}
+.btn.linha{background:transparent;color:#fff;box-shadow:none;border:2px solid rgba(255,255,255,.45);padding:15px 24px}
+.btn.linha:hover{border-color:#fff;box-shadow:none}
+:focus-visible{outline:3px solid var(--sol);outline-offset:3px;border-radius:6px}
+
+.bar{position:sticky;top:0;z-index:30;background:rgba(14,59,60,.97)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:var(--display);font-weight:800;font-size:19px}
+.nav{display:flex;align-items:center;gap:22px}
+.nav a.l{color:#CDE9E5;text-decoration:none;font-weight:600;font-size:15.5px}.nav a.l:hover{color:#fff}
+.bar .btn{font-size:15px;padding:10px 16px;box-shadow:0 3px 0 #C99A00;white-space:nowrap}
+@media (max-width:760px){.nav a.l{display:none}}
+
+
+.topo{background:var(--deep);color:#fff;padding:52px 0 56px}
+.topo h1{font-size:clamp(36px,5vw,54px)}
+.topo .sub{color:#CDE9E5;max-width:56ch}
+main .wrap{max-width:820px}
+.semana{padding:44px 0 8px}
+.semana h2{font-size:clamp(24px,3.2vw,32px);max-width:none}
+.semana ul{list-style:none;margin-top:18px;display:grid;gap:12px}
+.semana li{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:4px}
+.semana li b{font-family:var(--display);font-size:19px;letter-spacing:-.01em}
+.semana li span{color:var(--muted);font-size:17px}
+.cta{padding:48px 0 72px}
+.cta p{margin-top:10px;color:var(--muted)}
+.cta .btn{margin-top:20px}
+footer{background:#0A2C2D;color:#B9D9D4;padding:36px 0 30px;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px 26px;justify-content:space-between}
+footer a{color:#B9D9D4}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Micro no Controle, início">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10.5" fill="none" stroke="#22C3A6" stroke-width="3"/><circle cx="13" cy="13" r="4" fill="#FFCF3A"/></svg>
+      Micro no Controle
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <a class="l" href="/#limites">O que faz</a>
+      <a class="l" href="/ferramentas/">Ferramentas grátis</a>
+      <a class="btn" href="/w?o=novidades&amp;text=Oi%2C%20quero%20testar%20o%20Micro%20no%20Controle" data-cta="novidades-topo">Testar grátis</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="topo"><div class="wrap">
+  <h1>Novidades</h1>
+  <p class="sub">O que mudou no assistente, semana a semana. Só entra aqui o que já está funcionando; o que ele ainda não faz está em <a href="/#limites" style="color:#fff">o que ele faz e o que não faz</a>.</p>
+</div></div>
+<div class="wrap">
+<section class="semana" aria-labelledby="sem1">
+  <h2 id="sem1">Semana de 7 a 13 de dezembro de 2026</h2>
+  <ul>
+    <li><b>Divulgar promoções</b><span>Mande "promoção: bolo de pote 3 por 20 até sábado" (ou a foto do produto com essa frase) e receba a arte para o feed e para o Status, a legenda e um lembrete para postar.</span></li>
+    <li><b>Artes com cara de feito à mão</b><span>Estilos bilhete e quadro de giz, além das cores fortes. A legenda sai no seu jeito: carinhoso, direto ou divertido, e pode levar um detalhe seu ("receita da minha avó").</span></li>
+    <li><b>Declaração anual do MEI</b><span>Mande "declaração" e veja os valores separados em comércio e serviços, prontos para copiar no formulário. Ele avisa em janeiro e na reta final de maio.</span></li>
+    <li><b>Pacote do contador pronto para importar</b><span>O pacote do mês agora traz uma aba de lançamentos contábeis (débito, crédito, valor e histórico) para o contador importar no sistema dele.</span></li>
+    <li><b>Resumo por período</b><span>Pergunte "quanto vendi hoje?", "e ontem?" ou "como foi a semana?".</span></li>
+    <li><b>Planilha do mês pelo WhatsApp</b><span>Mande "planilha do mês" ou "pacote do contador" e receba o arquivo na conversa.</span></li>
+    <li><b>Aviso do fim do teste</b><span>Nos dois últimos dias do teste grátis, ele avisa e mostra como continuar.</span></li>
+    <li><b>Vídeos de demonstração no site</b><span>Três situações do dia a dia, com as respostas reais do robô e dados de exemplo.</span></li>
+    <li><b>Página para contadores</b><span>Explica o pacote do mês e como indicar o assistente para clientes MEI.</span></li>
+    <li><b>Nota fiscal lida pelo XML</b><span>Mande o XML da nota (NF-e, NFC-e ou NFS-e): ele anota a venda ou a compra, guarda para o contador e mostra o faturamento contra o limite do MEI.</span></li>
+    <li><b>Maquininha e iFood conferidos</b><span>Mande o relatório da maquininha ou do iFood: ele confere as taxas e cruza os repasses com o extrato do banco.</span></li>
+    <li><b>Ferramentas grátis no site</b><span>Recibo e orçamento em PDF, consulta de CNPJ, lembrete do DAS no calendário do celular e o Desafio de 7 dias.</span></li>
+  </ul>
+</section>
+
+<section class="semana" aria-labelledby="sem2">
+  <h2 id="sem2">Semana de 30 de novembro a 6 de dezembro de 2026</h2>
+  <ul>
+    <li><b>Anota direto, com Desfazer</b><span>Ele anota na hora e mostra o botão Desfazer, sem perguntar "está certo?" a cada venda.</span></li>
+    <li><b>Resumo das 8h</b><span>Todo dia de manhã: contas que vencem, fiado parado e clientes sumidos, sem você pedir.</span></li>
+    <li><b>Boleto por foto ou PDF</b><span>Lê o boleto, confere os números pela linha digitável, avisa antes de vencer e guarda o arquivo.</span></li>
+    <li><b>Extrato do banco conferido</b><span>Mande o extrato (OFX, Excel ou PDF) e ele marca o que já foi pago.</span></li>
+    <li><b>Agenda online com sinal no Pix</b><span>Para salão, barbearia e manicure: o cliente marca sozinho e a confirmação vai com o Pix do sinal.</span></li>
+    <li><b>Cardápio digital e pedido na mesa</b><span>Para lanchonete e restaurante: cardápio por link, QR code na mesa e painel da cozinha.</span></li>
+    <li><b>Fiado com Pix</b><span>Quem deve, há quanto tempo e a cobrança pronta com o Pix copia e cola no valor certo.</span></li>
+    <li><b>Painel do mês</b><span>Editar e apagar lançamentos, dados do negócio e as planilhas preenchidas com os seus números.</span></li>
+    <li><b>Apagar meus dados</b><span>Mande "apagar meus dados" e ele apaga tudo.</span></li>
+    <li><b>Plano anual</b><span>R$ 299,90 à vista por ano, além do mensal de R$ 29,99.</span></li>
+  </ul>
+</section>
+
+<div class="cta">
+  <h2>Quer ver funcionando?</h2>
+  <p>Teste 7 dias grátis no WhatsApp, sem cartão.</p>
+  <a class="btn" href="/w?o=novidades&amp;text=Oi%2C%20quero%20testar%20o%20Micro%20no%20Controle" data-cta="novidades-fim">Testar grátis no WhatsApp</a>
+</div>
+</div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>© 2026 Micro no Controle</span>
+    <nav aria-label="Rodapé"><a href="/">O produto</a><a href="/ferramentas/">Ferramentas grátis</a><a href="/blog/">Guias</a><a href="/privacidade/">Privacidade</a><a href="/termos/">Termos de uso</a></nav>
+  </div>
+</footer>
+</body>
+</html>
