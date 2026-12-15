@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de preço com taxa do iFood e da maquininha — grátis</title>
+<meta name="description" content="Calcule o preço de venda que cobre o custo, a taxa do iFood, da maquininha ou do marketplace e o seu lucro. Grátis, no celular.">
+<meta property="og:title" content="Calculadora de preço grátis">
+<meta property="og:description" content="Preço que cobre custo, taxa e lucro.">
+<meta property="og:image" content="https://micronocontrole.com/img/og.png">
+<meta property="og:url" content="https://micronocontrole.com/ferramentas/precificador/">
+<link rel="canonical" href="https://micronocontrole.com/ferramentas/precificador/">
+<meta name="theme-color" content="#0E3B3C">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fontes/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fontes.css">
+<style>
+:root{
+  --deep:#0E3B3C;--deep2:#134E4D;--mint:#22C3A6;--mint-ink:#0A6B5E;--mint-soft:#DDF5EF;
+  --sol:#FFCF3A;--sol-soft:#FFF4CC;--bg:#F2F7F6;--paper:#FFFFFF;--ink:#152224;--muted:#4D6063;--line:#D3DFDD;
+  --planilha:#1F7A4D;--grade:#DCE3E1;
+  --display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--display);line-height:1.06;letter-spacing:-.02em;font-weight:800}
+h2{font-size:clamp(28px,4vw,42px);max-width:24ch}
+h3{font-size:21px;letter-spacing:-.01em}
+p{max-width:62ch}
+section{scroll-margin-top:72px}
+.sec{padding:76px 0}
+.sub{color:var(--muted);margin-top:14px;font-size:19px}
+.fine{font-size:14.5px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--sol);color:#2A1F00;font-family:var(--display);font-weight:800;font-size:18px;padding:17px 28px;border-radius:14px;text-decoration:none;box-shadow:0 4px 0 #C99A00;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 #C99A00}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #C99A00}
+.btn.linha{background:transparent;color:#fff;box-shadow:none;border:2px solid rgba(255,255,255,.45);padding:15px 24px}
+.btn.linha:hover{border-color:#fff;box-shadow:none}
+:focus-visible{outline:3px solid var(--sol);outline-offset:3px;border-radius:6px}
+
+.bar{position:sticky;top:0;z-index:30;background:rgba(14,59,60,.97)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:var(--display);font-weight:800;font-size:19px}
+.nav{display:flex;align-items:center;gap:22px}
+.nav a.l{color:#CDE9E5;text-decoration:none;font-weight:600;font-size:15.5px}.nav a.l:hover{color:#fff}
+.bar .btn{font-size:15px;padding:10px 16px;box-shadow:0 3px 0 #C99A00;white-space:nowrap}
+@media (max-width:760px){.nav a.l{display:none}}
+
+
+.topo{background:var(--deep);color:#fff;padding:52px 0 56px}
+.topo h1{font-size:clamp(36px,5vw,54px)}
+.topo .sub{color:#CDE9E5;max-width:56ch}
+main .wrap{max-width:820px}
+
+.topo{background:var(--deep);color:#fff;padding:44px 0 48px}
+.topo h1{font-size:clamp(32px,5vw,50px);max-width:20ch}
+.topo .sub{color:#CDE9E5;max-width:56ch}
+main .wrap{max-width:760px}
+.calc{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:-28px;position:relative;display:grid;gap:16px}
+.calc label{display:grid;gap:6px;font-weight:700;font-size:17px}
+.calc label span{font-weight:500;color:var(--muted);font-size:15px}
+.calc input,.calc select{font:600 20px var(--body);padding:12px 14px;border:2px solid var(--line);border-radius:12px;min-height:52px;width:100%;background:#fff;color:var(--ink)}
+.calc input:focus-visible,.calc select:focus-visible{outline:3px solid var(--mint);outline-offset:1px}
+.duas{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+.res{background:var(--mint-soft);border-radius:16px;padding:18px}
+.res .grande{font-family:var(--display);font-weight:800;font-size:44px;letter-spacing:-.02em;line-height:1}
+.res p{margin-top:8px;font-size:17px}
+.erro{background:var(--sol-soft);border-radius:16px;padding:16px;font-size:16px}
+.texto{padding:28px 0 8px}
+.texto h2{font-size:28px;margin-top:22px}
+.texto p{margin-top:10px;font-size:17px;max-width:62ch}
+.cta{padding:32px 0 64px}
+.cta p{margin-top:10px;color:var(--muted)}
+.cta .btn{margin-top:18px}
+footer{background:#0A2C2D;color:#B9D9D4;padding:36px 0 30px;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px 26px;justify-content:space-between}
+footer a{color:#B9D9D4}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Micro no Controle, início">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10.5" fill="none" stroke="#22C3A6" stroke-width="3"/><circle cx="13" cy="13" r="4" fill="#FFCF3A"/></svg>
+      Micro no Controle
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <a class="l" href="/#limites">O que faz</a>
+      <a class="l" href="/ferramentas/">Ferramentas grátis</a>
+      <a class="btn" href="/w?o=precificador&amp;text=Oi%2C%20quero%20testar%20o%20Micro%20no%20Controle" data-cta="precificador-topo">Testar grátis</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="topo"><div class="wrap">
+  <h1>Quanto cobrar com a taxa do iFood ou da maquininha?</h1>
+  <p class="sub">Coloque o custo de uma unidade, a taxa e o lucro que você quer. A conta divide pela taxa, do jeito certo.</p>
+</div></div>
+<div class="wrap">
+  <form class="calc" onsubmit="return false" aria-label="Calculadora de preço">
+    <label>Custo de uma unidade (R$)<span>Ingredientes, embalagem e uma parte das contas fixas.</span><input id="custo" inputmode="decimal" placeholder="5,50" value="5,50"></label>
+    <div class="duas">
+      <label>Taxa (%)<span>iFood, maquininha, Shopee…</span><input id="taxa" inputmode="decimal" value="27"></label>
+      <label>Lucro (%)<span>Quanto do preço fica para você.</span><input id="lucro" inputmode="decimal" value="30"></label>
+    </div>
+    <div class="res" aria-live="polite"><div class="grande" id="preco">R$ 12,80</div><p id="det"></p></div>
+    <div class="erro" id="erro"></div>
+  </form>
+  <div class="texto">
+    <h2>Por que dividir e não somar?</h2>
+    <p>A plataforma cobra a porcentagem sobre o preço inteiro, não sobre o custo. Se o custo é R$ 5,50 e a taxa é 27%, somar dá R$ 6,99. Mas 27% de R$ 6,99 são R$ 1,89, e sobram R$ 5,10: menos que o custo.</p>
+    <p>O certo é: preço = custo ÷ (1 − taxa − lucro). Com 27% de taxa e 30% de lucro, R$ 5,50 ÷ 0,43 = R$ 12,79.</p>
+    <h2>O que colocar no custo</h2>
+    <p>Tudo o que vai em uma unidade (ingredientes, embalagem, etiqueta) e uma parte das contas fixas do mês, como aluguel, luz e gás, dividida pelo número de unidades que você vende.</p>
+  </div>
+  <div class="cta">
+    <h2>Faça essa conta pelo WhatsApp</h2>
+    <p>Mande "preço: custo 5,50, iFood 27%" para o assistente do Micro no Controle. Teste 7 dias grátis, sem cartão.</p>
+    <a class="btn" href="/w?o=precificador&amp;text=pre%C3%A7o%3A%20custo%205%2C50%2C%20iFood%2027%25" data-cta="precificador-fim">Calcular no WhatsApp</a>
+  </div>
+</div>
+</main>
+<script>
+(function(){
+  function n(id){var v=String(document.getElementById(id).value||'').trim();v=v.indexOf(',')>=0?v.replace(/\./g,'').replace(',','.'):v;return parseFloat(v)||0}
+  function brl(x){return 'R$ '+x.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d),)/g,'.')}
+  function calc(){
+    var c=n('custo'),t=n('taxa')/100,l=n('lucro')/100,r=1-t-l,e=document.getElementById('erro');
+    if(!(c>0)){document.getElementById('preco').textContent='—';document.getElementById('det').textContent='Coloque o custo.';e.hidden=true;return}
+    if(r<=0.05){document.getElementById('preco').textContent='—';document.getElementById('det').textContent='Taxa mais lucro passam de 95%: diminua o lucro.';e.hidden=true;return}
+    var p=Math.ceil(c/r*10)/10, min=Math.ceil(c/(1-t)*100)/100, s=c*(1+t), sobra=s*(1-t)-c;
+    document.getElementById('preco').textContent=brl(p);
+    document.getElementById('det').textContent='Taxa: '+brl(p*t)+' · Lucro: '+brl(p*l)+' · Preço mínimo sem lucro: '+brl(min);
+    e.hidden=!(t>0);
+    e.textContent='Se você somasse a taxa ao custo, cobraria '+brl(s)+' e '+(sobra<0?'perderia '+brl(-sobra)+' por venda.':'sobraria só '+brl(sobra)+'.');
+  }
+  ['custo','taxa','lucro'].forEach(function(id){document.getElementById(id).addEventListener('input',calc)});calc();
+})();
+</script>
+<footer>
+  <div class="wrap">
+    <span>© 2026 Micro no Controle</span>
+    <nav aria-label="Rodapé"><a href="/">O produto</a><a href="/ferramentas/">Ferramentas grátis</a><a href="/blog/">Guias</a><a href="/privacidade/">Privacidade</a><a href="/termos/">Termos de uso</a></nav>
+  </div>
+</footer>
+</body>
+</html>

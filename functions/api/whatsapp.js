@@ -15,6 +15,8 @@ import { lerProdutos, salvarCardapio, mostrarCardapio, abrirFecharCardapio, anot
 import { negocioDe, linkAgenda, ativarAgenda, salvarServicos, salvarExpediente, agendaDoDia, responderPedido, lerServicos, lerExpediente } from '../../lib/agenda.js';
 import { guardarTemporario, guardarArquivo, extensao, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
 import { pedidoPromo, lerPromo, legendas, textoOferta, COMO_PROMO } from '../../lib/promo.js';
+import { pedidoPerdao, textoPerdao, avisoPerdaoDoDia, avisoNotaEmpresa } from '../../lib/perdao.js';
+import { pedidoPreco, textoPreco } from '../../lib/preco.js';
 import { museLigado, museConfig, entenderFrase, lerExtratoMuse } from '../../lib/muse.js';
 import { lerExtratoArquivo, lerExtratoTexto, pareceExtrato, conciliar, textoConciliacao, limparDesc } from '../../lib/extrato.js';
 import { pareceNota, lerNota, lancamentoDaNota, limiteMEI, NOME_MODELO } from '../../lib/notas.js';
@@ -211,6 +213,15 @@ async function comandoConfig(env, tel, cli, fala) {
   // divulgar uma promoção: "promoção: bolo de pote 3 por 20 até sábado"
   const pPromo = pedidoPromo(fala);
   if (pPromo) return criarPromo(env, tel, pPromo.texto, null);
+  // precificador: "preço: custo 5,50, iFood 27%" (só "preço" sozinho continua sendo o preço da assinatura)
+  const pPreco = pedidoPreco(fala);
+  if (pPreco && (pPreco.custo > 0 || /^(calcul|precific|quanto)/.test(t))) { await registrar(env, 'preco', String(pPreco.custo)); return texto(env, tel, textoPreco(pPreco)); }
+  // perdão das dívidas do MEI: semáforo dos DAS de jan a jun/2027
+  if (pedidoPerdao(fala)) {
+    const [lp, pp] = await Promise.all([lancamentosDe(env, tel), lerPerfil(env, tel)]);
+    await registrar(env, 'perdao', '');
+    return texto(env, tel, textoPerdao(lp, hojeSP(), pp));
+  }
   // declaração anual do MEI (DASN-SIMEI): "declaração", "declaração anual 2026", "dasn"
   const pDasn = pedidoDasn(fala);
   if (pDasn) return responderDasn(env, tel, pDasn.ano);
@@ -492,6 +503,15 @@ export async function agenteDoDia(env, tel, extra) {
     const dasn = await avisoDasn(env, tel, dia).catch(function () { return ''; });
     if (dasn) await texto(env, tel, dasn);
     const [lanc, av] = await Promise.all([lancamentosDe(env, tel), sb(env, 'wa_mensagens?id=like.' + encodeURIComponent('avisado:' + tel + ':') + '*&select=id').catch(function () { return []; })]);
+    // perdão das dívidas do MEI: aviso em janeiro/2027 e antes de cada DAS de jan a jun/2027 (uma vez cada)
+    const avP = avisoPerdaoDoDia(lanc, dia);
+    if (avP) {
+      const perfilP = await lerPerfil(env, tel).catch(function () { return {}; });
+      if (perfilP.mei !== false) {
+        const nv = await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: [{ id: 'perdaoaviso:' + tel + ':' + avP.chave, telefone: tel, criado_em: '2099-01-01T00:00:00Z' }] }).catch(function () { return []; });
+        if (Array.isArray(nv) && nv.length) await texto(env, tel, avP.texto);
+      }
+    }
     const ja = {}; (av || []).forEach(function (r) { ja[r.id.split(':').slice(2).join(':')] = 1; });
     const r = resumoDoDia(lanc, dia, ja);
     if (!r) { if (extra) await texto(env, tel, '☀️ Bom dia!\n' + extra); return !!extra; }
@@ -900,6 +920,7 @@ export async function limiteTeste(env, tel, cli) {
 }
 
 export async function pedirConfirmacao(env, tel, itens, origem, ouvido, extra, opcoes) {
+  extra = (extra || '') + avisoNotaEmpresa(itens, ouvido);
   const res = resumoPendente(itens, ouvido);
   if (!res.podeConfirmar) return texto(env, tel, res.texto);
   // frase clara: anota direto e oferece Desfazer (uma mensagem só, em vez de "está certo?" + "anotado")
