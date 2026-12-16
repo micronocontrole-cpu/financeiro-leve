@@ -1,11 +1,12 @@
 // Perdão das dívidas do MEI (DAS jan–jun/2027) e aviso de nota em venda para empresa
 import { db, instalar, manda as mb, enviados, env } from './mock.mjs';
 import { onRequestPost as wpost } from '../../functions/api/whatsapp.js';
-import { semaforo, textoPerdao, avisoPerdaoDoDia, pedidoPerdao, ehDAS, competenciaDoPagamento, vencimentoDAS, avisoNotaEmpresa } from '../../lib/perdao.js';
+import { semaforo, textoPerdao, avisoPerdaoDoDia, pedidoPerdao, ehDAS, competenciaDoPagamento, vencimentoDAS, feriadosMoveis, avisoNotaEmpresa } from '../../lib/perdao.js';
 instalar({ outro: (u) => { throw new Error('fetch ' + u); } });
 const ok = (c, msg) => { if (!c) { console.log('❌ FALHOU: ' + msg); process.exitCode = 1; } else console.log('✅ ' + msg); };
 
 ok(vencimentoDAS('2027-03') === '2027-04-20' && vencimentoDAS('2027-06') === '2027-07-20', 'DAS da competência vence dia 20 do mês seguinte');
+ok(JSON.stringify(feriadosMoveis(2027)) === JSON.stringify(['2027-02-08', '2027-02-09', '2027-03-26', '2027-05-27']) && feriadosMoveis(2026)[2] === '2026-04-03', 'feriados móveis pela Páscoa');
 ok(vencimentoDAS('2027-01') === '2027-02-22' && vencimentoDAS('2027-05') === '2027-06-21' && vencimentoDAS('2026-11') === '2026-12-21', 'dia 20 em fim de semana: vence no próximo dia útil');
 ok(ehDAS({ tipo: 'despesa', descricao: 'DAS', categoria: 'impostos' }) && !ehDAS({ tipo: 'despesa', descricao: 'Gás' }) && !ehDAS({ tipo: 'conta', descricao: 'DAS', pago: false }), 'reconhece pagamento de DAS');
 ok(competenciaDoPagamento({ data: '2027-02-15', descricao: 'DAS' }) === '2027-01', 'pago em fevereiro conta como DAS de janeiro');
