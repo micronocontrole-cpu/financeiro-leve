@@ -5,7 +5,8 @@ import { semaforo, textoPerdao, avisoPerdaoDoDia, pedidoPerdao, ehDAS, competenc
 instalar({ outro: (u) => { throw new Error('fetch ' + u); } });
 const ok = (c, msg) => { if (!c) { console.log('❌ FALHOU: ' + msg); process.exitCode = 1; } else console.log('✅ ' + msg); };
 
-ok(vencimentoDAS('2027-01') === '2027-02-20' && vencimentoDAS('2027-06') === '2027-07-20', 'DAS da competência vence dia 20 do mês seguinte');
+ok(vencimentoDAS('2027-03') === '2027-04-20' && vencimentoDAS('2027-06') === '2027-07-20', 'DAS da competência vence dia 20 do mês seguinte');
+ok(vencimentoDAS('2027-01') === '2027-02-22' && vencimentoDAS('2027-05') === '2027-06-21' && vencimentoDAS('2026-11') === '2026-12-21', 'dia 20 em fim de semana: vence no próximo dia útil');
 ok(ehDAS({ tipo: 'despesa', descricao: 'DAS', categoria: 'impostos' }) && !ehDAS({ tipo: 'despesa', descricao: 'Gás' }) && !ehDAS({ tipo: 'conta', descricao: 'DAS', pago: false }), 'reconhece pagamento de DAS');
 ok(competenciaDoPagamento({ data: '2027-02-15', descricao: 'DAS' }) === '2027-01', 'pago em fevereiro conta como DAS de janeiro');
 ok(competenciaDoPagamento({ data: '2027-04-02', descricao: 'DAS', texto: 'paguei o das de fevereiro' }) === '2027-02', 'mês dito pelo cliente vale');
@@ -20,12 +21,12 @@ const t = textoPerdao(L, '2027-04-18', {});
 ok(/✅ DAS de jan: pago em 12\/02/.test(t) && /⚠️ DAS de fev: pago com atraso/.test(t) && /⏳ DAS de mar: vence 20\/04 \(faltam 2 dias\)/.test(t) && /Atraso pode cancelar o perdão/.test(t), 'texto do semáforo');
 ok(/vencidas até 13\/10\/2026/.test(t) && /janeiro a junho de 2027/.test(t), 'explica a regra certa');
 ok(/não está como MEI/.test(textoPerdao([], '2027-02-01', { mei: false })), 'quem não é MEI recebe o aviso certo');
-ok(/🔴 DAS de jan: venceu em 20\/02/.test(textoPerdao([], '2027-02-25', {})), 'atrasado aparece em vermelho');
+ok(/🔴 DAS de jan: venceu em 22\/02/.test(textoPerdao([], "2027-02-25", {})), "atrasado aparece em vermelho (20/02 é sábado: vence 22/02)");
 
 ok(avisoPerdaoDoDia([], '2026-12-20') === null && avisoPerdaoDoDia([], '2027-08-01') === null, 'fora de jan–jul/2027 não avisa');
 ok(avisoPerdaoDoDia([], '2027-01-10').chave === 'intro', 'janeiro: avisa da novidade');
-let a = avisoPerdaoDoDia([], '2027-02-16');
-ok(a && a.chave === '2027-01' && /DAS de janeiro vence dia 20\/02/.test(a.texto), '4 dias antes do vencimento: lembra');
+let a = avisoPerdaoDoDia([], '2027-02-18');
+ok(a && a.chave === '2027-01' && /DAS de janeiro vence dia 22\/02/.test(a.texto), '4 dias antes do vencimento: lembra');
 ok(avisoPerdaoDoDia(L, '2027-02-16') === null || avisoPerdaoDoDia(L, '2027-02-16').chave !== '2027-01', 'já pago: não lembra daquele mês');
 
 ok(/precisa de nota fiscal/.test(avisoNotaEmpresa([{ tipo: 'venda', texto: 'vendi 300 pra empresa do João' }], '')), 'venda para empresa: avisa da nota');
