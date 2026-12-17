@@ -59,7 +59,7 @@
    <p class="dica">Tudo acontece no seu aparelho: nada do que você digita é enviado.</p>
    <div class="campos">
     <div class="campo"><label for="nome">Nome do negócio</label><div class="entrada"><input id="nome" maxlength="40" placeholder="Ex.: Pizzaria Bella" autocomplete="organization"></div></div>
-    <div class="campo"><label for="link">Link de avaliação do Google<span class="ajuda">No Google, abra o perfil do seu negócio, toque em <b>Pedir avaliações</b> e copie o link.</span></label><div class="entrada"><input id="link" inputmode="url" placeholder="https://g.page/r/..." autocomplete="off"></div></div>
+    <div class="campo"><label for="link">Link de avaliação do Google<span class="ajuda">No Google, abra o perfil do seu negócio, toque em <b>Pedir avaliações</b> e copie o link. Também aceita o <b>Place ID</b> (começa com ChIJ), do Place ID Finder do Google.</span></label><div class="entrada"><input id="link" inputmode="url" placeholder="https://g.page/r/... ou ChIJ..." autocomplete="off"></div></div>
     <p class="aviso" id="aviso" hidden></p>
     <div class="campo"><label for="frase">Frase da plaquinha</label><div class="entrada"><select id="frase">
      <option value="0">Gostou? Avalie a gente no Google</option>
@@ -174,8 +174,10 @@
     return c;
   }
   function dados() {
-    return { nome: $('nome').value.trim(), link: $('link').value.trim(), frase: +$('frase').value, insta: $('insta').value.trim(), cor: document.querySelector('input[name=cor]:checked').value, credito: $('credito').checked };
+    return { nome: $('nome').value.trim(), link: deId($('link').value.trim()), frase: +$('frase').value, insta: $('insta').value.trim(), cor: document.querySelector('input[name=cor]:checked').value, credito: $('credito').checked };
   }
+  // Place ID do Google (ChIJ…): vira o link direto da avaliação, sem precisar entrar na conta do negócio
+  function deId(v) { return /^ChIJ[\w-]{10,}$/.test(v) ? 'https://search.google.com/local/writereview?placeid=' + v : v; }
   function linkOk(l) { return /^https?:\/\/(g\.page|maps\.app\.goo\.gl|goo\.gl\/maps|g\.co|search\.google\.com|(www\.)?google\.[a-z.]+)\//i.test(l); }
   function atualizar() {
     var d = dados(), av = $('aviso');
