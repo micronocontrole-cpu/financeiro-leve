@@ -26,7 +26,7 @@ import { textoFunil } from '../../lib/funil.js';
 import { resumoDasn, textoDasn, pedidoDasn, tipoDito, anoDaDeclaracao, faseAvisoDasn, textoAvisoDasn } from '../../lib/dasn.js';
 import { passoDesafio, ehDesafio, ehRecomecar } from '../../lib/desafio.js';
 import { linhasDoArquivo, identificar, conferirMaquininha, conferirRepasses, conferirIFood, conferirIFoodConciliacao, conferirIFoodPedidos } from '../../lib/relatorios.js';
-import { contaVencida, interpretar, resumoPendente, faltaAlgo, MENU, ehMenu, comando, textoFiado, textoResumo, devedores, brl } from '../../lib/robo.js';
+import { contaVencida, interpretar, resumoPendente, faltaAlgo, MENU, ehMenu, comando, textoFiado, textoResumo, devedores, idadeFiado, brl } from '../../lib/robo.js';
 
 const GRAPH = 'https://graph.facebook.com/';
 const LIMITE_TESTE = 30; // (antigo) só para referência em textos
@@ -281,6 +281,8 @@ async function comandoConfig(env, tel, cli, fala) {
     return pedirTrocaNumero(env, tel, cli, fala);
   if (/^(meu |o )?(relatorio|relatorios|painel|planilha|minha planilha|ver tudo|dashboard|extrato do mes|meus numeros)$/.test(t))
     return botaoPainel(env, tel, '📊 Seu painel: resumo do mês, contas, fiado, comprovantes e planilha para baixar. O link é só seu, vale 30 dias, e não precisa de senha.');
+  if (/^(como (eu )?(faco para |faco pra |posso )?cancel(o|ar)( a assinatura| o plano| minha assinatura| meu plano)?|cancelar( a| minha| o| meu)? (assinatura|plano)|quero cancelar( a assinatura| o plano| minha assinatura)|cancelamento|renova sozinho|renovacao( automatica)?|como funciona a renovacao)\??$/.test(t))
+    return texto(env, tel, '📄 *Cancelar é simples e sem multa:* pela própria Hotmart, a qualquer momento. Entre em consumer.hotmart.com (Minhas compras) ou use o link do e-mail da compra.\n\n🔁 A assinatura renova sozinha na mesma data (todo mês ou todo ano) enquanto não for cancelada.\n\n↩️ Comprou há menos de 7 dias e se arrependeu? Peça o reembolso lá mesmo.\n\n📦 O que você anotou continua guardado. Quer levar tudo? Mande *planilha do ano* e eu te mando o Excel.\n\n(Queria apagar uma anotação? Use o botão ↩️ Desfazer que vem junto dela.)');
   if (/^(minha assinatura|meu plano|assinatura|plano|assinar|quero assinar|pagar assinatura|como assino|quanto custa|preco|valor)$/.test(t)) {
     const a = acesso(cli, env);
     if (PLANOS_ATIVOS.indexOf(a.plano) >= 0) return texto(env, tel, '✅ Sua assinatura está ativa. Obrigado por usar o Micro no Controle!');
@@ -315,12 +317,20 @@ async function comandoConfig(env, tel, cli, fala) {
   if (/^(falar com (um |uma )?)?(atendente|humano|pessoa|suporte|ajuda humana|atendimento)$/.test(t)) return pedirAtendente(env, tel, cli, fala);
   if (/^(apagar|excluir|deletar) (meus dados|tudo|minha conta|meu cadastro)$/.test(t))
     return botoes(env, tel, '⚠️ Isso apaga para sempre tudo o que você anotou comigo: vendas, gastos, contas, fiado, comprovantes e o cadastro do negócio. Não dá para desfazer.\n\nQuer mesmo apagar?', [{ id: 'apagartudo:sim', titulo: '🗑️ Apagar tudo' }, { id: 'naoapagar:x', titulo: '✖️ Não apagar' }]);
+  m = fala.match(/^\s*regra\s+do\s+sinal\s*[:\-]?\s*(.*)$/i);
+  if (m) {
+    const regra = m[1].trim().slice(0, 160);
+    if (!regra || /^(nenhuma|tirar|apagar|sem regra)$/i.test(regra)) { await salvarPerfil(env, tel, { sinalRegra: '' }); return texto(env, tel, '✅ Regra do sinal apagada.'); }
+    await salvarPerfil(env, tel, { sinalRegra: regra });
+    return texto(env, tel, '✅ Regra salva. Ela vai escrita junto com o Pix do sinal, antes do cliente pagar:\n\n📌 ' + regra);
+  }
   m = t.match(/^(?:cobrar |pedir )?sinal(?: de)?\s*(?:r\$\s*)?(\d{1,4}(?:[.,]\d{1,2})?)\s*(%|por ?cento|reais)?$/);
   if (m || /^(sem sinal|tirar sinal|nao cobrar sinal)$/.test(t)) {
     const sinal = m ? (m[2] && /%|cento/.test(m[2]) ? { pct: Math.min(100, parseFloat(m[1].replace(',', '.'))) } : { valor: parseFloat(m[1].replace(',', '.')) }) : null;
     const perfil = await salvarPerfil(env, tel, { sinal: sinal });
     if (!sinal) return texto(env, tel, '✅ Sem sinal: a confirmação do horário vai sem cobrança.');
     return texto(env, tel, '✅ Sinal salvo: ' + (sinal.pct ? sinal.pct + '% do serviço' : brl(sinal.valor)) + '. Quando você confirmar um horário, a mensagem para o cliente já vai com o Pix copia e cola do sinal.' +
+      (perfil.sinalRegra ? '' : '\n\n📌 Quer deixar a regra escrita antes do Pix? Mande, com as suas palavras: *regra do sinal: desmarcando com 24h de antecedência, o sinal vale para remarcar*') +
       (perfil.pix ? '' : '\n\n⚠️ Falta sua chave Pix: mande *minha chave pix é …*'));
   }
   m = fala.match(/^\s*(?:o\s+)?(?:meu\s+|nosso\s+)?cnpj\s*(?:é|e|eh|:|=|n[ºo°.]*)?\s*([0-9A-Za-z][0-9A-Za-z.\/\- ]{12,22})\s*$/i);
@@ -677,10 +687,13 @@ export async function tratar(env, m, contato, agora) {
       const nome = decodeURIComponent(ref || ''); const d = devedores(await lancamentosDe(env, tel)).find(function (p) { return p.nome === nome; });
       if (!d) return texto(env, tel, nome + ' não está devendo nada agora.');
       const perfil = await lerPerfil(env, tel);
+      const idade = idadeFiado(d, hoje);
+      const conferir = '🔎 Antes de encaminhar: confira no app do banco se ' + nome + ' já não te pagou. Só vale o Pix que caiu na conta, comprovante na tela não é dinheiro. Se já pagou, me mande *' + nome + ' pagou ' + brl(d.deve).replace('R$ ', '') + '* que eu tiro da lista.' + (idade ? '\n📒 ' + nome + ': ' + brl(d.deve) + ' · ' + idade : '');
       if (!perfil.pix) {
-        return texto(env, tel, 'Copie e mande para ' + nome + ':\n\nOi, ' + nome + '! Tudo bem? Passando pra lembrar do fiado de ' + brl(d.deve) + '. Se puder acertar no Pix, me avisa que eu te mando a chave. Obrigado!' +
+        return texto(env, tel, conferir + '\n\nCopie e mande para ' + nome + ':\n\nOi, ' + nome + '! Tudo bem? Passando pra lembrar do fiado de ' + brl(d.deve) + '. Se puder acertar no Pix, me avisa que eu te mando a chave. Obrigado!' +
           '\n\n💡 Dica: me mande *minha chave pix é* e a sua chave, que nas próximas cobranças eu já mando o Pix copia e cola com o valor certinho.');
       }
+      await texto(env, tel, conferir + '\n\nA mensagem para encaminhar vem logo abaixo 👇');
       const codigo = pixCopiaECola(perfil.pix, perfil.negocio || perfil.nomePix || cli.nome || 'Recebedor', perfil.cidade || 'Brasil', d.deve, 'FIADO');
       await texto(env, tel, 'Oi, ' + nome + '! Tudo bem? Passando pra lembrar do fiado de ' + brl(d.deve) + (perfil.negocio ? ' aqui na ' + perfil.negocio : '') + '. Pra facilitar, segue o Pix copia e cola com o valor certinho (é só colar no app do banco, em Pix → Copia e cola). Obrigado! 🙏');
       return texto(env, tel, codigo);
@@ -957,8 +970,8 @@ async function responderConsulta(env, tel, qual, hoje) {
   }
   if (qual === 'resumo' || qual.indexOf('resumo:') === 0) return texto(env, tel, textoResumo(lanc, hoje, qual.split(':')[1]));
   const d = devedores(lanc);
-  if (!d.length) return texto(env, tel, textoFiado(lanc));
-  return listaOpcoes(env, tel, textoFiado(lanc).split('\n\n')[0] + '\n\nToque em *Cobrar alguém* e escolha: eu mando a mensagem pronta' + ((await lerPerfil(env, tel)).pix ? ' e o Pix copia e cola' : '') + ' para você encaminhar.', 'Cobrar alguém', d.slice(0, 10).map(function (p) { return { id: 'cobrar:' + encodeURIComponent(p.nome), titulo: p.nome, desc: 'Deve ' + brl(p.deve) }; }));
+  if (!d.length) return texto(env, tel, textoFiado(lanc, hoje));
+  return listaOpcoes(env, tel, textoFiado(lanc, hoje).split('\n\n')[0] + '\n\nToque em *Cobrar alguém* e escolha: eu mando a mensagem pronta' + ((await lerPerfil(env, tel)).pix ? ' e o Pix copia e cola' : '') + ' para você encaminhar.', 'Cobrar alguém', d.slice(0, 10).map(function (p) { return { id: 'cobrar:' + encodeURIComponent(p.nome), titulo: p.nome, desc: ('Deve ' + brl(p.deve) + (p.desde ? ' · ' + idadeFiado({ desde: p.desde }, hoje) : '')).slice(0, 72) }; }));
 }
 
 /* ---------- tabela de preços por foto → serviços da agenda ---------- */
