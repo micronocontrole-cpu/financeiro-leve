@@ -15,7 +15,7 @@ import { lerProdutos, salvarCardapio, mostrarCardapio, abrirFecharCardapio, anot
 import { negocioDe, linkAgenda, ativarAgenda, salvarServicos, salvarExpediente, agendaDoDia, responderPedido, lerServicos, lerExpediente } from '../../lib/agenda.js';
 import { guardarTemporario, guardarArquivo, extensao, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
 import { pedidoPromo, lerPromo, legendas, textoOferta, COMO_PROMO, telefoneBonito } from '../../lib/promo.js';
-import { pedidoResposta, prepararResposta, negativa, ehDelivery, planoDelivery, mensagemCortesia, COMO_RESPONDER, DICAS_AVALIACAO } from '../../lib/avaliacao.js';
+import { pedidoResposta, prepararResposta, negativa, ehDelivery, planoDelivery, mensagemCortesia, ehPlaquinha, linkPlaquinha, COMO_RESPONDER, DICAS_AVALIACAO } from '../../lib/avaliacao.js';
 import { pedidoPerdao, textoPerdao, avisoPerdaoDoDia, avisoNotaEmpresa } from '../../lib/perdao.js';
 import { pedidoPreco, textoPreco } from '../../lib/preco.js';
 import { museLigado, museConfig, entenderFrase, lerExtratoMuse } from '../../lib/muse.js';
@@ -328,7 +328,13 @@ async function comandoConfig(env, tel, cli, fala) {
   m = fala.match(/(https?:\/\/(?:g\.page|maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.)?google\.[a-z.]+|search\.google\.com|g\.co)\/\S+)/i);
   if (m && /google|avalia/i.test(fala + m[1])) {
     await salvarPerfil(env, tel, { google: m[1] });
-    return texto(env, tel, '✅ Link do Google salvo! Agora, quando você anotar uma venda ou horário com o nome do cliente, eu ofereço o botão *⭐ Pedir avaliação* e mando a mensagem pronta para você encaminhar. Também dá para mandar "pedir avaliação para Maria" quando quiser.\n\nRegra do Google: peça para todos os clientes do mesmo jeito, sem oferecer brinde ou desconto em troca de nota.');
+    return texto(env, tel, '✅ Link do Google salvo! Agora, quando você anotar uma venda ou horário com o nome do cliente, eu ofereço o botão *⭐ Pedir avaliação* e mando a mensagem pronta para você encaminhar. Também dá para mandar "pedir avaliação para Maria" quando quiser, ou *plaquinha* para receber a placa com QR code para o balcão.\n\nRegra do Google: peça para todos os clientes do mesmo jeito, sem oferecer brinde ou desconto em troca de nota.');
+  }
+  if (ehPlaquinha(t)) {
+    const perfil = await lerPerfil(env, tel);
+    if (!perfil.google) return pedirAvaliacao(env, tel, cli, '');
+    return texto(env, tel, '⭐ Sua plaquinha com QR code para o balcão já está montada com o seu link do Google. Abra, escolha a cor e baixe para imprimir (A6, cabe num display de acrílico):\n' + linkPlaquinha(SITE, perfil.google, perfil.negocio || cli.nome) +
+      '\n\nRegra do Google: a plaquinha pode pedir avaliação para todos, mas não pode oferecer nada em troca (desconto, brinde, sobremesa).');
   }
   m = t.match(/^(?:pedir |pede |mandar |manda )?(?:uma )?avaliac(?:ao|oes)(?: (?:pra|para|pro|do|da|de) (.{2,40}))?$/);
   if (!m && /^(?:como )?(?:aumentar|melhorar|subir) (?:a |minha |minhas |as )?(?:nota|avaliac\w*)/.test(t)) {

@@ -37,3 +37,12 @@ ok(/^Oi, Rafael!/.test(mc) && /cortesia/.test(mc) && /cardapio\/bella/.test(mc) 
 r = await manda(A, 'responder avaliação do Rafael: 1 estrela, o pedido chegou frio e demorou 2 horas'); console.log(r);
 ok(/Reclamação de entrega/.test(r) && /Olá, Rafael!/.test(r) && /próximo pedido vai com uma cortesia/.test(r), 'restaurante: plano + resposta pública + mensagem da cortesia');
 ok(!/cortesia/i.test(r.split('\n→ ')[1] || ''), 'a resposta pública não fala de cortesia');
+// plaquinha de avaliação
+import { ehPlaquinha, linkPlaquinha } from '../../lib/avaliacao.js';
+ok(ehPlaquinha('plaquinha') && ehPlaquinha('placa de avaliacao') && !ehPlaquinha('qr code') && !ehPlaquinha('placa'), 'reconhece pedido da plaquinha');
+ok(linkPlaquinha('https://x.com', 'https://g.page/r/abc', 'Pizzaria Bella') === 'https://x.com/ferramentas/placa-avaliacao/#g=https%3A%2F%2Fg.page%2Fr%2Fabc&n=Pizzaria%20Bella', 'link da plaquinha já preenchido');
+const B = '5561999000099';
+r = await manda(B, 'oi');
+r = await manda(B, 'plaquinha'); ok(/meu link do google/.test(r), 'sem link do Google: explica como pegar');
+r = await manda(B, 'meu link do google é https://g.page/r/abc/review'); ok(/plaquinha/.test(r), 'ao salvar o link, oferece a plaquinha');
+r = await manda(B, 'plaquinha'); console.log(r); ok(/placa-avaliacao\/#g=https%3A%2F%2Fg\.page/.test(r) && /não pode oferecer nada em troca/.test(r), 'com link: manda a plaquinha pronta e a regra');

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plaquinha de avaliação do Google com QR code, grátis para imprimir</title>
+<meta name="description" content="Cole o link de avaliação do Google do seu negócio e baixe a plaquinha com QR code pronta para imprimir e colocar no balcão. Grátis, sem cadastro e dentro das regras do Google.">
+<link rel="canonical" href="https://micronocontrole.com/ferramentas/placa-avaliacao/">
+<meta property="og:title" content="Plaquinha de avaliação do Google, grátis"><meta property="og:description" content="QR code pronto para imprimir: o cliente aponta a câmera e avalia seu negócio.">
+<meta property="og:url" content="https://micronocontrole.com/ferramentas/placa-avaliacao/"><meta property="og:type" content="website">
+<meta property="og:image" content="https://micronocontrole.com/img/og.png"><meta name="theme-color" content="#0F3D3E">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fontes.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/origem.js"></script>
+<style>
+.cores{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cores label{position:relative}
+.cores input{position:absolute;opacity:0;inset:0}
+.cores span{display:block;text-align:center;border:1.5px solid #C9D9D5;border-radius:12px;padding:10px 4px;font-weight:600;font-size:14px;cursor:pointer;background:#FBFDFC}
+.cores span i{display:block;width:26px;height:26px;border-radius:50%;margin:0 auto 6px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.6)}
+.cores input:checked+span{border-color:var(--petroleo);box-shadow:0 0 0 2px var(--petroleo)}
+.cores input:focus-visible+span{outline:3px solid var(--menta);outline-offset:2px}
+.marca{display:flex;gap:12px;align-items:flex-start;font-size:15px;cursor:pointer;margin-top:14px}
+.marca input{width:22px;height:22px;accent-color:var(--menta-esc);flex:none;margin-top:2px}
+.marca small{display:block;color:var(--muted);font-size:13px}
+.botoes{display:grid;gap:10px;margin-top:22px}
+.botoes .btn{width:100%;justify-content:center;font-size:17px;padding:16px 18px}
+.botoes .btn-linha{background:#fff;color:var(--petroleo);border:1.5px solid var(--petroleo)}
+.aviso{font-size:14px;color:#8A3B12;background:#FFF3E8;border-radius:12px;padding:10px 14px;margin-top:10px}
+.prev{width:min(340px,100%);border-radius:18px;box-shadow:var(--sombra-obj);background:#fff;display:block}
+.regra{background:#fff;border:1px solid var(--linha);border-radius:18px;padding:18px 20px;width:min(340px,100%);font-size:14.5px;line-height:1.5}
+.regra b{display:block;margin-bottom:4px}
+.regra .ok{color:#0B7A6E}.regra .nao{color:#B03A2E}
+@media (max-width:640px){.painel{padding:22px 18px}}
+@media (max-width:350px){.topo .menu{display:none}}
+@media (max-width:480px){.topo .logo small{display:none}.topo .logo{font-size:16px;white-space:nowrap}.topo .menu .btn{font-size:14px;padding:9px 14px;white-space:nowrap}}
+@media print{body *{visibility:hidden}#impressao,#impressao *{visibility:visible}#impressao{position:fixed;inset:0;display:block!important}#impressao img{width:105mm;height:148mm}}
+#impressao{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Plaquinha de avaliação do Google com QR code", "url": "https://micronocontrole.com/ferramentas/placa-avaliacao/", "description": "Gera uma plaquinha A6 com QR code do link de avaliação do Google, pronta para imprimir e colocar no balcão.", "applicationCategory": "BusinessApplication", "operatingSystem": "Android, iOS, navegador", "inLanguage": "pt-BR", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"}, "publisher": {"@type": "Organization", "name": "Micro no Controle", "url": "https://micronocontrole.com/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Pode ter plaquinha pedindo avaliação no Google?", "acceptedAnswer": {"@type": "Answer", "text": "Pode. O que o Google proíbe é oferecer algo em troca, como desconto, brinde ou produto grátis, ou pedir avaliação só para quem gostou."}}, {"@type": "Question", "name": "Onde acho o link de avaliação do meu negócio?", "acceptedAnswer": {"@type": "Answer", "text": "No Google, pesquise o nome do seu negócio logado na conta dele e toque em Pedir avaliações; no app Perfil da Empresa, em Clientes, Avaliações, Compartilhar perfil. Copie o link."}}, {"@type": "Question", "name": "Qual tamanho imprimir?", "acceptedAnswer": {"@type": "Answer", "text": "A plaquinha sai no tamanho A6 (10,5 x 14,8 cm), que cabe num display de acrílico de mesa."}}]}</script>
+</head><body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="wrap">
+ <a class="logo" href="../../"><i></i><span>Micro no Controle<small>assistente do MEI no WhatsApp</small></span></a>
+ <nav class="menu" aria-label="Principal">
+  <a href="../../ferramentas/">Ferramentas</a><a href="../../planilhas/">Planilhas</a>
+  <a class="btn btn-menta" href="/w?o=placa-avaliacao&amp;text=avalia%C3%A7%C3%A3o">Testar grátis</a>
+ </nav></div></header>
+
+<main id="conteudo">
+<section class="f-topo"><div class="wrap">
+ <p class="trilha"><a href="../../">Início</a> / <a href="../../ferramentas/">Ferramentas grátis</a></p>
+ <h1>Plaquinha de avaliação do Google para o balcão</h1>
+ <p>Cole o link de avaliação do seu negócio e baixe a plaquinha com QR code. O cliente aponta a câmera e avalia em 30 segundos. Grátis, sem cadastro e dentro das regras do Google.</p></div></section>
+<div class="wrap">
+ <div class="f-grade">
+  <form class="painel" id="f" onsubmit="return false">
+   <h2>Monte a sua plaquinha</h2>
+   <p class="dica">Tudo acontece no seu aparelho: nada do que você digita é enviado.</p>
+   <div class="campos">
+    <div class="campo"><label for="nome">Nome do negócio</label><div class="entrada"><input id="nome" maxlength="40" placeholder="Ex.: Pizzaria Bella" autocomplete="organization"></div></div>
+    <div class="campo"><label for="link">Link de avaliação do Google<span class="ajuda">No Google, abra o perfil do seu negócio, toque em <b>Pedir avaliações</b> e copie o link.</span></label><div class="entrada"><input id="link" inputmode="url" placeholder="https://g.page/r/..." autocomplete="off"></div></div>
+    <p class="aviso" id="aviso" hidden></p>
+    <div class="campo"><label for="frase">Frase da plaquinha</label><div class="entrada"><select id="frase">
+     <option value="0">Gostou? Avalie a gente no Google</option>
+     <option value="1">Sua opinião ajuda a gente a melhorar</option>
+     <option value="2">Conta pra gente como foi</option>
+    </select><span style="padding:0 14px 0 0">▾</span></div></div>
+    <div class="campo"><label for="insta">Instagram <span class="ajuda" style="display:inline">(opcional)</span></label><div class="entrada"><span>@</span><input id="insta" maxlength="30" placeholder="seunegocio" autocapitalize="off"></div></div>
+   </div>
+   <fieldset style="border:0;margin-top:16px"><legend style="font-size:14px;font-weight:600;margin-bottom:6px">Cor</legend>
+    <div class="cores">
+     <label><input type="radio" name="cor" value="verde" checked><span><i style="background:#0E3B3C"></i>Verde</span></label>
+     <label><input type="radio" name="cor" value="preto"><span><i style="background:#151515"></i>Preto</span></label>
+     <label><input type="radio" name="cor" value="vinho"><span><i style="background:#5B1A2B"></i>Vinho</span></label>
+     <label><input type="radio" name="cor" value="azul"><span><i style="background:#123B6B"></i>Azul</span></label>
+    </div></fieldset>
+   <label class="marca"><input type="checkbox" id="credito" checked><span>Mostrar "plaquinha grátis do Micro no Controle" no rodapé<small>Ajuda outros negócios a acharem esta ferramenta. Pode desmarcar.</small></span></label>
+   <div class="botoes">
+    <button class="btn btn-menta" id="baixar" type="button">Baixar para imprimir (A6)</button>
+    <button class="btn btn-linha" id="imprimir" type="button">Imprimir agora</button>
+   </div>
+  </form>
+  <div class="resultado">
+   <img class="prev" id="prev" alt="Prévia da plaquinha de avaliação" width="340" height="479">
+   <div class="regra" aria-label="Regra do Google">
+    <b>Regra do Google, sem complicação</b>
+    <span class="ok">✔ Pode pedir avaliação para todos os clientes.</span><br>
+    <span class="nao">✘ Não pode oferecer nada em troca (desconto, brinde, sobremesa) nem pedir só para quem gostou.</span>
+   </div>
+  </div>
+ </div>
+
+ <article class="texto">
+  <h2>Como usar a plaquinha</h2>
+  <p>Baixe a imagem e leve numa gráfica rápida: peça <strong>A6 em papel couché 250 g</strong> ou <strong>adesivo de vinil</strong>. Coloque num display de acrílico de mesa (porta-folheto A6) no balcão, no caixa ou nas mesas. Antes de deixar exposta, teste: aponte a câmera do seu celular e veja se abre a página de avaliação do seu negócio.</p>
+  <h2>Responder as avaliações também conta</h2>
+  <p>Quem lê as avaliações repara em como o negócio responde, principalmente as críticas. O assistente do Micro no Controle prepara a resposta pelo WhatsApp: mande <strong>responder avaliação</strong> e cole o que o cliente escreveu. Você confere e publica.</p>
+  <h2>Perguntas frequentes</h2>
+  <details><summary>Pode ter plaquinha pedindo avaliação?</summary><p>Pode. O próprio Google oferece o link e o QR code para pedir avaliações. O que é proibido é oferecer qualquer coisa em troca da avaliação, da mudança ou da remoção de uma avaliação, e pedir só para quem gostou.</p></details>
+  <details><summary>Não acho o botão "Pedir avaliações". E agora?</summary><p>Você precisa estar logado na conta do Google que gerencia o perfil do negócio. Pesquise o nome do negócio no Google ou abra o app Perfil da Empresa: Clientes → Avaliações → Compartilhar perfil.</p></details>
+  <details><summary>Vocês guardam meu link?</summary><p>Não. A plaquinha é desenhada no seu aparelho. Se você usar o assistente no WhatsApp, ele guarda o link só para montar as mensagens de pedido de avaliação.</p></details>
+ </article>
+ <div class="cta-kit"><div><strong>Quer pedir e responder avaliações pelo WhatsApp?</strong>
+  <p>A cada cliente atendido, o assistente entrega a mensagem pronta com o seu link para você encaminhar, e prepara a resposta para as avaliações. 7 dias grátis.</p></div>
+  <a class="btn btn-menta" href="/w?o=placa-avaliacao-cta&amp;text=avalia%C3%A7%C3%A3o">Testar no WhatsApp</a></div>
+</div></main>
+<div id="impressao"><img id="impImg" alt=""></div>
+
+<footer class="rodape"><div class="wrap">
+ <div><a class="logo" href="../../"><i></i><span>Micro no Controle<small>assistente do MEI no WhatsApp</small></span></a>
+  <p style="margin-top:14px;max-width:36ch">Ferramentas e materiais práticos para o financeiro de restaurantes, comércio e MEI.</p></div>
+ <div><h4>Ferramentas grátis</h4>
+  <a href="../../ferramentas/recibo/">Recibo e orçamento em PDF</a>
+  <a href="../../ferramentas/placa-avaliacao/">Plaquinha de avaliação do Google</a>
+  <a href="../../ferramentas/consulta-cnpj/">Consulta de CNPJ do MEI</a>
+  <a href="../../ferramentas/lembrete-das/">Lembrete do DAS no celular</a>
+  <a href="../../ferramentas/taxa-da-maquininha/">Taxa da maquininha</a></div>
+ <div><h4>Micro no Controle</h4>
+  <a href="../../planilhas/">Planilhas premium grátis</a>
+  <a href="https://www.instagram.com/solucoesmicronocontrole/" rel="noopener">Instagram</a>
+  <a href="mailto:contato@micronocontrole.com">contato@micronocontrole.com</a></div>
+ <p class="fino">Ferramenta independente, sem vínculo com o Google. Google é marca da Google LLC. © 2026 Micro no Controle. Não usamos pixel de anúncios nem cookies de rastreamento.</p>
+</div></footer>
+<script src="/assets/vendor/qrcode.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var CORES = { verde: ['#0E3B3C', '#2EC4B6'], preto: ['#151515', '#FFCF3A'], vinho: ['#5B1A2B', '#F2B8C6'], azul: ['#123B6B', '#7CC4FF'] };
+  var FRASES = [['Gostou?', 'Avalie a gente no Google'], ['Sua opinião', 'ajuda a gente a melhorar'], ['Conta pra gente', 'como foi a sua experiência']];
+  var KEY = 'mnc-placa-avaliacao', cv = null;
+  function ler() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function gravar(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+  function qr(g, texto, x, y, lado) {
+    var q = qrcode(0, 'M'); q.addData(texto); q.make();
+    var n = q.getModuleCount(), cel = lado / (n + 4);
+    g.fillStyle = '#fff'; g.fillRect(x, y, lado, lado); g.fillStyle = '#000';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(Math.floor(x + (c + 2) * cel), Math.floor(y + (r + 2) * cel), Math.ceil(cel), Math.ceil(cel));
+  }
+  function quebra(g, txt, max) {
+    var ps = String(txt).split(' '), linhas = [], l = '';
+    ps.forEach(function (p) { var t = l ? l + ' ' + p : p; if (g.measureText(t).width > max && l) { linhas.push(l); l = p; } else l = t; });
+    if (l) linhas.push(l); return linhas;
+  }
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function estrela(g, cx, cy, r) {
+    g.beginPath(); for (var i = 0; i < 10; i++) { var a = Math.PI / 5 * i - Math.PI / 2, rad = i % 2 ? r * .45 : r; g.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); } g.closePath(); g.fill();
+  }
+  /* A6 em 300 dpi: 1240 x 1748 */
+  function desenhar(d) {
+    var W = 1240, H = 1748, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d'), cor = CORES[d.cor] || CORES.verde, f = FRASES[d.frase] || FRASES[0];
+    var fam = '"Figtree", system-ui, sans-serif';
+    g.fillStyle = cor[0]; g.fillRect(0, 0, W, H);
+    g.textAlign = 'center'; g.fillStyle = '#fff';
+    g.font = '800 88px ' + fam;
+    var nome = quebra(g, d.nome || 'Seu negócio', W - 180), y = 240;
+    nome.slice(0, 2).forEach(function (l) { g.fillText(l, W / 2, y); y += 100; });
+    y += 40;
+    g.fillStyle = cor[1];
+    for (var i = 0; i < 5; i++) estrela(g, W / 2 + (i - 2) * 92, y, 34);
+    y += 120;
+    g.fillStyle = '#fff'; g.font = '800 80px ' + fam; g.fillText(f[0], W / 2, y);
+    g.fillStyle = 'rgba(255,255,255,.86)'; g.font = '500 52px ' + fam; g.fillText(f[1], W / 2, y + 70);
+    var lado = 720, x = (W - lado) / 2, yq = y + 150;
+    g.fillStyle = '#fff'; rr(g, x - 30, yq - 30, lado + 60, lado + 60, 40); g.fill();
+    if (d.link) qr(g, d.link, x, yq, lado);
+    else { g.fillStyle = '#E6EFED'; g.fillRect(x, yq, lado, lado); g.fillStyle = '#6B7F7D'; g.font = '600 40px ' + fam; g.fillText('cole o link do Google', W / 2, yq + lado / 2); }
+    g.fillStyle = '#fff'; g.font = '600 46px ' + fam; g.fillText('Aponte a câmera do celular', W / 2, yq + lado + 120);
+    g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '500 36px ' + fam; g.fillText('Leva menos de um minuto. Obrigado!', W / 2, yq + lado + 180);
+    var rod = d.insta ? '@' + d.insta.replace(/^@/, '') : '';
+    if (rod) { g.fillStyle = cor[1]; g.font = '700 42px ' + fam; g.fillText(rod, W / 2, H - (d.credito ? 120 : 80)); }
+    if (d.credito) { g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '500 28px ' + fam; g.fillText('plaquinha grátis do Micro no Controle · micronocontrole.com', W / 2, H - 56); }
+    return c;
+  }
+  function dados() {
+    return { nome: $('nome').value.trim(), link: $('link').value.trim(), frase: +$('frase').value, insta: $('insta').value.trim(), cor: document.querySelector('input[name=cor]:checked').value, credito: $('credito').checked };
+  }
+  function linkOk(l) { return /^https?:\/\/(g\.page|maps\.app\.goo\.gl|goo\.gl\/maps|g\.co|search\.google\.com|(www\.)?google\.[a-z.]+)\//i.test(l); }
+  function atualizar() {
+    var d = dados(), av = $('aviso');
+    if (d.link && !/^https?:\/\//i.test(d.link)) { av.textContent = 'O link começa com https:// — copie o link inteiro do botão "Pedir avaliações".'; av.hidden = false; d.link = ''; }
+    else if (d.link && !linkOk(d.link)) { av.textContent = 'Esse link não parece ser do Google. Confira se copiou o link de "Pedir avaliações" do seu perfil.'; av.hidden = false; }
+    else av.hidden = true;
+    gravar(d);
+    cv = desenhar(d);
+    $('prev').src = cv.toDataURL('image/png');
+  }
+  // preenche pelo link que o assistente manda (#g=...&n=...) ou pelo que ficou salvo
+  var s = ler(), h = new URLSearchParams(location.hash.slice(1));
+  $('nome').value = h.get('n') || s.nome || '';
+  $('link').value = h.get('g') || s.link || '';
+  $('insta').value = s.insta || '';
+  if (s.frase) $('frase').value = s.frase;
+  if (s.cor) { var r = document.querySelector('input[name=cor][value="' + s.cor + '"]'); if (r) r.checked = true; }
+  if (s.credito === false) $('credito').checked = false;
+  $('f').addEventListener('input', atualizar); $('f').addEventListener('change', atualizar);
+  function pronto() {
+    var d = dados();
+    if (!d.link || !/^https?:\/\//i.test(d.link)) { $('aviso').textContent = 'Cole o link de avaliação do Google antes de baixar.'; $('aviso').hidden = false; $('link').focus(); return false; }
+    return true;
+  }
+  $('baixar').onclick = function () {
+    if (!pronto()) return;
+    var a = document.createElement('a'); a.download = 'plaquinha-avaliacao-google-A6.png'; a.href = cv.toDataURL('image/png'); a.click();
+  };
+  $('imprimir').onclick = function () {
+    if (!pronto()) return;
+    $('impImg').src = cv.toDataURL('image/png'); setTimeout(function () { window.print(); }, 150);
+  };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(atualizar); else atualizar();
+  atualizar();
+})();
+</script>
+</body></html>

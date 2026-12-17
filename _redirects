@@ -14,3 +14,5 @@
 /orcamento          /ferramentas/recibo/?tipo=orcamento  301
 /cnpj               /ferramentas/consulta-cnpj/  301
 /das                /ferramentas/lembrete-das/   301
+/plaquinha          /ferramentas/placa-avaliacao/  301
+/avaliacao          /ferramentas/placa-avaliacao/  301
