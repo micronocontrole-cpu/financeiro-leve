@@ -26,3 +26,14 @@ r = await manda(A, 'responder avaliação do João: 1 estrela, atendimento péss
 ok(/Resposta pronta/.test(r) && /é uma crítica/.test(r) && /Olá, João!/.test(r) && /Responder/.test(r), 'pelo WhatsApp: duas mensagens, a segunda só a resposta');
 r = await manda(A, 'responder avaliação'); ok(/cole o que ela escreveu/.test(r), 'sem texto: explica como mandar');
 r = await manda(A, 'como melhorar minhas avaliações?'); console.log(r); ok(/Responda \*todas\*/.test(r) && /meu link do google/.test(r), 'dicas para subir a nota (e pede o link se não tem)');
+// restaurante: reclamação de entrega
+import { ehDelivery, viaApp, planoDelivery, mensagemCortesia } from '../../lib/avaliacao.js';
+ok(ehDelivery('o pedido chegou frio e demorou') && !ehDelivery('atendimento ruim no salão'), 'percebe reclamação de entrega');
+ok(viaApp('pedi pelo ifood e veio errado') && !viaApp('pedi pelo whatsapp'), 'percebe que veio do aplicativo');
+const pl = planoDelivery({ texto: 'pedi pelo ifood e veio frio' });
+ok(/sem condição/.test(pl) && /Nunca peça para mudar ou apagar a avaliação/.test(pl) && /não use o telefone ou os dados do pedido/.test(pl), 'plano avisa as regras do Google e do aplicativo');
+const mc = mensagemCortesia({ nome: 'Rafael Lima', texto: '' }, 'Pizzaria Bella', 'https://micronocontrole.com/cardapio/bella');
+ok(/^Oi, Rafael!/.test(mc) && /cortesia/.test(mc) && /cardapio\/bella/.test(mc) && !/avalia/.test(mc), 'mensagem da cortesia: sem condição e sem falar de avaliação');
+r = await manda(A, 'responder avaliação do Rafael: 1 estrela, o pedido chegou frio e demorou 2 horas'); console.log(r);
+ok(/Reclamação de entrega/.test(r) && /Olá, Rafael!/.test(r) && /próximo pedido vai com uma cortesia/.test(r), 'restaurante: plano + resposta pública + mensagem da cortesia');
+ok(!/cortesia/i.test(r.split('\n→ ')[1] || ''), 'a resposta pública não fala de cortesia');

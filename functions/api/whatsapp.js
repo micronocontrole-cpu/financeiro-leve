@@ -11,11 +11,11 @@ import { contasPorSemana, textoSemanas, planilhaContas, conferenciaParaGuardar, 
 import { MIME_XLSX } from '../../lib/xlsx.js';
 import { chavePix, pixCopiaECola } from '../../lib/pix.js';
 import { resumoDoDia, mensagemDeVolta } from '../../lib/agentes.js';
-import { lerProdutos, salvarCardapio, mostrarCardapio, abrirFecharCardapio, anotarPedido, mudarPedido, qrMesas } from '../../lib/cardapio.js';
+import { lerProdutos, salvarCardapio, mostrarCardapio, abrirFecharCardapio, anotarPedido, mudarPedido, qrMesas, slugDoTel, linkCardapio } from '../../lib/cardapio.js';
 import { negocioDe, linkAgenda, ativarAgenda, salvarServicos, salvarExpediente, agendaDoDia, responderPedido, lerServicos, lerExpediente } from '../../lib/agenda.js';
 import { guardarTemporario, guardarArquivo, extensao, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
 import { pedidoPromo, lerPromo, legendas, textoOferta, COMO_PROMO, telefoneBonito } from '../../lib/promo.js';
-import { pedidoResposta, prepararResposta, negativa, COMO_RESPONDER, DICAS_AVALIACAO } from '../../lib/avaliacao.js';
+import { pedidoResposta, prepararResposta, negativa, ehDelivery, planoDelivery, mensagemCortesia, COMO_RESPONDER, DICAS_AVALIACAO } from '../../lib/avaliacao.js';
 import { pedidoPerdao, textoPerdao, avisoPerdaoDoDia, avisoNotaEmpresa } from '../../lib/perdao.js';
 import { pedidoPreco, textoPreco } from '../../lib/preco.js';
 import { museLigado, museConfig, entenderFrase, lerExtratoMuse } from '../../lib/muse.js';
@@ -221,6 +221,12 @@ async function comandoConfig(env, tel, cli, fala) {
     const perfil = await lerPerfil(env, tel);
     const r = await prepararResposta(env, pAval, perfil.negocio || cli.nome, telefoneBonito(tel));
     registrar(env, 'resp_avaliacao', r.ia ? 'ia' : 'modelo');
+    if (negativa(pAval.texto, pAval.estrelas) && ehDelivery(pAval.texto)) {
+      const slug = await slugDoTel(env, ctxRobo, tel);
+      await texto(env, tel, planoDelivery(pAval) + '\n\nAs próximas duas mensagens são para copiar 👇');
+      await texto(env, tel, r.texto);
+      return texto(env, tel, mensagemCortesia(pAval, perfil.negocio || cli.nome, slug ? linkCardapio(slug) : ''));
+    }
     await texto(env, tel, '✍️ Resposta pronta' + (negativa(pAval.texto, pAval.estrelas) ? ' (é uma crítica: respondi com calma, sem discutir, chamando para resolver no privado)' : '') +
       '. Confira, mude o que quiser, copie a próxima mensagem e cole em *Responder* na avaliação do Google 👇');
     return texto(env, tel, r.texto);
