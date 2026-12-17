@@ -1,0 +1,28 @@
+// Responder avaliação do Google pelo WhatsApp: o robô prepara, o dono cola no Google
+import { instalar, manda as mb } from './mock.mjs';
+import { onRequestPost as wpost } from '../../functions/api/whatsapp.js';
+import { pedidoResposta, lerEstrelas, negativa, respostaModelo, respostaValida, prepararResposta } from '../../lib/avaliacao.js';
+instalar();
+const manda = (de, m) => mb(wpost, de, m);
+const ok = (c, msg) => { if (!c) { console.log('❌ FALHOU: ' + msg); process.exitCode = 1; } else console.log('✅ ' + msg); };
+let p = pedidoResposta('responder avaliação da Maria: 2 estrelas, demorou muito e veio frio');
+ok(p && p.nome === 'Maria' && p.estrelas === 2 && /demorou/.test(p.texto) && !/estrelas/.test(p.texto), 'lê nome, estrelas e texto');
+ok(pedidoResposta('me ajuda a responder esse comentário: amei o bolo!') && pedidoResposta('resposta para avaliação: ótimo atendimento').texto === 'ótimo atendimento', 'outras formas de pedir');
+ok(pedidoResposta('responder avaliação').texto === '', 'pedido sem texto');
+ok(!pedidoResposta('vendi 50 no pix') && !pedidoResposta('pedir avaliação para Maria'), 'não confunde com outras coisas');
+ok(lerEstrelas('★★★★★ amei') === 5 && lerEstrelas('nota 1 péssimo') === 1, 'estrelas em símbolo e "nota"');
+ok(negativa('demorou demais', 0) && !negativa('amei tudo, recomendo', 0) && negativa('bom', 2), 'percebe crítica');
+const neg = respostaModelo({ nome: 'Maria Silva', texto: 'veio frio', estrelas: 2 }, 'Doces da Ana', '(61) 99999-0000');
+ok(/^Olá, Maria!/.test(neg) && /Sentimos muito/.test(neg) && /\(61\) 99999-0000/.test(neg) && /Doces da Ana$/.test(neg), 'resposta pronta para crítica');
+ok(/Muito obrigado/.test(respostaModelo({ nome: '', texto: 'amei', estrelas: 5 }, 'Doces da Ana')), 'resposta pronta para elogio');
+ok(!respostaValida('Olá! Volte e ganhe 10% de desconto na próxima compra, obrigado pela avaliação.') && !respostaValida('Obrigado! Se puder, mude a nota para 5 estrelas depois, ficamos gratos.'), 'barra brinde e pedido de mudar nota');
+const fake = { AI: { run: async () => ({ response: 'Oi! Ganhe um brinde se mudar sua nota para cinco estrelas, combinado?' }) } };
+ok(!(await prepararResposta(fake, { nome: 'Ana', texto: 'ruim', estrelas: 1 }, 'Loja')).ia, 'se a IA errar a regra, usa a resposta pronta');
+const boa = { AI: { run: async () => ({ response: 'Olá, Ana! Obrigado por contar. Sentimos muito pela demora e queremos resolver: fale com a gente no WhatsApp. Loja' }) } };
+ok((await prepararResposta(boa, { nome: 'Ana', texto: 'demorou', estrelas: 2 }, 'Loja')).ia, 'usa a IA quando a resposta segue as regras');
+const A = '5561999000088';
+let r = await manda(A, 'oi');
+r = await manda(A, 'responder avaliação do João: 1 estrela, atendimento péssimo'); console.log(r);
+ok(/Resposta pronta/.test(r) && /é uma crítica/.test(r) && /Olá, João!/.test(r) && /Responder/.test(r), 'pelo WhatsApp: duas mensagens, a segunda só a resposta');
+r = await manda(A, 'responder avaliação'); ok(/cole o que ela escreveu/.test(r), 'sem texto: explica como mandar');
+r = await manda(A, 'como melhorar minhas avaliações?'); console.log(r); ok(/Responda \*todas\*/.test(r) && /meu link do google/.test(r), 'dicas para subir a nota (e pede o link se não tem)');

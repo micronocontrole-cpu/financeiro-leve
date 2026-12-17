@@ -14,7 +14,8 @@ import { resumoDoDia, mensagemDeVolta } from '../../lib/agentes.js';
 import { lerProdutos, salvarCardapio, mostrarCardapio, abrirFecharCardapio, anotarPedido, mudarPedido, qrMesas } from '../../lib/cardapio.js';
 import { negocioDe, linkAgenda, ativarAgenda, salvarServicos, salvarExpediente, agendaDoDia, responderPedido, lerServicos, lerExpediente } from '../../lib/agenda.js';
 import { guardarTemporario, guardarArquivo, extensao, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
-import { pedidoPromo, lerPromo, legendas, textoOferta, COMO_PROMO } from '../../lib/promo.js';
+import { pedidoPromo, lerPromo, legendas, textoOferta, COMO_PROMO, telefoneBonito } from '../../lib/promo.js';
+import { pedidoResposta, prepararResposta, negativa, COMO_RESPONDER, DICAS_AVALIACAO } from '../../lib/avaliacao.js';
 import { pedidoPerdao, textoPerdao, avisoPerdaoDoDia, avisoNotaEmpresa } from '../../lib/perdao.js';
 import { pedidoPreco, textoPreco } from '../../lib/preco.js';
 import { museLigado, museConfig, entenderFrase, lerExtratoMuse } from '../../lib/muse.js';
@@ -213,6 +214,17 @@ async function comandoConfig(env, tel, cli, fala) {
   // divulgar uma promoção: "promoção: bolo de pote 3 por 20 até sábado"
   const pPromo = pedidoPromo(fala);
   if (pPromo) return criarPromo(env, tel, pPromo.texto, null);
+  // responder avaliação do Google: "responder avaliação da Maria: demorou muito"
+  const pAval = pedidoResposta(fala);
+  if (pAval) {
+    if (pAval.texto.length < 3) return texto(env, tel, COMO_RESPONDER);
+    const perfil = await lerPerfil(env, tel);
+    const r = await prepararResposta(env, pAval, perfil.negocio || cli.nome, telefoneBonito(tel));
+    registrar(env, 'resp_avaliacao', r.ia ? 'ia' : 'modelo');
+    await texto(env, tel, '✍️ Resposta pronta' + (negativa(pAval.texto, pAval.estrelas) ? ' (é uma crítica: respondi com calma, sem discutir, chamando para resolver no privado)' : '') +
+      '. Confira, mude o que quiser, copie a próxima mensagem e cole em *Responder* na avaliação do Google 👇');
+    return texto(env, tel, r.texto);
+  }
   // precificador: "preço: custo 5,50, iFood 27%" (só "preço" sozinho continua sendo o preço da assinatura)
   const pPreco = pedidoPreco(fala);
   if (pPreco && (pPreco.custo > 0 || /^(calcul|precific|quanto)/.test(t))) { await registrar(env, 'preco', String(pPreco.custo)); return texto(env, tel, textoPreco(pPreco)); }
@@ -313,7 +325,12 @@ async function comandoConfig(env, tel, cli, fala) {
     return texto(env, tel, '✅ Link do Google salvo! Agora, quando você anotar uma venda ou horário com o nome do cliente, eu ofereço o botão *⭐ Pedir avaliação* e mando a mensagem pronta para você encaminhar. Também dá para mandar "pedir avaliação para Maria" quando quiser.\n\nRegra do Google: peça para todos os clientes do mesmo jeito, sem oferecer brinde ou desconto em troca de nota.');
   }
   m = t.match(/^(?:pedir |pede |mandar |manda )?(?:uma )?avaliac(?:ao|oes)(?: (?:pra|para|pro|do|da|de) (.{2,40}))?$/);
-  if (m || /^(?:como )?(?:aumentar|melhorar|subir) (?:minha |as )?(?:nota|avaliac\w*)/.test(t)) return pedirAvaliacao(env, tel, cli, m && m[1] ? ((fala.match(/(?:pra|para|pro|do|da|de)\s+([^?!.]{2,40})[?!.]*\s*$/i) || [])[1] || '') : '');
+  if (!m && /^(?:como )?(?:aumentar|melhorar|subir) (?:a |minha |minhas |as )?(?:nota|avaliac\w*)/.test(t)) {
+    if ((await lerPerfil(env, tel)).google) return texto(env, tel, DICAS_AVALIACAO);
+    await texto(env, tel, DICAS_AVALIACAO);
+    return pedirAvaliacao(env, tel, cli, '');
+  }
+  if (m) return pedirAvaliacao(env, tel, cli, m[1] ? ((fala.match(/(?:pra|para|pro|do|da|de)\s+([^?!.]{2,40})[?!.]*\s*$/i) || [])[1] || '') : '');
   if (/^(falar com (um |uma )?)?(atendente|humano|pessoa|suporte|ajuda humana|atendimento)$/.test(t)) return pedirAtendente(env, tel, cli, fala);
   if (/^(apagar|excluir|deletar) (meus dados|tudo|minha conta|meu cadastro)$/.test(t))
     return botoes(env, tel, '⚠️ Isso apaga para sempre tudo o que você anotou comigo: vendas, gastos, contas, fiado, comprovantes e o cadastro do negócio. Não dá para desfazer.\n\nQuer mesmo apagar?', [{ id: 'apagartudo:sim', titulo: '🗑️ Apagar tudo' }, { id: 'naoapagar:x', titulo: '✖️ Não apagar' }]);
