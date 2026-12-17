@@ -2,7 +2,7 @@
    vale 30 dias, não precisa de senha e para de valer com "cancelar meus links".
    GET  ?t=…            → lançamentos, perfil, conferências, cardápio e serviços da agenda
    GET  ?t=…&arquivo=ID → abre o comprovante (link assinado do Storage, 10 minutos)
-   POST {t, acao, …}    → editar | apagar | pagar (lançamento) · perfil · cardapio · servicos
+   POST {t, acao, …}    → editar | apagar | pagar (lançamento) · perfil · cardapio · servicos · fiado · cliente (caderno do fiado)
    Tudo o que muda aqui não gasta mensagem do WhatsApp. */
 import { arquivosDe, linkAssinado, apagarArquivos } from '../../lib/arquivos.js';
 import { chavePix } from '../../lib/pix.js';
@@ -10,6 +10,7 @@ import { slugDoTel, cardapioDoSlug, linkCardapio } from '../../lib/cardapio.js';
 import { negocioDe, linkAgenda } from '../../lib/agenda.js';
 import { sb, lerPerfil, salvarPerfil, acesso, linkAssinar, hojeSP, linkDoCliente, conferenciasDe, ctxRobo } from './whatsapp.js';
 import { resumoConferencia } from '../../lib/semana.js';
+import { chave, resolverNome } from '../../lib/caderno.js';
 
 const json = function (o, status) { return new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } }); };
 const VENCEU = 'Esse link venceu. Mande "relatório" para o robô no WhatsApp que ele manda um novo.';
@@ -48,6 +49,7 @@ export async function onRequestGet({ request, env }) {
     negocio: perfil.negocio || cli.nome || '',
     plano: { nome: a.plano, ativo: a.ok, resta: a.resta || 0, assinar: linkAssinar(env) },
     perfil: { negocio: perfil.negocio || '', cidade: perfil.cidade || '', pix: perfil.pix || '', google: perfil.google || '', sinal: perfil.sinal || null },
+    fiado: { apelidos: perfil.apelidos || {}, prazos: perfil.prazos || {} },
     cardapio: card ? { link: linkCardapio(slug), fechado: !!card.fechado, itens: (card.itens || []).map(function (i) { return { nome: i.nome, preco: i.preco, cat: i.cat || '' }; }) } : null,
     agenda: neg ? { link: linkAgenda(neg), servicos: servicos || [] } : null,
     lancamentos: (lanc || []).map(function (l) { return Object.assign(l, { arquivo: !!arqs[l.id] }); }),
@@ -147,6 +149,36 @@ export async function onRequestPost({ request, env }) {
     await sb(env, 'servicos?negocio=eq.' + n.id, { method: 'PATCH', body: { ativo: false } });
     await sb(env, 'servicos', { method: 'POST', body: lista.map(function (s, i) { return { negocio: n.id, nome: s.nome, preco: s.preco, minutos: s.minutos, ativo: true, ordem: i }; }) });
     return json({ ok: true, agenda: { link: linkAgenda(n), servicos: lista } });
+  }
+
+  /* caderno do fiado (tela de balcão): lançar compra/pagamento e salvar apelido e data combinada */
+  if (acao === 'fiado') {
+    const cli = ((await sb(env, 'wa_clientes?telefone=eq.' + enc + '&limit=1')) || [])[0] || {};
+    const a = acesso(cli, env);
+    if (!a.ok) return json({ ok: false, msg: 'Seu teste grátis terminou. Para continuar anotando no caderno, assine: ' + linkAssinar(env) }, 402);
+    const perfil = await lerPerfil(env, tel);
+    const nome = resolverNome(limpo(d.nome, 60), perfil.apelidos || {}), v = valor(d.valor), mov = String(d.mov || '');
+    if (!nome) return json({ ok: false, msg: 'Coloque o nome do cliente.' }, 400);
+    if (v === null) return json({ ok: false, msg: 'Valor inválido.' }, 400);
+    if (mov !== 'comprou' && mov !== 'pagou') return json({ ok: false, msg: 'Escolha Comprou ou Pagou.' }, 400);
+    const l = { id: crypto.randomUUID(), telefone: tel, tipo: mov === 'pagou' ? 'receb' : 'venda', forma: mov === 'pagou' ? null : 'fiado', valor: v, nome: nome,
+      descricao: limpo(d.descricao, 80) || null, data: dataIso(d.data) || hojeSP(), sem_data: false, pago: false, recorrencia: 'nao', origem: 'balcao' };
+    await sb(env, 'wa_lancamentos', { method: 'POST', body: [l] });
+    delete l.telefone;
+    return json({ ok: true, lancamento: l });
+  }
+  if (acao === 'cliente') {
+    const perfil = await lerPerfil(env, tel), nome = limpo(d.nome, 60);
+    if (!nome) return json({ ok: false, msg: 'Cliente inválido.' }, 400);
+    const apel = Object.assign({}, perfil.apelidos || {}), prazos = Object.assign({}, perfil.prazos || {}), k = chave(nome);
+    if (d.apelido !== undefined) {
+      Object.keys(apel).forEach(function (x) { const n = apel[x] && typeof apel[x] === 'object' ? apel[x].n : apel[x]; if (chave(n) === k) delete apel[x]; });
+      const ap = limpo(d.apelido, 30);
+      if (ap && chave(ap) !== k) { if (Object.keys(apel).length >= 300) return json({ ok: false, msg: 'Limite de 300 apelidos.' }, 400); apel[chave(ap)] = { n: nome, a: ap }; }
+    }
+    if (d.prazo !== undefined) { const p = dataIso(d.prazo); if (p) prazos[k] = p; else delete prazos[k]; }
+    const novo = await salvarPerfil(env, tel, { apelidos: apel, prazos: prazos });
+    return json({ ok: true, fiado: { apelidos: novo.apelidos || {}, prazos: novo.prazos || {} } });
   }
 
   return json({ ok: false, msg: 'Ação desconhecida.' }, 400);

@@ -137,7 +137,7 @@ h3.sub{font-family:var(--display);font-size:17px;font-weight:800;margin-top:18px
       </ul>
       <a class="btn s mini" href="/planilhas/arquivo/kit-planilhas-premium-micro-no-controle.zip" download>Baixar todos os modelos (.zip)</a>
     </section>
-    <section><h2>Quem me deve <small id="fiadoTot"></small></h2><ul id="fiado"></ul></section>
+    <section><h2>Quem me deve <small id="fiadoTot"></small></h2><ul id="fiado"></ul><a class="btn s" id="lCaderno" href="/painel/fiado/">📒 Abrir o caderno do fiado (balcão)</a></section>
     <section><h2>Para onde foi o dinheiro</h2><div id="cats"></div></section>
     <section>
       <h2>Lançamentos do mês <small id="qtd"></small></h2>
@@ -183,5 +183,6 @@ h3.sub{font-family:var(--display);font-size:17px;font-weight:800;margin-top:18px
   <button class="btn s" id="ePagar" type="button">Marcar paga hoje</button><button class="btn perigo" id="eApagar" type="button">Apagar</button></div>
 </dialog>
 <script src="/painel/painel.js"></script>
+<script>document.getElementById('lCaderno').href = '/painel/fiado/' + location.hash;</script>
 </body>
 </html>

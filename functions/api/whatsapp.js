@@ -11,6 +11,7 @@ import { contasPorSemana, textoSemanas, planilhaContas, conferenciaParaGuardar, 
 import { MIME_XLSX } from '../../lib/xlsx.js';
 import { chavePix, pixCopiaECola } from '../../lib/pix.js';
 import { resumoDoDia, mensagemDeVolta } from '../../lib/agentes.js';
+import { pedidoSaldo, pedidoApelido, separarApelido, acharCliente, textoSaldo, resolverNome, apelidoDe, chave } from '../../lib/caderno.js';
 import { lerProdutos, salvarCardapio, mostrarCardapio, abrirFecharCardapio, anotarPedido, mudarPedido, qrMesas, slugDoTel, linkCardapio } from '../../lib/cardapio.js';
 import { negocioDe, linkAgenda, ativarAgenda, salvarServicos, salvarExpediente, agendaDoDia, responderPedido, lerServicos, lerExpediente } from '../../lib/agenda.js';
 import { guardarTemporario, guardarArquivo, extensao, moverArquivo, apagarArquivos, arquivosDe, linkAssinado, pedidoDeArquivo, escolherLancamentos } from '../../lib/arquivos.js';
@@ -231,6 +232,12 @@ async function comandoConfig(env, tel, cli, fala) {
       '. Confira, mude o que quiser, copie a próxima mensagem e cole em *Responder* na avaliação do Google 👇');
     return texto(env, tel, r.texto);
   }
+  // caderno do fiado: "quanto o Zé deve?", "Zé = José da Silva", "caderno"
+  const pSaldo = pedidoSaldo(fala);
+  if (pSaldo) return consultarSaldo(env, tel, pSaldo);
+  const pApel = pedidoApelido(fala);
+  if (pApel) return salvarApelido(env, tel, pApel);
+  if (/^(meu |o |abrir (o )?)?(caderno|caderneta)( do fiado| de fiado)?$|^(tela do |tela de )?(balcao|fiado no balcao)$|^tela do fiado$/.test(t)) return botaoCaderno(env, tel);
   // precificador: "preço: custo 5,50, iFood 27%" (só "preço" sozinho continua sendo o preço da assinatura)
   const pPreco = pedidoPreco(fala);
   if (pPreco && (pPreco.custo > 0 || /^(calcul|precific|quanto)/.test(t))) { await registrar(env, 'preco', String(pPreco.custo)); return texto(env, tel, textoPreco(pPreco)); }
@@ -712,6 +719,7 @@ export async function tratar(env, m, contato, agora) {
     const id = (m.interactive.button_reply || m.interactive.list_reply || {}).id || '';
     const [acao, ref] = id.split(':');
     if (acao === 'contas' || acao === 'fiado' || acao === 'resumo') return responderConsulta(env, tel, acao, hoje);
+    if (acao === 'saldo') return consultarSaldo(env, tel, decodeURIComponent(ref || ''));
     if (acao === 'cobrar') {
       const nome = decodeURIComponent(ref || ''); const d = devedores(await lancamentosDe(env, tel)).find(function (p) { return p.nome === nome; });
       if (!d) return texto(env, tel, nome + ' não está devendo nada agora.');
@@ -897,8 +905,42 @@ export async function tratar(env, m, contato, agora) {
 }
 
 /* Grava os itens (confirmados ou anotados direto) e devolve o que vai junto na resposta */
+/* ---------- caderno do fiado (lib/caderno.js) ---------- */
+async function consultarSaldo(env, tel, falado) {
+  const [lanc, perfil] = await Promise.all([lancamentosDe(env, tel), lerPerfil(env, tel)]);
+  const apel = perfil.apelidos || {}, r = acharCliente(falado, lanc || [], apel);
+  if (r.varios) return listaOpcoes(env, tel, 'Achei mais de um com "' + falado + '". Qual deles?', 'Escolher', r.varios.map(function (c) { return { id: 'saldo:' + encodeURIComponent(c.nome), titulo: c.nome.slice(0, 24), desc: (c.deve > 0.009 ? 'Deve ' + brl(c.deve) : 'Quite').slice(0, 72) }; }));
+  if (!r.cliente) return texto(env, tel, 'Não achei "' + (r.nome || falado) + '" no seu fiado. Para anotar, mande do seu jeito: "' + (r.nome || falado) + ' levou 30 fiado".\n\nSe ele tem apelido, me diga quem é: *Zé = José da Silva*.');
+  const c = r.cliente, corpo = textoSaldo(c, hojeSP(), (perfil.prazos || {})[chave(c.nome)], apelidoDe(c.nome, apel));
+  if (c.deve > 0.009) return botoes(env, tel, corpo.slice(0, 1024), [{ id: 'cobrar:' + encodeURIComponent(c.nome), titulo: '💰 Cobrar' }]);
+  return texto(env, tel, corpo);
+}
+async function salvarApelido(env, tel, p) {
+  const lanc = (await lancamentosDe(env, tel)) || [], s = separarApelido(p);
+  const perfil = await lerPerfil(env, tel), apel = Object.assign({}, perfil.apelidos || {});
+  if (chave(s.apelido) === chave(s.nome)) return texto(env, tel, 'O apelido precisa ser diferente do nome. Ex.: *Zé = José da Silva*.');
+  if (Object.keys(apel).length >= 300) return texto(env, tel, 'Você já tem 300 apelidos salvos. Apague algum pelo caderno antes de salvar outro.');
+  apel[chave(s.apelido)] = { n: s.nome, a: s.apelido };
+  await salvarPerfil(env, tel, { apelidos: apel });
+  // o que já foi anotado com o apelido passa para o nome completo, para o saldo não ficar dividido
+  const juntar = lanc.filter(function (l) { return l.nome && chave(l.nome) === chave(s.apelido); }).map(function (l) { return l.id; });
+  if (juntar.length) await sb(env, 'wa_lancamentos?telefone=eq.' + encodeURIComponent(tel) + '&id=in.(' + juntar.join(',') + ')', { method: 'PATCH', body: { nome: s.nome } });
+  return texto(env, tel, '✅ Combinado: *' + s.apelido + '* é *' + s.nome + '*.' + (juntar.length ? ' Juntei ' + juntar.length + (juntar.length > 1 ? ' anotações que estavam' : ' anotação que estava') + ' como ' + s.apelido + '.' : '') +
+    '\n\nAgora pode falar "' + s.apelido + ' levou 30 fiado" ou "quanto o ' + s.apelido + ' deve?" que eu entendo.');
+}
+async function botaoCaderno(env, tel) {
+  if (!env.WA_APP_SECRET) return texto(env, tel, 'O caderno ainda não está disponível.');
+  const t = await linkPessoal(env, tel, 'painel', 30);
+  return wa(env, tel, { type: 'interactive', interactive: { type: 'cta_url', body: { text: '📒 *Caderno do fiado* para o balcão: procure pelo nome ou apelido, veja o saldo na hora e toque em *Comprou* ou *Pagou*. Fica tudo junto com o que você anota aqui.\n\nAbra no celular ou no computador do caixa. O link vale 30 dias e é só seu: não mande para ninguém.' },
+    action: { name: 'cta_url', parameters: { display_text: '📒 Abrir o caderno', url: SITE + '/painel/fiado/#t=' + t } } } });
+}
+
 async function salvarItens(env, tel, lista, acao, origem, hoje) {
   const validos = (Array.isArray(lista) ? lista : []).filter(function (i) { return i.tipo && (i.valor || i.tipo === 'horario'); });
+  if (validos.some(function (i) { return i.nome && (i.tipo === 'receb' || i.forma === 'fiado'); })) {
+    const apel = (await lerPerfil(env, tel)).apelidos || {};
+    validos.forEach(function (i) { if (i.nome && (i.tipo === 'receb' || i.forma === 'fiado')) i.nome = resolverNome(i.nome, apel); });
+  }
   const itens = validos.map(function (i) {
     const pagoAgora = acao === 'pago' && i.tipo === 'conta' && (i.semData || contaVencida(i));
     return { id: crypto.randomUUID(), telefone: tel, tipo: i.tipo, valor: i.valor, nome: i.nome || null, descricao: i.desc || null,
@@ -1000,7 +1042,7 @@ async function responderConsulta(env, tel, qual, hoje) {
   if (qual === 'resumo' || qual.indexOf('resumo:') === 0) return texto(env, tel, textoResumo(lanc, hoje, qual.split(':')[1]));
   const d = devedores(lanc);
   if (!d.length) return texto(env, tel, textoFiado(lanc, hoje));
-  return listaOpcoes(env, tel, textoFiado(lanc, hoje).split('\n\n')[0] + '\n\nToque em *Cobrar alguém* e escolha: eu mando a mensagem pronta' + ((await lerPerfil(env, tel)).pix ? ' e o Pix copia e cola' : '') + ' para você encaminhar.', 'Cobrar alguém', d.slice(0, 10).map(function (p) { return { id: 'cobrar:' + encodeURIComponent(p.nome), titulo: p.nome, desc: ('Deve ' + brl(p.deve) + (p.desde ? ' · ' + idadeFiado({ desde: p.desde }, hoje) : '')).slice(0, 72) }; }));
+  return listaOpcoes(env, tel, textoFiado(lanc, hoje).split('\n\n')[0] + '\n\nToque em *Cobrar alguém* e escolha: eu mando a mensagem pronta' + ((await lerPerfil(env, tel)).pix ? ' e o Pix copia e cola' : '') + ' para você encaminhar.\n\n📒 No balcão, mande *caderno*: acha o cliente pelo nome ou apelido e anota com um toque.', 'Cobrar alguém', d.slice(0, 10).map(function (p) { return { id: 'cobrar:' + encodeURIComponent(p.nome), titulo: p.nome, desc: ('Deve ' + brl(p.deve) + (p.desde ? ' · ' + idadeFiado({ desde: p.desde }, hoje) : '')).slice(0, 72) }; }));
 }
 
 /* ---------- tabela de preços por foto → serviços da agenda ---------- */

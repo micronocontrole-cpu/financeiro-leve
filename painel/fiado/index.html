@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caderno do fiado — Micro no Controle</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0E3B3C">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fontes.css">
+<style>
+:root{--deep:#0E3B3C;--mint:#22C3A6;--mint-ink:#0A6B5E;--mint-soft:#DDF5EF;--sol:#FFCF3A;--sol-soft:#FFF4CC;--tomate:#E5482F;--tomate-soft:#FDE6E1;
+--bg:#F2F7F6;--paper:#fff;--ink:#152224;--muted:#4D6063;--line:#D3DFDD;--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.4;-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input{font:inherit;color:inherit}
+.bar{background:var(--deep);color:#fff;padding:14px 16px 16px}
+.bar .marca{font-family:var(--display);font-weight:800;font-size:14px;opacity:.7;display:flex;justify-content:space-between;gap:8px}
+.bar .marca a{color:#fff;opacity:.9;font-family:var(--body);font-weight:600;text-decoration:none}
+.bar h1{font-family:var(--display);font-weight:800;font-size:27px;letter-spacing:-.02em;line-height:1.1;margin-top:4px}
+.bar p{opacity:.85;margin-top:4px;font-size:16px}
+.bar p b{font-family:var(--display);font-size:20px}
+.bar>*{max-width:732px;margin-left:auto;margin-right:auto}
+main{max-width:760px;margin:0 auto;padding:0 14px 60px}
+.busca{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 8px}
+.busca input{width:100%;height:60px;border:2px solid var(--line);border-radius:16px;background:var(--paper);padding:0 18px;font-size:20px;outline:none}
+.busca input:focus{border-color:var(--mint-ink);box-shadow:0 0 0 3px var(--mint-soft)}
+.filtros{display:flex;gap:8px;margin-top:8px}
+.filtros button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 14px;font-size:15px;cursor:pointer}
+.filtros button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+ul{list-style:none}
+.lista{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.lista li+li{border-top:1px solid var(--line)}
+.cli{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;padding:14px 16px;cursor:pointer;min-height:68px}
+.cli:hover,.cli:focus-visible{background:var(--bg);outline:none}
+.cli .q{flex:1;min-width:0}
+.cli .q b{display:block;font-weight:700;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cli .q span{font-size:14.5px;color:var(--muted)}
+.cli .s{font-family:var(--display);font-weight:800;font-size:20px;white-space:nowrap}
+.s.quite{color:var(--mint-ink);font-family:var(--body);font-weight:700;font-size:15px}
+.s.atraso{color:var(--tomate)}
+.ap{display:inline-block;font-size:13px;font-weight:700;background:var(--sol-soft);color:#6B5200;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.novo .q b{color:var(--mint-ink)}
+.vazio{color:var(--muted);padding:18px 16px}
+.erro{background:var(--tomate-soft);color:#8A2414;border-radius:14px;padding:16px;margin-top:16px;font-weight:600}
+/* ficha do cliente */
+.ficha{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;display:none}
+.ficha.aberta{display:block}
+.ficha .topo{background:var(--deep);color:#fff;padding:10px 12px 18px}
+.voltar{background:none;border:0;color:#fff;font-weight:700;font-size:16px;padding:10px 6px;cursor:pointer}
+.ficha h2{font-family:var(--display);font-weight:800;font-size:26px;line-height:1.1;padding:0 6px}
+.saldo{padding:4px 6px 0}
+.saldo small{opacity:.8;font-size:15px}
+.saldo .v{font-family:var(--display);font-weight:800;font-size:48px;letter-spacing:-.02em;line-height:1.05}
+.saldo .v.quite{color:var(--mint)}
+.saldo .info{font-size:15px;opacity:.85;margin-top:2px}
+.saldo .info.atraso{color:#FFB4A6;opacity:1;font-weight:700}
+.corpo{max-width:760px;margin:0 auto;padding:14px}
+.acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acoes button{min-height:74px;border:0;border-radius:18px;font-weight:800;font-size:21px;cursor:pointer;font-family:var(--display)}
+.b-comprou{background:var(--sol);color:#3A2C00}
+.b-pagou{background:var(--mint);color:#06302A}
+.acoes button[aria-pressed=true]{outline:3px solid var(--deep);outline-offset:2px}
+.form{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px;display:none}
+.form.aberto{display:block}
+.form label{display:block;font-size:14px;font-weight:700;color:var(--muted);margin:10px 0 6px}
+.form label:first-child{margin-top:0}
+.form input{width:100%;height:56px;border:2px solid var(--line);border-radius:14px;padding:0 14px;font-size:22px;outline:none;background:#fff}
+.form input.peq{font-size:17px;height:50px}
+.form input:focus{border-color:var(--mint-ink)}
+.atalhos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.atalhos button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 12px;font-size:15px;cursor:pointer}
+.ok{width:100%;min-height:58px;border:0;border-radius:14px;background:var(--deep);color:#fff;font-weight:800;font-size:18px;margin-top:12px;cursor:pointer}
+.ok:disabled{opacity:.5}
+.msg{color:#8A2414;font-weight:600;font-size:15px;margin-top:8px}
+.bloco{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
+.bloco h3{font-family:var(--display);font-weight:800;font-size:18px;margin-bottom:6px}
+.mov{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:16px}
+.mov:first-of-type{border-top:0}
+.mov span{color:var(--muted)}
+.mov b.pagou{color:var(--mint-ink)}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dois input{width:100%;height:50px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font-size:17px;background:#fff}
+.dois label{font-size:14px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
+.cobrar{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:2px solid var(--line);border-radius:14px;background:var(--paper);font-weight:800;font-size:17px;text-decoration:none;color:var(--ink);margin-top:12px}
+.nota{font-size:13.5px;color:var(--muted);margin-top:6px}
+.toast{position:fixed;left:14px;right:14px;bottom:20px;margin:0 auto;max-width:520px;justify-content:space-between;z-index:30;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px 12px 18px;display:none;align-items:center;gap:14px;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.toast.on{display:flex}
+.toast button{background:none;border:0;color:var(--mint);font-weight:800;cursor:pointer;font-size:16px;padding:6px}
+.rod{color:var(--muted);font-size:13.5px;text-align:center;margin-top:18px}
+@media (min-width:720px){.lista{display:grid;grid-template-columns:1fr 1fr}.lista li+li{border-top:0}.lista li{border-top:1px solid var(--line)}.lista li:nth-child(-n+2){border-top:0}.lista li:nth-child(odd){border-right:1px solid var(--line)}}
+@media (prefers-reduced-motion:no-preference){.ficha.aberta{animation:sobe .18s ease-out}@keyframes sobe{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="marca"><span>Micro no Controle</span><a id="lPainel" href="/painel/">Meu painel</a></div>
+  <h1>Caderno do fiado</h1>
+  <p id="topo">Carregando…</p>
+</header>
+<main>
+  <div class="busca">
+    <input id="q" type="search" placeholder="Nome ou apelido do cliente" autocomplete="off" aria-label="Procurar cliente pelo nome ou apelido" autofocus>
+    <div class="filtros" role="group" aria-label="Mostrar">
+      <button type="button" data-f="devendo" aria-pressed="true">Devendo</button>
+      <button type="button" data-f="todos" aria-pressed="false">Todos</button>
+    </div>
+  </div>
+  <ul class="lista" id="lista" aria-live="polite"></ul>
+  <div id="erro"></div>
+  <p class="rod">O que você anota aqui aparece no WhatsApp, e o que você anota no WhatsApp aparece aqui.</p>
+</main>
+
+<div class="ficha" id="ficha" role="dialog" aria-modal="true" aria-labelledby="fNome">
+  <div class="topo">
+    <button class="voltar" id="voltar" type="button">← Voltar</button>
+    <h2 id="fNome"></h2>
+    <div class="saldo"><small id="fRot">Deve</small><div class="v" id="fSaldo"></div><div class="info" id="fInfo"></div></div>
+  </div>
+  <div class="corpo">
+    <div class="acoes">
+      <button type="button" class="b-comprou" data-mov="comprou" aria-pressed="false">Comprou</button>
+      <button type="button" class="b-pagou" data-mov="pagou" aria-pressed="false">Pagou</button>
+    </div>
+    <form class="form" id="form" autocomplete="off">
+      <label for="fValor" id="fValorRot">Valor</label>
+      <input id="fValor" inputmode="decimal" placeholder="0,00" required>
+      <div class="atalhos" id="atalhos"></div>
+      <label for="fDesc" id="fDescRot">O que levou (opcional)</label>
+      <input id="fDesc" class="peq" maxlength="80" placeholder="Ex.: arroz e óleo">
+      <button class="ok" id="fOk" type="submit">Anotar</button>
+      <p class="msg" id="fMsg" role="alert"></p>
+    </form>
+    <a class="cobrar" id="fCobrar" target="_blank" rel="noopener">Mandar lembrete pelo WhatsApp</a>
+    <p class="nota" id="fCobrarNota">Abre o seu WhatsApp com a mensagem pronta. Você escolhe o cliente e envia.</p>
+    <div class="bloco">
+      <div class="dois">
+        <div><label for="fApelido">Apelido</label><input id="fApelido" maxlength="30" placeholder="Ex.: Zé"></div>
+        <div><label for="fPrazo">Combinou pagar até</label><input id="fPrazo" type="date"></div>
+      </div>
+      <p class="nota" id="fCfgMsg">Com o apelido, você acha o cliente aqui e no WhatsApp pelos dois nomes.</p>
+    </div>
+    <div class="bloco"><h3>Movimentos</h3><div id="fMovs"></div></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"><span id="toastTx"></span><button type="button" id="toastDesf">Desfazer</button></div>
+
+<script type="module">
+import { clientesFiado, chave } from '/lib/caderno.js';
+const $ = id => document.getElementById(id);
+const t = new URLSearchParams(location.hash.slice(1)).get('t') || '';
+let dados = null, filtro = 'devendo', atual = null, mov = '', ultimo = null, timer = 0;
+const brl = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const dm = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : '';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nomeAp = v => v && typeof v === 'object' ? v.n : v;
+function apelidoDe(nome) {
+  const ap = dados.fiado.apelidos || {}, k = chave(nome);
+  const x = Object.keys(ap).find(a => chave(nomeAp(ap[a])) === k);
+  return x ? ((ap[x] && ap[x].a) || x) : '';
+}
+const prazoDe = nome => (dados.fiado.prazos || {})[chave(nome)] || '';
+const clientes = () => clientesFiado(dados.lancamentos, dados.fiado.apelidos);
+
+function erro(msg) { $('erro').innerHTML = '<p class="erro">' + esc(msg) + '</p>'; }
+async function api(corpo) {
+  const r = await fetch('/api/painel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ t }, corpo)) });
+  const j = await r.json().catch(() => ({ ok: false, msg: 'Sem conexão. Tente de novo.' }));
+  return j;
+}
+
+function infoDe(c) {
+  const p = prazoDe(c.nome), partes = [];
+  const prim = c.movs.filter(m => m.tipo === 'comprou').slice(-1)[0];
+  if (c.deve > 0.009 && prim) partes.push('desde ' + dm(prim.data));
+  if (p && c.deve > 0.009) partes.push((p < dados.hoje ? 'passou do dia ' : 'paga até ') + dm(p));
+  const pg = c.movs.find(m => m.tipo === 'pagou'); if (pg) partes.push('pagou ' + brl(pg.valor) + ' em ' + dm(pg.data));
+  return { txt: partes.join(' · '), atraso: !!(p && c.deve > 0.009 && p < dados.hoje) };
+}
+
+function render() {
+  const todos = clientes(), q = chave($('q').value);
+  const devem = todos.filter(c => c.deve > 0.009), tot = devem.reduce((s, c) => s + c.deve, 0);
+  $('topo').innerHTML = devem.length ? 'Te devem <b>' + brl(tot) + '</b> · ' + devem.length + (devem.length > 1 ? ' clientes' : ' cliente') : 'Ninguém está te devendo agora 🙌';
+  let lista = q ? todos.filter(c => { const ap = chave(apelidoDe(c.nome)); return (' ' + chave(c.nome)).includes(' ' + q) || (ap && ap.startsWith(q)); }) : (filtro === 'devendo' ? devem : todos);
+  if (!q && filtro === 'todos') lista = lista.slice().sort((a, b) => a.nome.localeCompare(b.nome));
+  let h = lista.slice(0, 200).map(c => {
+    const i = infoDe(c), ap = apelidoDe(c.nome);
+    const s = c.deve > 0.009 ? '<span class="s' + (i.atraso ? ' atraso' : '') + '">' + brl(c.deve) + '</span>' : '<span class="s quite">' + (c.deve < -0.009 ? 'crédito ' + brl(-c.deve) : 'quite') + '</span>';
+    return '<li><button class="cli" type="button" data-n="' + esc(c.nome) + '"><span class="q"><b>' + esc(c.nome) + (ap ? '<span class="ap">' + esc(ap) + '</span>' : '') + '</b><span>' + esc(i.txt || 'sem movimentos') + '</span></span>' + s + '</button></li>';
+  }).join('');
+  const txt = $('q').value.trim();
+  if (txt.length >= 2 && !todos.some(c => chave(c.nome) === chave(txt) || chave(apelidoDe(c.nome)) === chave(txt)))
+    h += '<li class="novo"><button class="cli" type="button" data-novo="' + esc(txt) + '"><span class="q"><b>+ Novo cliente: ' + esc(txt) + '</b><span>Anotar a primeira compra fiado</span></span></button></li>';
+  if (!h) h = '<li class="vazio">' + (filtro === 'devendo' && !q ? 'Ninguém devendo. Procure pelo nome para anotar uma compra fiado.' : 'Nenhum cliente com esse nome.') + '</li>';
+  $('lista').innerHTML = h;
+}
+
+function abrir(nome) {
+  atual = nome; mov = ''; $('form').classList.remove('aberto');
+  document.querySelectorAll('.acoes button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  $('ficha').classList.add('aberta'); document.body.style.overflow = 'hidden';
+  history.pushState({ ficha: 1 }, '', location.href);
+  renderFicha();
+}
+function fechar() { $('ficha').classList.remove('aberta'); document.body.style.overflow = ''; atual = null; render(); $('q').focus(); }
+
+function renderFicha() {
+  const c = clientes().find(x => chave(x.nome) === chave(atual)) || { nome: atual, deve: 0, movs: [] };
+  const ap = apelidoDe(c.nome), i = infoDe(c);
+  $('fNome').textContent = c.nome;
+  $('fRot').textContent = c.deve > 0.009 ? 'Deve' : c.deve < -0.009 ? 'Tem de crédito' : 'Situação';
+  $('fSaldo').textContent = c.deve > 0.009 ? brl(c.deve) : c.deve < -0.009 ? brl(-c.deve) : 'Quite';
+  $('fSaldo').className = 'v' + (c.deve > 0.009 ? '' : ' quite');
+  $('fInfo').textContent = i.txt; $('fInfo').className = 'info' + (i.atraso ? ' atraso' : '');
+  if (document.activeElement !== $('fApelido')) $('fApelido').value = ap;
+  if (document.activeElement !== $('fPrazo')) $('fPrazo').value = prazoDe(c.nome);
+  $('fMovs').innerHTML = c.movs.length ? c.movs.slice(0, 60).map(m => '<div class="mov"><span>' + dm(m.data) + ' · ' + (m.tipo === 'pagou' ? 'pagou' : 'comprou') + (m.descricao ? ' · ' + esc(m.descricao) : '') + '</span><b class="' + m.tipo + '">' + (m.tipo === 'pagou' ? '− ' : '+ ') + brl(m.valor) + '</b></div>').join('') : '<p class="nota">Nenhum movimento ainda.</p>';
+  const primeiro = c.nome.split(' ')[0], neg = dados.negocio || 'aqui';
+  const pix = dados.perfil.pix ? '\nPix: ' + dados.perfil.pix : '';
+  const msg = 'Oi, ' + primeiro + '! Tudo bem? Passando para lembrar do fiado no ' + neg + ': ficou ' + brl(c.deve) + '.' + pix + '\nQualquer dúvida é só falar. Obrigado!';
+  $('fCobrar').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  $('fCobrar').style.display = $('fCobrarNota').style.display = c.deve > 0.009 ? '' : 'none';
+}
+
+function escolherMov(m) {
+  mov = m;
+  document.querySelectorAll('.acoes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mov === m)));
+  const c = clientes().find(x => chave(x.nome) === chave(atual));
+  $('form').classList.add('aberto'); $('fMsg').textContent = ''; $('fValor').value = ''; $('fDesc').value = '';
+  $('fValorRot').textContent = m === 'pagou' ? 'Quanto pagou' : 'Quanto comprou';
+  $('fDescRot').textContent = m === 'pagou' ? 'Observação (opcional)' : 'O que levou (opcional)';
+  $('fDesc').placeholder = m === 'pagou' ? 'Ex.: pagou no Pix' : 'Ex.: arroz e óleo';
+  $('atalhos').innerHTML = m === 'pagou' && c && c.deve > 0.009 ? '<button type="button" data-v="' + c.deve + '">Pagou tudo (' + brl(c.deve) + ')</button>' + (c.deve >= 20 ? '<button type="button" data-v="' + Math.round(c.deve / 2 * 100) / 100 + '">Metade</button>' : '') : '';
+  atualizarBotao(); $('fValor').focus();
+}
+function valorDigitado() { const n = parseFloat($('fValor').value.replace(/\s|R\$/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0; }
+function atualizarBotao() { const v = valorDigitado(); $('fOk').textContent = v ? (mov === 'pagou' ? 'Anotar pagamento de ' : 'Anotar compra de ') + brl(v) : 'Anotar'; $('fOk').disabled = !v; }
+
+async function anotar(e) {
+  e.preventDefault();
+  const v = valorDigitado(); if (!v || !mov) return;
+  $('fOk').disabled = true; $('fMsg').textContent = '';
+  const j = await api({ acao: 'fiado', nome: atual, valor: v, mov, descricao: $('fDesc').value });
+  if (!j.ok) { $('fMsg').textContent = j.msg || 'Não deu certo. Tente de novo.'; atualizarBotao(); return; }
+  dados.lancamentos.unshift(j.lancamento);
+  ultimo = j.lancamento; atual = j.lancamento.nome;
+  $('form').classList.remove('aberto'); document.querySelectorAll('.acoes button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  renderFicha(); render();
+  toast((mov === 'pagou' ? 'Pagamento de ' : 'Compra de ') + brl(v) + ' anotado.');
+}
+function toast(tx) { $('toastTx').textContent = tx; $('toast').classList.add('on'); clearTimeout(timer); timer = setTimeout(() => $('toast').classList.remove('on'), 7000); }
+async function desfazer() {
+  if (!ultimo) return;
+  const id = ultimo.id; ultimo = null; $('toast').classList.remove('on');
+  const j = await api({ acao: 'apagar', id });
+  if (j.ok) { dados.lancamentos = dados.lancamentos.filter(l => l.id !== id); if (atual) renderFicha(); render(); }
+  else toast(j.msg || 'Não consegui desfazer.');
+}
+async function salvarCfg(campo) {
+  const corpo = { acao: 'cliente', nome: atual };
+  if (campo === 'apelido') corpo.apelido = $('fApelido').value.trim(); else corpo.prazo = $('fPrazo').value;
+  const j = await api(corpo);
+  if (j.ok) { dados.fiado = j.fiado; $('fCfgMsg').textContent = 'Salvo.'; render(); }
+  else $('fCfgMsg').textContent = j.msg || 'Não consegui salvar.';
+}
+
+$('q').addEventListener('input', render);
+document.querySelectorAll('.filtros button').forEach(b => b.onclick = () => { filtro = b.dataset.f; document.querySelectorAll('.filtros button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); render(); });
+$('lista').addEventListener('click', e => { const b = e.target.closest('.cli'); if (!b) return; abrir(b.dataset.n || b.dataset.novo); if (b.dataset.novo) escolherMov('comprou'); });
+$('voltar').onclick = () => history.back();
+window.addEventListener('popstate', () => { if (atual) fechar(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && atual) history.back(); });
+document.querySelectorAll('.acoes button').forEach(b => b.onclick = () => escolherMov(b.dataset.mov));
+$('fValor').addEventListener('input', atualizarBotao);
+$('atalhos').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('fValor').value = String(b.dataset.v).replace('.', ','); atualizarBotao(); });
+$('form').addEventListener('submit', anotar);
+$('toastDesf').onclick = desfazer;
+$('fApelido').addEventListener('change', () => salvarCfg('apelido'));
+$('fPrazo').addEventListener('change', () => salvarCfg('prazo'));
+if (t) $('lPainel').href = '/painel/#t=' + encodeURIComponent(t);
+
+(async function () {
+  if (!t) { $('topo').textContent = ''; erro('Abra o caderno pelo link que o robô manda no WhatsApp: mande "caderno" para ele.'); return; }
+  try {
+    const r = await fetch('/api/painel?t=' + encodeURIComponent(t));
+    const j = await r.json();
+    if (!j.ok) { $('topo').textContent = ''; erro(j.msg || 'Não consegui abrir. Mande "caderno" para o robô e abra o link novo.'); return; }
+    dados = j; dados.fiado = dados.fiado || { apelidos: {}, prazos: {} };
+    if (!clientes().some(c => c.deve > 0.009)) { filtro = 'todos'; document.querySelectorAll('.filtros button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.f === 'todos'))); }
+    render();
+  } catch (e) { $('topo').textContent = ''; erro('Sem conexão. Confira a internet e recarregue a página.'); }
+})();
+</script>
+</body>
+</html>
