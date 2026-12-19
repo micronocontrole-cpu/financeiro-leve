@@ -50,6 +50,23 @@ export function acesso(cli, env) {
   return { ok: false, plano: p, msg: 'Sua assinatura está cancelada. Seus dados continuam guardados. Para voltar a anotar: ' + linkAssinar(env) };
 }
 
+/* Depois do teste: o que já foi anotado continua à vista (quem me deve, painel, planilhas) e as ferramentas grátis continuam.
+   O trabalho do assistente (anotar, cobrar, resumo do dia, responder avaliação, arte, montar cardápio e agenda) pede assinatura.
+   Cardápio já no ar fica aberto por mais GRACA_CARDAPIO dias depois do fim do teste, para o cliente do dono não dar com a porta fechada sem aviso. */
+export const GRACA_CARDAPIO = 7;
+export function diasAposTeste(cli) { return (Date.now() - new Date((cli && cli.criado_em) || Date.now()).getTime()) / 864e5 - DIAS_TESTE; }
+export function cardapioLiberado(cli, env) {
+  const a = acesso(cli, env);
+  if (a.ok || a.plano === 'atrasado') return true;
+  return a.plano === 'teste' && diasAposTeste(cli) < GRACA_CARDAPIO;
+}
+export function msgSoAssinante(cli, env) {
+  const a = acesso(cli, env);
+  if (a.ok) return '';
+  const base = a.plano === 'teste' ? 'Essa função é do plano pago, e seus ' + DIAS_TESTE + ' dias grátis terminaram.' : (a.plano === 'atrasado' ? 'Essa função volta assim que o pagamento da assinatura cair.' : 'Essa função é do plano pago, e sua assinatura está cancelada.');
+  return base + ' Tudo o que você anotou continua aqui: mande *quem me deve*, *painel* ou *planilha do ano* quando quiser.\n\nPara voltar a usar tudo: R$ 29,99/mês → ' + linkAssinar(env) + '\nOu o anual, R$ 299,90 (2 meses grátis): ' + SITE + '/assinar/anual\n\nNo pagamento, use este mesmo número de WhatsApp que eu libero sozinho.';
+}
+
 /* Perfil do negócio (nome, cidade, chave Pix, link do Google, e-mail): linha perfil:<tel> em wa_mensagens, JSON no campo telefone. */
 export async function lerPerfil(env, tel) {
   try { const l = ((await sb(env, 'wa_mensagens?id=eq.' + encodeURIComponent('perfil:' + tel) + '&select=telefone')) || [])[0]; return l ? JSON.parse(l.telefone) : {}; }
@@ -213,10 +230,12 @@ function semAcento(s) { return String(s || '').toLowerCase().normalize('NFD').re
 async function comandoConfig(env, tel, cli, fala) {
   const t = semAcento(fala).replace(/[?!.]+$/, '');
   // divulgar uma promoção: "promoção: bolo de pote 3 por 20 até sábado"
+  const soAss = msgSoAssinante(cli, env);
   const pPromo = pedidoPromo(fala);
-  if (pPromo) return criarPromo(env, tel, pPromo.texto, null);
+  if (pPromo) return soAss ? texto(env, tel, soAss) : criarPromo(env, tel, pPromo.texto, null);
   // responder avaliação do Google: "responder avaliação da Maria: demorou muito"
   const pAval = pedidoResposta(fala);
+  if (pAval && soAss) return texto(env, tel, soAss);
   if (pAval) {
     if (pAval.texto.length < 3) return texto(env, tel, COMO_RESPONDER);
     const perfil = await lerPerfil(env, tel);
@@ -255,20 +274,20 @@ async function comandoConfig(env, tel, cli, fala) {
     await salvarPerfil(env, tel, { tipoDasn: tDito });
     return texto(env, tel, '✅ Anotado: ' + (tDito === 'comercio' ? 'comércio (vendas de produtos ou comida)' : tDito === 'servico' ? 'prestação de serviços' : 'comércio e serviços. Vendas com palavras como "conserto", "corte" ou "aula" eu separo como serviço') + '.\n\nMande *declaração* para ver os valores da declaração anual do MEI.');
   }
-  if (/^((ativar|criar|quero|fazer|montar|configurar)( a| minha| uma)? agenda( online)?|agenda online|(meu )?link (de|da) agenda(mento)?|minha agenda online)$/.test(t)) return ativarAgenda(env, ctxRobo, tel, cli);
-  if (/^(?:meu |o |link (?:do|de) )?(?:cardapio|catalogo)(?: digital| online)?$|^(?:ativar|criar|montar|fazer|quero) (?:o |meu |um )?(?:cardapio|catalogo)(?: digital| online)?$/.test(t)) return mostrarCardapio(env, ctxRobo, tel);
-  if (/^(?:cardapio|catalogo|produtos)\s*[:\n-]/.test(t)) return salvarCardapio(env, ctxRobo, tel, cli, lerProdutos(fala));
+  if (/^((ativar|criar|quero|fazer|montar|configurar)( a| minha| uma)? agenda( online)?|agenda online|(meu )?link (de|da) agenda(mento)?|minha agenda online)$/.test(t)) return soAss ? texto(env, tel, soAss) : ativarAgenda(env, ctxRobo, tel, cli);
+  if (/^(?:meu |o |link (?:do|de) )?(?:cardapio|catalogo)(?: digital| online)?$|^(?:ativar|criar|montar|fazer|quero) (?:o |meu |um )?(?:cardapio|catalogo)(?: digital| online)?$/.test(t)) return soAss ? texto(env, tel, soAss) : mostrarCardapio(env, ctxRobo, tel);
+  if (/^(?:cardapio|catalogo|produtos)\s*[:\n-]/.test(t)) return soAss ? texto(env, tel, soAss) : salvarCardapio(env, ctxRobo, tel, cli, lerProdutos(fala));
   let mQr = t.match(/^(?:gerar |quero |meu |os |o )?(?:qr ?codes?|qrcodes?|qr)(?: (?:das|para as|pras|de) mesas| mesas?)?\s*(\d{1,2})?(?: mesas)?$/);
-  if (mQr) return qrMesas(env, ctxRobo, tel, mQr[1] ? +mQr[1] : 10);
+  if (mQr) return soAss ? texto(env, tel, soAss) : qrMesas(env, ctxRobo, tel, mQr[1] ? +mQr[1] : 10);
   if (/^(painel (de|dos) pedidos|meus pedidos|pedidos|tela da cozinha|cozinha)$/.test(t)) {
     const tk = await linkPessoal(env, tel, 'pedidos', 30);
     return wa(env, tel, { type: 'interactive', interactive: { type: 'cta_url', body: { text: '📟 Painel de pedidos: deixe aberto no celular ou tablet da cozinha. Cada pedido novo toca um aviso, com a mesa e as observações. O link é só seu e vale 30 dias.' },
       action: { name: 'cta_url', parameters: { display_text: '📟 Abrir painel', url: SITE + '/pedidos/#t=' + tk } } } });
   }
   if (/^(fechar|pausar) (o )?cardapio$/.test(t)) return abrirFecharCardapio(env, ctxRobo, tel, false);
-  if (/^(abrir|reabrir) (o )?cardapio$/.test(t)) return abrirFecharCardapio(env, ctxRobo, tel, true);
-  if (/^servi[c]?os?\s*[:\n-]/.test(t) || /^servicos\s*$/.test(t)) return salvarServicos(env, ctxRobo, tel, lerServicos(fala));
-  if (/^(horario de funcionamento|funcionamento|expediente|atendo|abro)\b/.test(t)) return salvarExpediente(env, ctxRobo, tel, lerExpediente(fala));
+  if (/^(abrir|reabrir) (o )?cardapio$/.test(t)) return soAss ? texto(env, tel, soAss) : abrirFecharCardapio(env, ctxRobo, tel, true);
+  if (/^servi[c]?os?\s*[:\n-]/.test(t) || /^servicos\s*$/.test(t)) return soAss ? texto(env, tel, soAss) : salvarServicos(env, ctxRobo, tel, lerServicos(fala));
+  if (/^(horario de funcionamento|funcionamento|expediente|atendo|abro)\b/.test(t)) return soAss ? texto(env, tel, soAss) : salvarExpediente(env, ctxRobo, tel, lerExpediente(fala));
   let mAg = t.match(/^(?:minha |a )?agenda(?: de| da| pra| para)?(?: (hoje|amanha|depois de amanha))?$|^(?:meus )?horarios(?: de)?(?: (hoje|amanha))?$|^(?:quem|o que) (?:tem|vem) (hoje|amanha)$/);
   if (mAg) {
     const qual = mAg[1] || mAg[2] || mAg[3] || 'hoje', base = new Date(hojeSP() + 'T12:00:00Z');
@@ -356,6 +375,7 @@ async function comandoConfig(env, tel, cli, fala) {
   m = fala.match(/^\s*regra\s+do\s+sinal\s*[:\-]?\s*(.*)$/i);
   if (m) {
     const regra = m[1].trim().slice(0, 160);
+    if (soAss) return texto(env, tel, soAss);
     if (!regra || /^(nenhuma|tirar|apagar|sem regra)$/i.test(regra)) { await salvarPerfil(env, tel, { sinalRegra: '' }); return texto(env, tel, '✅ Regra do sinal apagada.'); }
     await salvarPerfil(env, tel, { sinalRegra: regra });
     return texto(env, tel, '✅ Regra salva. Ela vai escrita junto com o Pix do sinal, antes do cliente pagar:\n\n📌 ' + regra);
@@ -539,6 +559,21 @@ export async function avisoFimDoTeste(env, tel) {
     '\nOu o plano anual, R$ 299,90 à vista (2 meses grátis): ' + SITE + '/assinar/anual\n\nNo pagamento, use este mesmo número de WhatsApp que eu libero sozinho.';
 }
 
+/* Uma vez só, no dia seguinte ao fim do teste: se tem cardápio no ar, avisa até quando ele fica aberto. */
+export async function avisoCardapioGraca(env, tel, cli) {
+  const a = acesso(cli, env);
+  if (a.plano !== 'teste' || a.ok) return false;
+  const resta = GRACA_CARDAPIO - diasAposTeste(cli);
+  if (resta <= 0) return false;
+  const temCard = await slugDoTel(env, ctxRobo, tel);
+  if (!temCard) return false;
+  const nv = await sb(env, 'wa_mensagens', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: [{ id: 'gracaaviso:' + tel, telefone: tel, criado_em: '2099-01-01T00:00:00Z' }] }).catch(function () { return []; });
+  if (!Array.isArray(nv) || !nv.length) return false;
+  const fim = new Date(new Date(cli.criado_em).getTime() + (DIAS_TESTE + GRACA_CARDAPIO) * 864e5 - 3 * 3600e3).toISOString().slice(0, 10);
+  await texto(env, tel, '📋 Seu teste grátis terminou, mas deixei o seu cardápio no ar até ' + fim.slice(8) + '/' + fim.slice(5, 7) + ', para os seus clientes não darem com a porta fechada. Depois disso ele aparece como fechado (os produtos continuam guardados).\n\nPara manter aberto e voltar a usar tudo: ' + linkAssinar(env));
+  return true;
+}
+
 export async function agenteDoDia(env, tel, extra) {
   try {
     const dia = hojeSP();
@@ -558,6 +593,9 @@ export async function agenteDoDia(env, tel, extra) {
         if (Array.isArray(nv) && nv.length) await texto(env, tel, avP.texto);
       }
     }
+    // depois do teste: avisos de prazo (DAS, DASN, perdão) continuam; o resumo do dia é do plano pago
+    const cliD = ((await sb(env, 'wa_clientes?telefone=eq.' + encodeURIComponent(tel) + '&select=plano,criado_em&limit=1').catch(function () { return []; })) || [])[0];
+    if (cliD && !acesso(cliD, env).ok) { await avisoCardapioGraca(env, tel, cliD).catch(function () {}); return false; }
     const ja = {}; (av || []).forEach(function (r) { ja[r.id.split(':').slice(2).join(':')] = 1; });
     const r = resumoDoDia(lanc, dia, ja);
     if (!r) { if (extra) await texto(env, tel, '☀️ Bom dia!\n' + extra); return !!extra; }
@@ -721,6 +759,7 @@ export async function tratar(env, m, contato, agora) {
     if (acao === 'contas' || acao === 'fiado' || acao === 'resumo') return responderConsulta(env, tel, acao, hoje);
     if (acao === 'saldo') return consultarSaldo(env, tel, decodeURIComponent(ref || ''));
     if (acao === 'cobrar') {
+      const soAssC = msgSoAssinante(cli, env); if (soAssC) return texto(env, tel, soAssC);
       const nome = decodeURIComponent(ref || ''); const d = devedores(await lancamentosDe(env, tel)).find(function (p) { return p.nome === nome; });
       if (!d) return texto(env, tel, nome + ' não está devendo nada agora.');
       const perfil = await lerPerfil(env, tel);
