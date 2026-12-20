@@ -28,7 +28,7 @@ import { textoFunil } from '../../lib/funil.js';
 import { resumoDasn, textoDasn, pedidoDasn, tipoDito, anoDaDeclaracao, faseAvisoDasn, textoAvisoDasn } from '../../lib/dasn.js';
 import { passoDesafio, ehDesafio, ehRecomecar } from '../../lib/desafio.js';
 import { linhasDoArquivo, identificar, conferirMaquininha, conferirRepasses, conferirIFood, conferirIFoodConciliacao, conferirIFoodPedidos } from '../../lib/relatorios.js';
-import { contaVencida, interpretar, resumoPendente, faltaAlgo, MENU, ehMenu, comando, textoFiado, textoResumo, devedores, idadeFiado, brl } from '../../lib/robo.js';
+import { contaVencida, interpretar, resumoPendente, faltaAlgo, MENU, ehMenu, nichoDe, NICHOS, comando, textoFiado, textoResumo, devedores, idadeFiado, brl } from '../../lib/robo.js';
 
 const GRAPH = 'https://graph.facebook.com/';
 const LIMITE_TESTE = 30; // (antigo) só para referência em textos
@@ -914,6 +914,13 @@ export async function tratar(env, m, contato, agora) {
     const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     await sb(env, 'wa_lancamentos?id=eq.' + ult.id, { method: 'PATCH', body: { data: iso, sem_data: false } });
     return texto(env, tel, '✅ Conta de ' + (ult.descricao || 'fornecedor') + ' (' + brl(ult.valor) + ') vence ' + iso.slice(8) + '/' + iso.slice(5, 7) + '. Eu te lembro.');
+  }
+  const nicho = nichoDe(fala);
+  if (nicho) {
+    await salvarPerfil(env, tel, { nicho: nicho }).catch(function () {});
+    await registrar(env, 'nicho', nicho);
+    const N = NICHOS[nicho];
+    return N.botoes ? botoes(env, tel, N.texto, N.botoes) : texto(env, tel, N.texto);
   }
   if (ehMenu(fala)) return botoes(env, tel, MENU.texto, MENU.botoes);
   const adm = await comandoAdmin(env, tel, fala); if (adm !== undefined) return adm;
