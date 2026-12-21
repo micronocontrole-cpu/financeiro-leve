@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etiqueta de validade para cozinha, grátis para imprimir</title>
+<meta name="description" content="Monte a etiqueta de validade do que você preparou, abriu ou descongelou: produto, data de preparo, validade e responsável. Imprime em folha A4 de etiquetas, em impressora térmica ou pela impressorinha Bluetooth. Grátis e sem cadastro.">
+<link rel="canonical" href="https://micronocontrole.com/ferramentas/etiqueta-validade/">
+<meta property="og:title" content="Etiqueta de validade para cozinha, grátis"><meta property="og:description" content="Produto, preparo, validade e responsável: a etiqueta sai pronta para imprimir.">
+<meta property="og:url" content="https://micronocontrole.com/ferramentas/etiqueta-validade/"><meta property="og:type" content="website">
+<meta property="og:image" content="https://micronocontrole.com/img/og.png"><meta name="theme-color" content="#0F3D3E">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fontes.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/origem.js"></script>
+<style>
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.opcoes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opcoes.q4{grid-template-columns:repeat(2,1fr)}
+.opcoes label{position:relative}
+.opcoes input{position:absolute;opacity:0;inset:0}
+.opcoes span{display:block;text-align:center;border:1.5px solid #C9D9D5;border-radius:12px;padding:11px 6px;font-weight:600;font-size:14.5px;cursor:pointer;background:#FBFDFC;line-height:1.25}
+.opcoes span small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.opcoes input:checked+span{border-color:var(--petroleo);box-shadow:0 0 0 2px var(--petroleo)}
+.opcoes input:focus-visible+span{outline:3px solid var(--menta);outline-offset:2px}
+fieldset{border:0;margin-top:16px}
+legend{font-size:14px;font-weight:600;margin-bottom:6px}
+.salvos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.salvos button{font:600 14px var(--sans);border:1.5px solid #C9D9D5;background:#fff;border-radius:999px;padding:8px 12px;cursor:pointer;color:var(--tinta)}
+.salvos button:hover{border-color:var(--petroleo)}
+.salvos .x{border:0;background:none;padding:8px 4px;color:var(--muted);font-weight:500}
+.vence{margin-top:14px;font-size:16px;background:#EAF7F4;border-radius:12px;padding:12px 14px}
+.vence b{font-size:18px}
+.botoes{display:grid;gap:10px;margin-top:22px}
+.botoes .btn{width:100%;justify-content:center;font-size:17px;padding:16px 18px}
+.botoes .btn-linha{background:#fff;color:var(--petroleo);border:1.5px solid var(--petroleo)}
+.link-salvar{font:600 15px var(--sans);background:none;border:0;color:var(--petroleo);text-decoration:underline;cursor:pointer;padding:6px 0;margin-top:6px}
+.prev-caixa{background:#fff;border:1px solid var(--linha);border-radius:18px;padding:22px;display:grid;justify-items:center;gap:10px;width:min(360px,100%)}
+.prev-caixa small{color:var(--muted);font-size:13px}
+.regra{background:#fff;border:1px solid var(--linha);border-radius:18px;padding:18px 20px;width:min(360px,100%);font-size:14.5px;line-height:1.5}
+.regra b{display:block;margin-bottom:4px}
+.msg{font-size:14px;color:#0B5F56;min-height:20px}
+/* a etiqueta (prévia e impressão) */
+.etq{box-sizing:border-box;line-height:1.15;background:#fff;color:#000;font-family:"Figtree",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;border:1px solid #000}
+.etq .dia{background:#000;color:#fff;font-weight:800;display:flex;justify-content:space-between;align-items:center;letter-spacing:.02em}
+.etq .prod{flex:none;font-weight:800;line-height:1.05;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.etq .lin{flex:none;display:flex;justify-content:space-between;gap:4px;white-space:nowrap}
+.etq .val{font-weight:800}
+.etq .pe{flex:none;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#impressao{display:none}
+@media print{
+ body>*:not(#impressao){display:none!important}
+ body{margin:0;background:#fff}
+ #impressao{display:block!important}
+ .folha{break-after:page;page-break-after:always}
+ .folha:last-child{break-after:auto;page-break-after:auto}
+}
+@media (max-width:640px){.painel{padding:22px 18px}.opcoes{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:480px){.topo .logo small{display:none}.topo .logo{font-size:16px;white-space:nowrap}.topo .menu .btn{font-size:14px;padding:9px 14px;white-space:nowrap}}
+@media (max-width:350px){.topo .menu{display:none}}
+</style>
+<style id="pagina"></style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Etiqueta de validade para cozinha", "url": "https://micronocontrole.com/ferramentas/etiqueta-validade/", "description": "Monta e imprime etiquetas de validade com produto, data de preparo, validade, armazenamento e responsável, em folha A4 de etiquetas ou impressora térmica.", "applicationCategory": "BusinessApplication", "operatingSystem": "Android, iOS, navegador", "inLanguage": "pt-BR", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"}, "publisher": {"@type": "Organization", "name": "Micro no Controle", "url": "https://micronocontrole.com/"}}</script>
+</head><body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="wrap">
+ <a class="logo" href="../../"><i></i><span>Micro no Controle<small>assistente do MEI no WhatsApp</small></span></a>
+ <nav class="menu" aria-label="Principal">
+  <a href="../../ferramentas/">Ferramentas</a><a href="../../planilhas/">Planilhas</a>
+  <a class="btn btn-menta" href="/w?o=etiqueta-validade&amp;text=Oi%2C%20tenho%20uma%20lanchonete%20e%20quero%20testar%20o%20Micro%20no%20Controle">Testar grátis</a>
+ </nav></div></header>
+
+<main id="conteudo">
+<section class="f-topo"><div class="wrap">
+ <p class="trilha"><a href="../../">Início</a> / <a href="../../ferramentas/">Ferramentas grátis</a></p>
+ <h1>Etiqueta de validade para a sua cozinha</h1>
+ <p>Preparou, abriu ou descongelou? Monte a etiqueta com o produto, a data de preparo, a validade e quem fez, e imprima em folha de etiquetas, na impressora térmica ou na impressorinha Bluetooth. Grátis e sem cadastro.</p></div></section>
+<div class="wrap">
+ <div class="f-grade">
+  <form class="painel" id="f" onsubmit="return false">
+   <h2>Monte a etiqueta</h2>
+   <p class="dica">Tudo fica no seu aparelho: nada do que você digita é enviado.</p>
+   <div id="salvosCaixa" hidden>
+    <p style="font-size:14px;font-weight:600;margin-bottom:6px">Seus produtos</p>
+    <div class="salvos" id="salvos"></div>
+   </div>
+   <div class="campos">
+    <div class="campo" style="grid-column:1/-1"><label for="produto">Produto</label><div class="entrada"><input id="produto" maxlength="40" placeholder="Ex.: Frango desfiado" autocomplete="off"></div></div>
+   </div>
+   <fieldset><legend>O que aconteceu com ele</legend>
+    <div class="opcoes q4">
+     <label><input type="radio" name="tipo" value="Preparado" checked><span>Preparado</span></label>
+     <label><input type="radio" name="tipo" value="Aberto"><span>Aberto<small>embalagem aberta</small></span></label>
+     <label><input type="radio" name="tipo" value="Descongelado"><span>Descongelado</span></label>
+     <label><input type="radio" name="tipo" value="Fracionado"><span>Fracionado<small>porcionado</small></span></label>
+    </div></fieldset>
+   <fieldset><legend>Onde vai ficar</legend>
+    <div class="opcoes">
+     <label><input type="radio" name="arm" value="Refrigerado" checked><span>Geladeira</span></label>
+     <label><input type="radio" name="arm" value="Congelado"><span>Freezer</span></label>
+     <label><input type="radio" name="arm" value="Ambiente"><span>Ambiente</span></label>
+    </div></fieldset>
+   <div class="campos" style="margin-top:16px">
+    <div class="duas">
+     <div class="campo"><label for="data">Data</label><div class="entrada"><input id="data" type="date"></div></div>
+     <div class="campo"><label for="hora">Hora</label><div class="entrada"><input id="hora" type="time"></div></div>
+    </div>
+    <div class="duas">
+     <div class="campo"><label for="dias">Dias de validade</label><div class="entrada"><input id="dias" type="number" min="0" max="730" inputmode="numeric" value="3"></div></div>
+     <div class="campo"><label for="resp">Responsável</label><div class="entrada"><input id="resp" maxlength="16" placeholder="Iniciais ou nome"></div></div>
+    </div>
+    <div class="campo" style="grid-column:1/-1"><label for="negocio">Nome do negócio <span class="ajuda" style="display:inline">(opcional)</span></label><div class="entrada"><input id="negocio" maxlength="30" placeholder="Ex.: Lanchonete da Praça" autocomplete="organization"></div></div>
+   </div>
+   <p class="vence" id="vence"></p>
+   <button class="link-salvar" id="salvar" type="button">Salvar este produto para a próxima vez</button>
+   <p class="msg" id="msg" role="status"></p>
+   <fieldset><legend>Onde vai imprimir</legend>
+    <div class="opcoes q4">
+     <label><input type="radio" name="fmt" value="a4" checked><span>Folha A4 de etiquetas<small>21 por folha, 63,5 × 38,1 mm</small></span></label>
+     <label><input type="radio" name="fmt" value="t60x40"><span>Térmica 60 × 40 mm<small>rolo de etiquetas</small></span></label>
+     <label><input type="radio" name="fmt" value="t50x30"><span>Térmica 50 × 30 mm<small>ou impressora Bluetooth</small></span></label>
+     <label><input type="radio" name="fmt" value="t40x30"><span>Térmica 40 × 30 mm<small>ou impressora Bluetooth</small></span></label>
+    </div></fieldset>
+   <div class="campos" style="margin-top:14px">
+    <div class="campo"><label for="qtd">Quantas etiquetas?</label><div class="entrada"><input id="qtd" type="number" min="1" max="63" inputmode="numeric" value="1"></div></div>
+   </div>
+   <div class="botoes">
+    <button class="btn btn-menta" id="imprimir" type="button">Imprimir etiquetas</button>
+    <button class="btn btn-linha" id="baixar" type="button">Baixar imagem (impressora Bluetooth)</button>
+   </div>
+  </form>
+  <div class="resultado">
+   <div class="prev-caixa"><div id="prev"></div><small id="prevTam"></small></div>
+   <div class="regra">
+    <b>Quem define a validade é você</b>
+    Os dias de cada produto vêm do manual de boas práticas do seu negócio e da orientação da vigilância sanitária da sua cidade. A ferramenta só faz a conta e imprime.
+   </div>
+  </div>
+ </div>
+ <article class="texto">
+  <h2>O que a etiqueta precisa ter</h2>
+  <p>Para alimentos preparados que vão para a geladeira ou o freezer, a RDC 216 da Anvisa pede no mínimo o nome do alimento, a data de preparo e o prazo de validade. Muita vigilância sanitária também cobra o tipo de armazenamento e quem preparou, então a etiqueta já sai com tudo isso.</p>
+  <p>A faixa de cima mostra o dia da semana em que vence, em letra grande. Assim quem abre a geladeira bate o olho e sabe o que usar primeiro.</p>
+  <h2>Como imprimir</h2>
+  <p><strong>Folha A4 de etiquetas:</strong> use etiqueta adesiva A4 com 21 por folha (63,5 × 38,1 mm), vendida em papelaria. Na janela de impressão, deixe a escala em 100% e as margens em "nenhuma".</p>
+  <p><strong>Impressora térmica de rolo:</strong> escolha o tamanho do seu rolo e imprima. Cada etiqueta sai numa página.</p>
+  <p><strong>Impressorinha Bluetooth:</strong> toque em "Baixar imagem", abra o app da impressora, escolha imprimir imagem e selecione a etiqueta baixada.</p>
+  <h2>Perguntas frequentes</h2>
+  <details><summary>A ferramenta diz quantos dias cada alimento dura?</summary><p>Não. O prazo depende do produto, de como foi preparado e da temperatura, e as regras variam por estado e município. Use os prazos do seu manual de boas práticas ou da orientação da vigilância sanitária da sua cidade.</p></details>
+  <details><summary>Preciso preencher tudo de novo todo dia?</summary><p>Não. Toque em "Salvar este produto": ele fica guardado no seu aparelho com o armazenamento e os dias. No dia seguinte, um toque e a etiqueta sai com a data de hoje.</p></details>
+  <details><summary>Vocês guardam o que eu digito?</summary><p>Não. A etiqueta é montada no seu aparelho e os produtos salvos ficam só nele.</p></details>
+ </article>
+ <div class="cta-kit"><div><strong>Quer anotar as vendas e o fiado da lanchonete falando no WhatsApp?</strong>
+  <p>O Micro no Controle anota venda, gasto e fiado por áudio, lê os boletos e recebe pedido pelo cardápio com QR. 7 dias grátis, sem cartão.</p></div>
+  <a class="btn btn-menta" href="/w?o=etiqueta-validade-cta&amp;text=Oi%2C%20tenho%20uma%20lanchonete%20e%20quero%20testar%20o%20Micro%20no%20Controle">Testar no WhatsApp</a></div>
+</div></main>
+<div id="impressao"></div>
+<footer class="rodape"><div class="wrap">
+ <div><a class="logo" href="../../"><i></i><span>Micro no Controle<small>assistente do MEI no WhatsApp</small></span></a>
+  <p style="margin-top:14px;max-width:36ch">Ferramentas e materiais práticos para o financeiro de restaurantes, comércio e MEI.</p></div>
+ <div><h4>Ferramentas grátis</h4>
+  <a href="../../ferramentas/etiqueta-validade/">Etiqueta de validade</a>
+  <a href="../../ferramentas/placa-avaliacao/">Plaquinha de avaliação do Google</a>
+  <a href="../../ferramentas/recibo/">Recibo e orçamento em PDF</a>
+  <a href="../../ferramentas/fechamento-de-caixa/">Fechamento de caixa</a>
+  <a href="../../ferramentas/taxa-da-maquininha/">Taxa da maquininha</a></div>
+ <div><h4>Micro no Controle</h4>
+  <a href="../../planilhas/">Planilhas premium grátis</a>
+  <a href="https://www.instagram.com/solucoesmicronocontrole/" rel="noopener">Instagram</a>
+  <a href="mailto:contato@micronocontrole.com">contato@micronocontrole.com</a></div>
+ <p class="fino">Ferramenta de apoio: não substitui o manual de boas práticas nem a orientação da vigilância sanitária. © 2026 Micro no Controle · CNPJ 70.246.524/0001-42. Não usamos pixel de anúncios nem cookies de rastreamento.</p>
+</div></footer>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'mnc-etiqueta-validade';
+  var DIAS = ['DOMINGO', 'SEGUNDA', 'TERÇA', 'QUARTA', 'QUINTA', 'SEXTA', 'SÁBADO'];
+  var CURTO = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+  // tamanhos em mm; a4 = etiqueta de 63,5 x 38,1 numa grade 3 x 7
+  var FMT = { a4: [63.5, 38.1], t60x40: [60, 40], t50x30: [50, 30], t40x30: [40, 30] };
+  function ler() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function gravar(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+  function radio(n) { var r = document.querySelector('input[name=' + n + ']:checked'); return r ? r.value : ''; }
+  function marcar(n, v) { var r = document.querySelector('input[name=' + n + '][value="' + v + '"]'); if (r) r.checked = true; }
+  function dois(n) { return (n < 10 ? '0' : '') + n; }
+  function br(d) { return dois(d.getDate()) + '/' + dois(d.getMonth() + 1); }
+  function hoje() { var d = new Date(); $('data').value = d.getFullYear() + '-' + dois(d.getMonth() + 1) + '-' + dois(d.getDate()); $('hora').value = dois(d.getHours()) + ':' + dois(d.getMinutes()); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function dados() {
+    var p = ($('data').value || '').split('-'), h = ($('hora').value || '00:00').split(':');
+    var prep = p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2], +h[0] || 0, +h[1] || 0) : new Date();
+    var dias = Math.max(0, Math.min(730, parseInt($('dias').value, 10) || 0));
+    var val = new Date(prep.getFullYear(), prep.getMonth(), prep.getDate() + dias);
+    return { produto: $('produto').value.trim() || 'Produto', tipo: radio('tipo'), arm: radio('arm'), prep: prep, dias: dias, val: val,
+      resp: $('resp').value.trim(), negocio: $('negocio').value.trim(), fmt: radio('fmt'), qtd: Math.max(1, Math.min(63, parseInt($('qtd').value, 10) || 1)) };
+  }
+
+  // HTML da etiqueta, com tamanhos de letra proporcionais à altura (mm)
+  function etiqueta(d, w, h) {
+    var u = h / 30; // 1 unidade = altura/30
+    var hora = dois(d.prep.getHours()) + ':' + dois(d.prep.getMinutes());
+    var pe = [d.arm === 'Refrigerado' ? 'Geladeira' : d.arm === 'Congelado' ? 'Freezer' : 'Ambiente', d.resp ? 'Resp.: ' + d.resp : '', d.negocio].filter(Boolean).join(' · ');
+    return '<div class="etq" style="width:' + w + 'mm;height:' + h + 'mm">' +
+      '<div class="dia" style="font-size:' + (4.2 * u) + 'mm;padding:' + (0.9 * u) + 'mm ' + (1.6 * u) + 'mm"><span>VENCE ' + (w >= 50 ? DIAS[d.val.getDay()] : CURTO[d.val.getDay()]) + '</span><span>' + br(d.val) + '</span></div>' +
+      '<div style="padding:' + (1.1 * u) + 'mm ' + (1.6 * u) + 'mm;display:flex;flex-direction:column;gap:' + (0.35 * u) + 'mm;flex:1;min-height:0">' +
+      '<div class="prod" style="font-size:' + (4.4 * u) + 'mm">' + esc(d.produto) + '</div>' +
+      '<div class="lin" style="font-size:' + (2.9 * u) + 'mm"><span>' + esc(d.tipo) + ' ' + br(d.prep) + ' ' + hora + '</span></div>' +
+      '<div class="lin val" style="font-size:' + (3.4 * u) + 'mm"><span>Validade ' + br(d.val) + '/' + d.val.getFullYear() + '</span></div>' +
+      '<div class="pe" style="font-size:' + (2.4 * u) + 'mm;margin-top:auto">' + esc(pe) + '</div>' +
+      '</div></div>';
+  }
+
+  function atualizar() {
+    var d = dados(), t = FMT[d.fmt] || FMT.a4;
+    var esc2 = Math.min(300 / t[0], 230 / t[1]) / 3.7795; // prévia ~300px de largura
+    $('prev').innerHTML = '<div style="transform:scale(' + esc2.toFixed(3) + ');transform-origin:top left;width:' + t[0] + 'mm;height:' + t[1] + 'mm">' + etiqueta(d, t[0], t[1]) + '</div>';
+    $('prev').style.width = (t[0] * 3.7795 * esc2) + 'px'; $('prev').style.height = (t[1] * 3.7795 * esc2) + 'px';
+    $('prevTam').textContent = 'Tamanho real: ' + String(t[0]).replace('.', ',') + ' × ' + String(t[1]).replace('.', ',') + ' mm';
+    $('vence').innerHTML = d.dias === 0 ? 'Vence <b>hoje</b>, ' + br(d.val) + '.' : 'Vence <b>' + DIAS[d.val.getDay()].toLowerCase() + ', ' + br(d.val) + '</b> (' + d.dias + (d.dias === 1 ? ' dia' : ' dias') + ' depois do preparo).';
+    var s = ler(); s.resp = d.resp; s.negocio = d.negocio; s.fmt = d.fmt; gravar(s);
+  }
+
+  function montarImpressao() {
+    var d = dados(), t = FMT[d.fmt] || FMT.a4, html = '';
+    if (d.fmt === 'a4') {
+      $('pagina').textContent = '@page{size:A4;margin:0}';
+      for (var i = 0; i < d.qtd; i += 21) {
+        var cel = '';
+        for (var j = i; j < Math.min(d.qtd, i + 21); j++) cel += etiqueta(d, t[0], t[1]);
+        html += '<div class="folha" style="width:210mm;height:297mm;box-sizing:border-box;padding:15.15mm 7.25mm 0;display:grid;grid-template-columns:repeat(3,63.5mm);grid-auto-rows:38.1mm;column-gap:2.5mm;align-content:start">' + cel + '</div>';
+      }
+    } else {
+      $('pagina').textContent = '@page{size:' + t[0] + 'mm ' + t[1] + 'mm;margin:0}';
+      for (var k = 0; k < d.qtd; k++) html += '<div class="folha" style="width:' + t[0] + 'mm;height:' + t[1] + 'mm">' + etiqueta(d, t[0], t[1]) + '</div>';
+    }
+    $('impressao').innerHTML = html;
+  }
+
+  // imagem para impressora Bluetooth: 8 pontos por mm (203 dpi), preto e branco
+  function imagem() {
+    var d = dados(), t = FMT[d.fmt] || FMT.a4, ppm = 8, W = Math.round(t[0] * ppm), H = Math.round(t[1] * ppm);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d'), u = H / 30, fam = '"Figtree", system-ui, sans-serif', pad = 1.6 * u;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#000'; g.lineWidth = 2; g.strokeRect(1, 1, W - 2, H - 2);
+    var faixa = 6.2 * u; g.fillStyle = '#000'; g.fillRect(0, 0, W, faixa);
+    g.fillStyle = '#fff'; g.font = '800 ' + (4.2 * u) + 'px ' + fam; g.textBaseline = 'middle';
+    g.textAlign = 'left'; g.fillText('VENCE ' + (t[0] >= 50 ? DIAS[d.val.getDay()] : CURTO[d.val.getDay()]), pad, faixa / 2);
+    g.textAlign = 'right'; g.fillText(br(d.val), W - pad, faixa / 2);
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#000';
+    var y = faixa + 5.4 * u; g.font = '800 ' + (4.4 * u) + 'px ' + fam;
+    var ps = d.produto.split(' '), l = '', linhas = [];
+    ps.forEach(function (p) { var tt = l ? l + ' ' + p : p; if (g.measureText(tt).width > W - 2 * pad && l) { linhas.push(l); l = p; } else l = tt; });
+    if (l) linhas.push(l);
+    linhas.slice(0, 2).forEach(function (ln) { g.fillText(ln, pad, y); y += 4.6 * u; });
+    var hora = dois(d.prep.getHours()) + ':' + dois(d.prep.getMinutes());
+    g.font = '500 ' + (2.9 * u) + 'px ' + fam; g.fillText(d.tipo + ' ' + br(d.prep) + ' ' + hora, pad, y); y += 3.8 * u;
+    g.font = '800 ' + (3.4 * u) + 'px ' + fam; g.fillText('Validade ' + br(d.val) + '/' + d.val.getFullYear(), pad, y);
+    var pe = [d.arm === 'Refrigerado' ? 'Geladeira' : d.arm === 'Congelado' ? 'Freezer' : 'Ambiente', d.resp ? 'Resp.: ' + d.resp : '', d.negocio].filter(Boolean).join(' · ');
+    g.font = '500 ' + (2.4 * u) + 'px ' + fam; g.fillText(pe, pad, H - pad);
+    return c;
+  }
+
+  function salvos() {
+    var s = ler(), lista = s.produtos || [], cx = $('salvos');
+    $('salvosCaixa').hidden = !lista.length; cx.innerHTML = '';
+    lista.forEach(function (p, i) {
+      var b = document.createElement('button'); b.type = 'button';
+      b.textContent = p.n + ' · ' + p.d + (p.d === 1 ? ' dia' : ' dias');
+      b.onclick = function () { $('produto').value = p.n; marcar('tipo', p.t); marcar('arm', p.a); $('dias').value = p.d; hoje(); atualizar(); $('msg').textContent = p.n + ': data de hoje.'; };
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'Tirar ' + p.n + ' da lista');
+      x.onclick = function () { var s2 = ler(); s2.produtos.splice(i, 1); gravar(s2); salvos(); };
+      cx.appendChild(b); cx.appendChild(x);
+    });
+  }
+
+  $('salvar').onclick = function () {
+    var d = dados(); if (!$('produto').value.trim()) { $('msg').textContent = 'Escreva o nome do produto primeiro.'; $('produto').focus(); return; }
+    var s = ler(); s.produtos = (s.produtos || []).filter(function (p) { return p.n.toLowerCase() !== d.produto.toLowerCase(); });
+    s.produtos.unshift({ n: d.produto, t: d.tipo, a: d.arm, d: d.dias }); s.produtos = s.produtos.slice(0, 30); gravar(s); salvos();
+    $('msg').textContent = 'Salvo. Da próxima vez, é só tocar em ' + d.produto + '.';
+  };
+  $('imprimir').onclick = function () { montarImpressao(); setTimeout(function () { window.print(); }, 50); };
+  $('baixar').onclick = function () {
+    var d = dados(), c = imagem(), a = document.createElement('a');
+    a.download = 'etiqueta-' + d.produto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-') + '.png';
+    a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
+    if (d.fmt === 'a4') $('msg').textContent = 'Dica: para impressora Bluetooth, escolha o tamanho do rolo (50 × 30 ou 40 × 30) antes de baixar.';
+  };
+  document.getElementById('f').addEventListener('input', atualizar);
+  document.getElementById('f').addEventListener('change', atualizar);
+
+  var s0 = ler(); hoje();
+  if (s0.resp) $('resp').value = s0.resp; if (s0.negocio) $('negocio').value = s0.negocio; if (s0.fmt) marcar('fmt', s0.fmt);
+  salvos(); atualizar();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(atualizar);
+})();
+</script>
+</body></html>

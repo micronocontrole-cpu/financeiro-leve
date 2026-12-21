@@ -15,4 +15,6 @@
 /cnpj               /ferramentas/consulta-cnpj/  301
 /das                /ferramentas/lembrete-das/   301
 /plaquinha          /ferramentas/placa-avaliacao/  301
+/etiqueta           /ferramentas/etiqueta-validade/  301
+/validade           /ferramentas/etiqueta-validade/  301
 /avaliacao          /ferramentas/placa-avaliacao/  301
